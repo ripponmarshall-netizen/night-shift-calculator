@@ -584,6 +584,8 @@ function App() {
       {openDay && (
         <DayModal
           dayKey={openDay}
+          onPrev={stepDay(openDay, -1, period, setOpenDay)}
+          onNext={stepDay(openDay, 1, period, setOpenDay)}
           entry={entries[openDay] || blankDay()}
           mode={mode}
           slot={rotationSlot(openDay, rotations)}
@@ -722,7 +724,7 @@ function AboutView({ onBack, rates }) {
 
         <GuideSection id="shifts" open={openGuide} onToggle={toggle} title="Logging shifts day by day" detail="The calendar on Home">
           <GuideSteps steps={[
-            <>{b("Tap a day")} to open it, then tick 7AM, 3PM, 10PM or {b("Straight Day")} (8:30AM to 4:30PM). Ticking again takes the shift off.</>,
+            <>{b("Tap a day")} to open it, then tick 7AM, 3PM, 10PM or {b("Straight Day")} (8:30AM to 4:30PM). Ticking again takes the shift off. The arrows beside {b("Done")} step to the day before or after, so you can go through the period without closing it.</>,
             <>Worked fewer hours? Type them under the shift. Blank means the standard hours (7AM 8h, 3PM 7h, 10PM 9h across midnight, Straight Day 8h). Stayed on after a Straight Day? Type it under {b("Overtime after 4:30PM")}.</>,
             <>{b("Overtime shift")} under each shift says whether it's overtime (extra). It starts from your rotation: a shift outside it is overtime. Switch it off for a shift that isn't (or on, for one that is).</>,
             <>{b("Duty → Change")} marks a shift as orderly, exchange for, leave (VL, DL, SL, TO) or exchange leave. See {b("Shift labels")} below for what each does to your pay.</>,
@@ -737,7 +739,7 @@ function AboutView({ onBack, rates }) {
           <GuideSteps steps={[
             <>The big number is your {b("estimated gross")} (or {b("estimated allowances")} until a monthly basic is set). The bar under it splits it into Allowance, Base and Extra.</>,
             <>Tap {b("Allowances")}, {b("Base pay")} or {b("Extra hours")} to open its lines, and {b("ƒ")} on a line to see exactly how it was worked out.</>,
-            <>{b("Shift breakdown")} (under the calendar): each shift type with how many you worked, how many were {b("extra")}, the time and the allowances they earned. Open {b("Every shift")} for each one's date, times, hours, holiday time and allowances, and tap one to change that day.</>,
+            <>{b("Shift breakdown")} (under the calendar): each shift type with how many you worked, how many were {b("extra")}, the time and the allowances they earned. Under the total, {b("Extra shifts")} counts all your extra shifts on their own, with their time and allowances. Open {b("Every shift")} for each one's date, times, hours, holiday time and allowances, and tap one to change that day. Tap {b("Regular")}, {b("Extra")} or {b("Holiday")} above the table to list just those shifts.</>,
             <>Tap {b("after tax")} under the total to see NIS, NHT, Education Tax and PAYE. Meal and taxi are tax-free. Set the rates in Settings → Tax.</>,
             <>Logging shifts further down? The total floats above the tabs. Tap it to jump back up.</>,
             <>{b("Check against roster")} (under the calendar): type your roster's counts and the app tells you if the calendar disagrees. A shift you left early still counts as on the roster; leave and exchange leave don't. It never changes the pay.</>,
@@ -954,7 +956,7 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
             borderRadius: 999,
             padding: "8px 16px",
             display: "inline-flex", alignItems: "center", gap: 10,
-            boxShadow: "0 12px 32px -16px rgba(0,0,0,0.6)",
+            boxShadow: "var(--shadow-float)",
             pointerEvents: showTotal ? "auto" : "none",
           }}>
             <span style={{ width: 7, height: 7, borderRadius: "50%", background: hasInputs ? "var(--accent)" : "var(--ink-faint)" }} />
@@ -981,7 +983,7 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
           display: "grid",
           gridTemplateColumns: `repeat(${tabs.length}, 1fr)`,
           gap: 4,
-          boxShadow: "0 16px 40px -16px rgba(0,0,0,0.6)",
+          boxShadow: "var(--shadow-float)",
           position: "relative", isolation: "isolate",
         }}>
           {/* One highlight that glides to the active tab. Each column is

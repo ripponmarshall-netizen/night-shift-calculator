@@ -107,6 +107,12 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
   );
 }
 
+/* A small share action: its icon over its label. */
+const actionTile = {
+  ...ghostBtn(), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
+  gap: 5, padding: "10px 6px", fontSize: 12, minWidth: 0, whiteSpace: "nowrap",
+};
+
 const srOnly = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" };
 
 function snapOrder(a, b) {
@@ -217,6 +223,7 @@ function SnapRow({ snap, delta, onOpen, onDelete }) {
           </div>
           <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 2 }}>
             Saved {new Date(snap.at).toLocaleDateString("en-US", { month: "short", day: "numeric", year: "numeric" })} · {snap.mode === "advanced" ? "Taxi varies" : snap.basicDistance === "L" ? "Long taxi" : "Short taxi"}
+            {Number(t.extraShifts) > 0 && <> · <span className="mono" style={{ color: "var(--extra)", fontWeight: 600 }}>{Number(t.extraShifts)} extra</span></>}
           </div>
         </div>
         <div style={{ textAlign: "right", marginLeft: "auto" }}>
@@ -320,13 +327,17 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile }) {
           <span style={{ fontSize: 26, fontWeight: 700 }}><AnimatedNumber value={Number(t.grand) || 0} format={fmt} from={0} durationMs={700} /></span>
         </div>
 
-        <div style={{ marginTop: 12, display: "flex", gap: 8, flexWrap: "wrap" }}>
-          <button style={accentBtn()} onClick={() => onReconcile(snap)}>
+        {/* The main action across the sheet, then the three ways to share it
+            as even tiles, so they never wrap into a ragged second row. */}
+        <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
+          <button style={{ ...accentBtn(), padding: "12px 14px" }} onClick={() => onReconcile(snap)}>
             {recon ? "Edit pay slip check" : "Check against pay slip"}
           </button>
-          <button style={ghostBtn()} onClick={downloadPng}>⤓ Download PNG</button>
-          <button style={ghostBtn()} onClick={copyPng}>⎘ Copy image</button>
-          <button style={ghostBtn()} onClick={copy}>⎘ Copy text</button>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+            <button style={actionTile} onClick={downloadPng}><DownloadIcon />Download PNG</button>
+            <button style={actionTile} onClick={copyPng}><ImageIcon />Copy image</button>
+            <button style={actionTile} onClick={copy}><CopyIcon />Copy text</button>
+          </div>
         </div>
 
         {recon && (

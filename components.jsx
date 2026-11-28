@@ -400,7 +400,7 @@ function ToastHost() {
         backdropFilter: "blur(20px) saturate(180%)", WebkitBackdropFilter: "blur(20px) saturate(180%)",
         border: "1px solid var(--glass-edge)",
         color: "var(--ink)", borderRadius: 999, padding: toast.action ? "6px 6px 6px 16px" : "10px 16px", fontSize: 13,
-        boxShadow: "0 12px 32px -16px rgba(0,0,0,0.7)", maxWidth: 420,
+        boxShadow: "var(--shadow-float)", maxWidth: 420,
         display: "flex", alignItems: "center", gap: 12,
         pointerEvents: toast.action && !toast.leaving ? "auto" : "none",
       }}>
@@ -647,6 +647,30 @@ function ChevronIcon({ dir = "right", size = 14 }) {
   );
 }
 
+/* Share icons (download, image, copy), drawn like the app's other line
+   icons so they match on every phone (a text glyph depends on the font). */
+function DownloadIcon({ size = 17 }) {
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M12 4v11" /><path d="M7 10.5l5 5 5-5" /><path d="M5 20h14" />
+    </svg>
+  );
+}
+function ImageIcon({ size = 17 }) {
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="3.5" y="4.5" width="17" height="15" rx="2.5" /><circle cx="9" cy="10" r="1.6" /><path d="M20.5 16l-5-5-8.5 8.5" />
+    </svg>
+  );
+}
+function CopyIcon({ size = 17 }) {
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" /><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5" />
+    </svg>
+  );
+}
+
 /* The arrow on a row that folds open: points down, flips up on a spring
    when the row is open. */
 function FoldChevron({ open, size = 12 }) {
@@ -655,6 +679,15 @@ function FoldChevron({ open, size = 12 }) {
       <ChevronIcon dir="down" size={size} />
     </span>
   );
+}
+
+/* The day editor's previous / next day: a handler that opens the day
+   `delta` away, or null when that day is outside the pay period on screen
+   (the calendar behind the sheet only shows that period). */
+function stepDay(key, delta, period, open) {
+  const k = ymd(addDays(fromYmd(key), delta));
+  const inPeriod = periodDays(period).some((d) => ymd(d) === k);
+  return inPeriod ? () => open(k) : null;
 }
 
 /* PeriodNav — the pay period with previous / next buttons (Home and Watch). */
@@ -1039,9 +1072,9 @@ function useModalDismiss(onClose) {
 Object.assign(window, {
   Card, SectionHead, Row, Sub, SegToggle,
   iconBtn, primaryBtn, ghostBtn, accentBtn, linkBtn,
-  ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron,
+  ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, DownloadIcon, ImageIcon, CopyIcon,
   AnimatedNumber, springTo, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
-  openBackLayer, closeBackLayer,
+  openBackLayer, closeBackLayer, stepDay,
   prefersReducedMotion, Collapse, showToast, ToastHost,
   askConfirm, ConfirmHost, DutySummary, totalLabel, netApplies, SaveRow, AppFooter, useJfbLogo, JfbLogo,
   copyText, downloadBlob,

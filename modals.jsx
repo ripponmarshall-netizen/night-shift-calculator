@@ -2,7 +2,10 @@
 const { useState: useStateM } = React;
 
 /* ============ Day modal ============ */
-function DayModal({ dayKey, entry: liveEntry, mode, slot, defaultDist, onClose, onChange, onClear }) {
+/* onPrev / onNext: step to the day before or after without closing the
+   sheet (null at the ends of the pay period). The day's rows slide in from
+   the side it came from, and the sheet goes back to its top. */
+function DayModal({ dayKey, entry: liveEntry, mode, slot, defaultDist, onClose, onChange, onClear, onPrev, onNext }) {
   const dismiss = useModalDismiss(onClose);
   const { close } = dismiss;
   // While the sheet slides away (after Clear day, say), keep showing the day
@@ -10,6 +13,57 @@ function DayModal({ dayKey, entry: liveEntry, mode, slot, defaultDist, onClose, 
   const shown = React.useRef(liveEntry);
   if (!dismiss.closing) shown.current = liveEntry;
   const entry = shown.current;
+  // Which way the last step went, for the slide (1 later, -1 earlier).
+  const lastKey = React.useRef(dayKey);
+  const dir = React.useRef(0);
+  if (lastKey.current !== dayKey) {
+    dir.current = dayKey > lastKey.current ? 1 : -1;
+    lastKey.current = dayKey;
+  }
+  React.useEffect(() => {
+    if (dir.current) dismiss.ref.current?.scrollTo?.({ top: 0 });
+  }, [dayKey]);
+  // Arrow keys step days too, unless a field has the keyboard.
+  React.useEffect(() => {
+    const el = dismiss.ref.current;
+    if (!el) return;
+    const onKey = (e) => {
+      if (e.defaultPrevented || e.altKey || e.metaKey || e.ctrlKey) return;
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(e.target?.tagName) || e.target?.closest?.("[role=radiogroup]")) return;
+      const go = e.key === "ArrowLeft" ? onPrev : e.key === "ArrowRight" ? onNext : null;
+      if (go) { e.preventDefault(); go(); }
+    };
+    el.addEventListener("keydown", onKey);
+    return () => el.removeEventListener("keydown", onKey);
+  }, [onPrev, onNext]);
+  return (
+    <ModalFrame dismiss={dismiss} sheet zIndex={60} maxWidth={540} label={`Edit ${fromYmd(dayKey).toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}`} style={{ "--modal-pad": "16px" }}>
+      <div key={dayKey} className={"nsc-day-swap" + (dir.current > 0 ? " from-next" : dir.current < 0 ? " from-prev" : "")}>
+        <DayEditor dayKey={dayKey} entry={entry} mode={mode} slot={slot} defaultDist={defaultDist} onChange={onChange} close={close} />
+      </div>
+      {/* Pinned to the foot of the sheet, so Done is always in reach however
+          many shifts are open above it. */}
+      <div className="nsc-sheet-actions">
+        {(hasShifts(entry) || entry.holiday != null)
+          ? <button onClick={() => { onClear(); close(); }} style={ghostBtn()}>Clear day</button>
+          : <span />}
+        <div style={{ flex: 1 }} />
+        {(onPrev || onNext) && (
+          <div style={{ display: "flex", gap: 6 }}>
+            <button onClick={onPrev || undefined} disabled={!onPrev} aria-label="Previous day" title="Previous day" style={{ ...iconBtn(), opacity: onPrev ? 1 : 0.35 }}><ChevronIcon dir="left" /></button>
+            <button onClick={onNext || undefined} disabled={!onNext} aria-label="Next day" title="Next day" style={{ ...iconBtn(), opacity: onNext ? 1 : 0.35 }}><ChevronIcon /></button>
+          </div>
+        )}
+        <button onClick={close} style={{ ...primaryBtn(), minWidth: 76, minHeight: 44 }}>Done</button>
+      </div>
+    </ModalFrame>
+  );
+}
+
+/* One day's rows in the day editor: its shifts, then its public holiday
+   setting. Keyed by the day, so stepping to another day starts its folds
+   afresh. */
+function DayEditor({ dayKey, entry, mode, slot, defaultDist, onChange, close }) {
   const date = fromYmd(dayKey);
   const autoHolName = holidayName(date);
   const isAutoHoliday = !!autoHolName;
@@ -59,11 +113,9 @@ function DayModal({ dayKey, entry: liveEntry, mode, slot, defaultDist, onClose, 
   });
 
   const title = date.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" });
-  // Nothing to clear on a day with no shifts and no holiday override.
-  const canClear = hasShifts(entry) || entry.holiday != null;
 
   return (
-    <ModalFrame dismiss={dismiss} sheet zIndex={60} maxWidth={540} label={`Edit ${title}`} style={{ padding: 16 }}>
+    <>
         <ModalHead eyebrow="Edit day" title={title} onClose={close}>
           {autoHolName && <div style={{ fontSize: 12.5, color: "var(--holiday)", marginTop: 2 }}>● {autoHolName}</div>}
           {slot && (
@@ -112,12 +164,7 @@ function DayModal({ dayKey, entry: liveEntry, mode, slot, defaultDist, onClose, 
           )}
         </div>
 
-        <div style={{ display: "flex", gap: 8, marginTop: 14 }}>
-          {canClear && <button onClick={() => { onClear(); close(); }} style={ghostBtn()}>Clear day</button>}
-          <div style={{ flex: 1 }} />
-          <button onClick={close} style={primaryBtn()}>Done</button>
-        </div>
-    </ModalFrame>
+    </>
   );
 }
 

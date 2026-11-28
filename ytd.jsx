@@ -20,6 +20,9 @@ function YTDDashboard({ snapshots }) {
     const hours = thisYear.reduce((a, s) => a + f(s, "totalHours"), 0);
     const holHours = thisYear.reduce((a, s) => a + f(s, "holidayHours"), 0);
     const otHours = thisYear.reduce((a, s) => a + f(s, "otHours"), 0);
+    // Extra (overtime) shifts worked this year, and their time.
+    const extraN = thisYear.reduce((a, s) => a + f(s, "extraShifts"), 0);
+    const extraHours = thisYear.reduce((a, s) => a + f(s, "extraHours"), 0);
     const sumAllow = thisYear.reduce((a, s) => a + f(s, "allowanceSubtotal"), 0);
     const sumBase = thisYear.reduce((a, s) => a + f(s, "baseSubtotal"), 0);
     const sumExtra = thisYear.reduce((a, s) => a + f(s, "extraSubtotal"), 0);
@@ -30,7 +33,7 @@ function YTDDashboard({ snapshots }) {
       const m = s.periodKey ? fromYmd(s.periodKey).getMonth() : new Date(s.at).getMonth();
       monthly[m] += f(s, "grand");
     }
-    return { total, hours, holHours, otHours, sumAllow, sumBase, sumExtra, biggest, monthly };
+    return { total, hours, holHours, otHours, extraN, extraHours, sumAllow, sumBase, sumExtra, biggest, monthly };
   })();
 
   if (thisYear.length === 0) return null;
@@ -47,14 +50,19 @@ function YTDDashboard({ snapshots }) {
       <SectionHead title={`${year} Year to date`} subtitle={`${thisYear.length} pay period${thisYear.length === 1 ? "" : "s"}`} />
 
       {/* Earned YTD gets its own row: a six-figure amount beside another tile
-          overflows the card on a 320px phone. */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8, marginBottom: 16 }}>
+          overflows the card on a 320px phone. The rest go two by two, so
+          each label fits on one line. */}
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, marginBottom: 16 }}>
         <KpiTile label="Earned YTD" value={count(stats.total, fmt)} wide
           sub={thisYear.length > 1 ? `avg ${fmt(stats.total / thisYear.length)} per period` : null} />
         {/* Total, not "worked": it includes leave hours. */}
-        <KpiTile label="Total hours" value={count(stats.hours, hrs)} small />
-        <KpiTile label="Holiday hours" value={count(stats.holHours, hrs)} small />
-        <KpiTile label="OT hours" value={count(stats.otHours, hrs)} small />
+        <KpiTile label="Total hours" value={count(stats.hours, hrs)} small sub="leave included" />
+        <KpiTile label="Overtime hours" value={count(stats.otHours, hrs)} small sub="paid ×1.5" />
+        <KpiTile label="Holiday hours" value={count(stats.holHours, hrs)} small dot="var(--holiday)" sub="paid ×2" />
+        {/* A counter of extra (overtime) shifts, as the shift breakdown
+            keeps per period. Saved before extra shifts were kept: 0. */}
+        <KpiTile label="Extra shifts" value={count(stats.extraN, (v) => String(Math.round(v)))} small dot="var(--extra)" square
+          sub={stats.extraN > 0 ? `${fmtHM(stats.extraHours)} worked` : "none saved yet"} />
       </div>
 
       <div className="label" style={{ marginBottom: 8 }}>By month</div>
@@ -84,7 +92,7 @@ function YTDDashboard({ snapshots }) {
 /* Year totals to one decimal ("25.7h"), short enough for a third-width tile. */
 const hrs1 = (n) => (Math.round((Number(n) || 0) * 10) / 10).toLocaleString("en-JM", { maximumFractionDigits: 1 }) + "h";
 
-function KpiTile({ label, value, sub, small, wide }) {
+function KpiTile({ label, value, sub, small, wide, dot, square }) {
   return (
     <div style={{
       padding: small ? "10px 10px" : "12px 14px",
@@ -96,8 +104,13 @@ function KpiTile({ label, value, sub, small, wide }) {
       // Values sit on one line across the row even when a label wraps.
       display: "flex", flexDirection: "column", justifyContent: "space-between",
     }}>
-      <div className="label">{label}</div>
-      <div className="mono" style={{ fontSize: small ? 15 : 26, fontWeight: 700, marginTop: 4, color: "var(--ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</div>
+      <div className="label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+        {/* A dot for holiday time, a square for extra shifts, as the shift
+            breakdown marks them (their reds are close). */}
+        {dot && <span aria-hidden style={{ width: square ? 8 : 6, height: square ? 8 : 6, borderRadius: square ? 2 : "50%", background: dot, flexShrink: 0 }} />}
+        {label}
+      </div>
+      <div className="mono" style={{ fontSize: small ? 17 : 26, fontWeight: 700, marginTop: 4, color: "var(--ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</div>
       {sub && <div className="mono" style={{ fontSize: 11, color: "var(--ink-faint)", marginTop: 3 }}>{sub}</div>}
     </div>
   );

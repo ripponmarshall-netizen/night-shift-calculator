@@ -197,8 +197,10 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
 
       {editing && (
         <DayModal
-          key={dayEdit.who + dayEdit.key}
+          key={dayEdit.who}
           dayKey={dayEdit.key}
+          onPrev={stepDay(dayEdit.key, -1, period, (key) => setDayEdit((d) => d && { ...d, key }))}
+          onNext={stepDay(dayEdit.key, 1, period, (key) => setDayEdit((d) => d && { ...d, key }))}
           entry={editEntry || blankDay()}
           mode="basic"
           slot={rotationSlot(dayEdit.key, crew.rotations)}

@@ -17,6 +17,7 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
   const b = useMemoB(() => shiftBreakdown(list || []), [list]);
   const [open, setOpen] = useStateB(false);
   const [filter, setFilter] = useStateB("all");
+  const listRef = React.useRef(null);
   if (!list || !list.length) return null;
   const rates = totals.rates;
   const dur = (n) => fmtDur(n, rates);
@@ -33,13 +34,23 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
   ].filter((f) => f.v === "all" || f.n > 0);
   const active = filters.find((f) => f.v === filter) || filters[0];
   const shown = list.filter(active.keep);
+  // A figure above the table opens Every shift on the shifts it counts.
+  const has = (v) => filters.some((f) => f.v === v);
+  const showList = (v) => {
+    setFilter(v);
+    setOpen(true);
+    requestAnimationFrame(() => listRef.current?.scrollIntoView?.({ block: "start", behavior: prefersReducedMotion() ? "auto" : "smooth" }));
+  };
 
   const body = (
     <>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
-        <BdTile label="Regular" count={regularN} value={dur(regularH)} format={dur} hours={regularH} />
-        <BdTile label="Extra" mark="var(--extra)" count={t.extra} value={dur(t.extraHours)} format={dur} hours={t.extraHours} />
-        <BdTile label="Holiday" mark="var(--holiday)" dot value={t.hol > 0 ? dur(t.hol) : "None"} format={dur} hours={t.hol} note={t.hol > 0 ? "paid ×2" : null} />
+        <BdTile label="Regular" count={regularN} value={dur(regularH)} format={dur} hours={regularH}
+          onClick={() => showList("all")} action="Show every shift" />
+        <BdTile label="Extra" mark="var(--extra)" count={t.extra} value={dur(t.extraHours)} format={dur} hours={t.extraHours}
+          onClick={has("extra") ? () => showList("extra") : null} action="Show the extra shifts" />
+        <BdTile label="Holiday" mark="var(--holiday)" dot value={t.hol > 0 ? dur(t.hol) : "None"} format={dur} hours={t.hol} note={t.hol > 0 ? "paid ×2" : null}
+          onClick={has("holiday") ? () => showList("holiday") : null} action="Show the holiday shifts" />
       </div>
 
       <HoursBar rows={b.rows} after={b.after} dur={dur} />
@@ -95,21 +106,22 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
         )}
         <div role="row" className="nsc-bd-row nsc-bd-total">
           <span role="cell" className="nsc-bd-name">Total</span>
-          <span role="cell" className="nsc-bd-num mono">
-            {t.n}{t.extra > 0 && <span className="nsc-bd-plus" aria-label={`, ${t.extra} extra`}>+{t.extra}</span>}
-          </span>
+          <span role="cell" className="nsc-bd-num mono">{t.n}</span>
           <span role="cell" className="nsc-bd-num mono">{dur(t.hours)}</span>
           <span role="cell" className="nsc-bd-num nsc-bd-money mono">{fmt(t.allow)}</span>
         </div>
+        <ExtraTotalRow rows={b.rows} t={t} dur={dur} />
       </div>
-      <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.5 }}>
-        <span style={{ color: "var(--extra)", fontWeight: 700 }}>+</span> extra (overtime) shifts, already in the time.
-        {t.short > 0 && " Short: half its hours or less, so no allowance (the hours still count)."}
-        {t.given > 0 && ` Swapped out on exchange leave: ${dur(t.givenHours)} not counted.`}
-      </div>
+      {(t.extra > 0 || t.short > 0 || t.given > 0) && (
+        <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.5 }}>
+          {t.extra > 0 && <><span style={{ color: "var(--extra)", fontWeight: 700 }}>+1</span> beside a count: how many of those were extra (overtime) shifts. They're inside the total, never paid on top.</>}
+          {t.short > 0 && " Short: half its hours or less, so no allowance (the hours still count)."}
+          {t.given > 0 && ` Swapped out on exchange leave: ${dur(t.givenHours)} not counted.`}
+        </div>
+      )}
 
       {/* Every shift, folded away so the card stays short. */}
-      <div style={{ marginTop: 12, borderTop: "1px solid var(--line-soft)" }}>
+      <div ref={listRef} style={{ marginTop: 12, borderTop: "1px solid var(--line-soft)", scrollMarginTop: bare ? 8 : "calc(var(--safe-top) + 80px)" }}>
         <button onClick={() => setOpen(!open)} aria-expanded={open} className="nsc-fold-btn" style={{
           display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 0 10px",
           background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
@@ -159,10 +171,39 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
   return <Card>{head}{body}</Card>;
 }
 
-/* One figure above the table: a count and the time it came to. */
-function BdTile({ label, mark, dot, count, value, note, hours, format }) {
+/* The extra (overtime) shifts on their own, under the table's total: how
+   many, their time and the allowances they earned, then which shift types
+   they were. Always shown, so it reads as a counter (0 when none). They're
+   already inside the Total row above, so this is a closer look, not more
+   pay. Overtime after a Straight Day isn't a shift, so it keeps its own row. */
+function ExtraTotalRow({ rows, t, dur }) {
+  const by = rows.filter((r) => r.extra > 0).map((r) => `${SHIFT_LABEL[r.k]} ${r.extra}`);
+  const notes = t.extra > 0
+    ? [by.join(" · "), t.extraHol > 0 && `${dur(t.extraHol)} holiday`].filter(Boolean).join(" · ")
+    : "None this period";
   return (
-    <div style={{ padding: "9px 10px", borderRadius: 12, background: "var(--bg-2)", minWidth: 0 }}>
+    <div role="row" className={"nsc-bd-row nsc-bd-extra" + (t.extra > 0 ? "" : " is-zero")}>
+      <span role="cell" className="nsc-bd-name">
+        <span aria-hidden className="nsc-bd-swatch" style={{ background: "var(--extra)" }} />
+        Extra shifts
+      </span>
+      <span role="cell" className="nsc-bd-num mono" aria-label={`${t.extra} extra shift${t.extra === 1 ? "" : "s"}`}>
+        <span key={t.extra} className="nsc-bd-count">{t.extra}</span>
+      </span>
+      <span role="cell" className="nsc-bd-num mono">{t.extra > 0 ? dur(t.extraHours) : "—"}</span>
+      <span role="cell" className={"nsc-bd-num nsc-bd-money mono" + (t.extraAllow > 0 ? "" : " is-none")}>{t.extraAllow > 0 ? fmt(t.extraAllow) : "—"}</span>
+      <span role="cell" className="nsc-bd-notes">{notes}</span>
+    </div>
+  );
+}
+
+/* One figure above the table: a count and the time it came to. With
+   onClick it's a button that lists those shifts under Every shift. */
+function BdTile({ label, mark, dot, count, value, note, hours, format, onClick, action }) {
+  const Tag = onClick ? "button" : "div";
+  return (
+    <Tag type={onClick ? "button" : undefined} onClick={onClick || undefined} className={"nsc-bd-tile" + (onClick ? " is-tappable" : "")}
+      aria-label={onClick ? `${label}: ${hours > 0 ? format(hours) : value}${count != null ? `, ${count} shift${count === 1 ? "" : "s"}` : ""}. ${action}` : undefined}>
       <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11.5, color: "var(--ink-dim)" }}>
         {mark && <span aria-hidden style={{ width: dot ? 6 : 8, height: dot ? 6 : 8, borderRadius: dot ? "50%" : 2, background: mark, flexShrink: 0 }} />}
         {label}
@@ -173,7 +214,7 @@ function BdTile({ label, mark, dot, count, value, note, hours, format }) {
       <div style={{ fontSize: 11, color: "var(--ink-faint)", marginTop: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
         {count != null ? `${count} shift${count === 1 ? "" : "s"}` : note || " "}
       </div>
-    </div>
+    </Tag>
   );
 }
 
