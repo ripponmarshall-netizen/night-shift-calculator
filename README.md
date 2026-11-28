@@ -4,6 +4,34 @@ Calculating night shifts means keeping track of multiple allowances across diffe
 
 The **WCO JFB Night Shift Calculator** is a tool built by L/Cpl. R. Marshall for the Portland Division and any other JFB personnel to calculate their night shift allowances quickly and accurately. Instead of manually tallying up your SP1, SP2, Meal, and Taxi allowance, you log your shifts on the calendar and the app does the rest — giving you a clear breakdown, a live running total, snapshot history, and reconciliation against your pay slip.
 
+**New here?** The [welcome guide](https://ripponmarshall-netizen.github.io/night-shift-calculator/welcome.html) shows what the app does and how to start, screen by screen. **Open the app:** <https://ripponmarshall-netizen.github.io/night-shift-calculator/> · **Android:** [download the latest APK](https://github.com/ripponmarshall-netizen/night-shift-calculator/releases/latest/download/NightShiftCalculator.apk).
+
+![The app in the dark theme: Home, the calendar, the shift breakdown and History](screens/og.jpg)
+
+---
+
+## Welcome page (`welcome.html`)
+
+A one-page guide for anyone deciding whether to use the app, or setting it up for the first time. It sits beside the app at `welcome.html` and uses the app's own `styles.css`, so it matches the app in both themes (it follows the phone's light or dark setting, and so do its screenshots).
+
+- **What it works out:** allowances, base pay, overtime ×1.5, holiday ×2, extra shifts, after tax.
+- **Take a look:** eight screenshots that swipe sideways on a phone (a grid on a computer).
+- **Get started:** six steps with screenshots: put it on your phone (iPhone, Android APK or Chrome, computer), answer three questions, fix the days that were different, read your pay, save it and check your pay slip, do the whole watch.
+- **Know your calendar** (every chip and mark), **how the pay is worked out** (the rules, with rates left to the app, so the page never goes out of date), **questions** (official? cost? privacy? offline? new phone? extra shifts vs overtime? rotation changes? holidays? hours and minutes? wrong numbers?), the disclaimers, and **Share with your watch** (the phone's share sheet, or copy the link).
+- Shared links show a preview card (`screens/og.jpg`); the app's own link shows it too (`index.html`'s Open Graph tags).
+
+In the app, **About** opens with a link to it, **Share the app** (sends the welcome page), **Install on a phone**, and new **Get it on your phone** and **Common questions** topics. Home's first-run card lists what the app gives and links to it, and every footer has **Welcome guide**. The manifest carries the same screenshots, which Android shows when installing.
+
+### Screenshots
+
+`screens/dark` and `screens/light` hold the screenshots (WebP, 600px wide; `wide.webp` is an iPad in landscape), and `screens/og.jpg` the preview card. They're made from the real app with made-up example data (a rotation with extra shifts and a leave day, three saved periods, a watch of four):
+
+```bash
+node scripts/screenshots.js
+```
+
+It needs Playwright and Chromium, and serves the app from the repo with no server. Where unpkg can't be reached, set `NSC_LIBS` to a folder holding the three pinned CDN scripts. Re-run it after a visible change to a screen, then bump `CACHE` in `sw.js`.
+
 ---
 
 ## What It Calculates
@@ -42,28 +70,31 @@ Motion across the app runs on damped springs: `styles.css` defines `--ease-bounc
 
 On an iPad (from 744px wide, an iPad mini held upright) the screens go two columns, each as wide as a phone: Home puts the result and pay settings beside the calendar, Watch the watch calendar beside the people and totals (a person's page: their calendar beside their details and pay), and History the year to date beside the saved periods. On a screen tall enough, the calendar (or year to date) stays pinned while the other column scrolls. Phones keep the single column. The layout lives in `styles.css` (`.nsc-page`, `.nsc-split`, `.has-side`).
 
-| File             | Purpose                                                                                                                                                                                                      |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `index.html`     | App shell, script loaders, service-worker registration                                                                                                                                                       |
-| `styles.css`     | Theme tokens (dark + light), typography, base reset                                                                                                                                                          |
-| `helpers.jsx`    | Date utilities, JM holidays (Easter computus), aggregate engine, JM tax model, rate history, templates, iCal export, storage                                                                                 |
-| `components.jsx` | Shared primitives (Card, SegToggle, buttons, ModalFrame, PeriodNav, ChoiceCard, AnimatedNumber, SplitBar, chart cursor, animated list rows), toasts with Undo, confirm, footer                               |
-| `modals.jsx`     | Day editor, Settings (rates/tax/past rates/theme/backup, saved as you type), Auto-fill                                                                                                                       |
-| `templates.jsx`  | Saved-week templates (save / apply / delete)                                                                                                                                                                 |
-| `calendar.jsx`   | Period calendar with labelled shift chips, rotation off days, extra-shift colour, long-press copy/paste, holiday chips; Home's version folds shut                                                            |
-| `breakdown.jsx`  | Shift breakdown: per shift type (shifts, extra, time, allowances), an Extra shifts total, tappable figures, a bar of where the time went, and every shift with its times, hours, holiday time and allowances |
-| `summary.jsx`    | Home's pay card: estimated total, after-tax fold, fold-out Allowances / Base pay / Extra hours / Leave & duties rows, math popovers                                                                          |
-| `share.jsx`      | Snapshot detail rendered to a shareable canvas (PNG download + clipboard copy)                                                                                                                               |
-| `reconcile.jsx`  | Pay-slip variance modal against any snapshot                                                                                                                                                                 |
-| `ytd.jsx`        | Year-to-date dashboard (count-up totals, hours, OT, holiday, extra shifts, monthly columns with readout, composition bar)                                                                                    |
-| `snapshots.jsx`  | Snapshot history list, scrubbable trend line, deltas, detail view                                                                                                                                            |
-| `home.jsx`       | Home page: pay card, foldable calendar, pay settings (taxi, monthly pay, roster check), 3-step setup, one-tap rotation fill for a new period                                                                 |
-| `crew.jsx`       | Watch tab: several people on the same shift — shared watch calendar, per-person days/pay/taxi, watch totals, copy summary and CSV export                                                                     |
-| `crewdoc.jsx`    | Watch as Word record sheets (.docx): one JFB Regular and Overtime Record Sheet per person, built in the browser with no library                                                                              |
-| `app.jsx`        | Root component — state, persistence, 3-tab taskbar with floating total, header, About guide, two-column iPad and desktop layout                                                                              |
-| `sw.js`          | Cache-first service worker; precaches app files and the pinned React/Babel CDN scripts so the app starts offline                                                                                             |
-| `manifest.json`  | PWA manifest (PNG icons first, SVG after); `apple-touch-icon.png` is the iPhone Home Screen icon (iOS only takes a PNG)                                                                                      |
-| `calc.test.js`   | Standalone math sanity tests (run via `node calc.test.js`)                                                                                                                                                   |
+| File                     | Purpose                                                                                                                                                                                                      |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `index.html`             | App shell, script loaders, service-worker registration                                                                                                                                                       |
+| `styles.css`             | Theme tokens (dark + light), typography, base reset                                                                                                                                                          |
+| `helpers.jsx`            | Date utilities, JM holidays (Easter computus), aggregate engine, JM tax model, rate history, templates, iCal export, storage                                                                                 |
+| `components.jsx`         | Shared primitives (Card, SegToggle, buttons, ModalFrame, PeriodNav, ChoiceCard, AnimatedNumber, SplitBar, chart cursor, animated list rows), toasts with Undo, confirm, footer                               |
+| `modals.jsx`             | Day editor, Settings (rates/tax/past rates/theme/backup, saved as you type), Auto-fill                                                                                                                       |
+| `templates.jsx`          | Saved-week templates (save / apply / delete)                                                                                                                                                                 |
+| `calendar.jsx`           | Period calendar with labelled shift chips, rotation off days, extra-shift colour, long-press copy/paste, holiday chips; Home's version folds shut                                                            |
+| `breakdown.jsx`          | Shift breakdown: per shift type (shifts, extra, time, allowances), an Extra shifts total, tappable figures, a bar of where the time went, and every shift with its times, hours, holiday time and allowances |
+| `summary.jsx`            | Home's pay card: estimated total, after-tax fold, fold-out Allowances / Base pay / Extra hours / Leave & duties rows, math popovers                                                                          |
+| `share.jsx`              | Snapshot detail rendered to a shareable canvas (PNG download + clipboard copy)                                                                                                                               |
+| `reconcile.jsx`          | Pay-slip variance modal against any snapshot                                                                                                                                                                 |
+| `ytd.jsx`                | Year-to-date dashboard (count-up totals, hours, OT, holiday, extra shifts, monthly columns with readout, composition bar)                                                                                    |
+| `snapshots.jsx`          | Snapshot history list, scrubbable trend line, deltas, detail view                                                                                                                                            |
+| `home.jsx`               | Home page: pay card, foldable calendar, pay settings (taxi, monthly pay, roster check), 3-step setup, one-tap rotation fill for a new period                                                                 |
+| `crew.jsx`               | Watch tab: several people on the same shift — shared watch calendar, per-person days/pay/taxi, watch totals, copy summary and CSV export                                                                     |
+| `crewdoc.jsx`            | Watch as Word record sheets (.docx): one JFB Regular and Overtime Record Sheet per person, built in the browser with no library                                                                              |
+| `app.jsx`                | Root component — state, persistence, 3-tab taskbar with floating total, header, About guide, two-column iPad and desktop layout                                                                              |
+| `sw.js`                  | Cache-first service worker; precaches app files and the pinned React/Babel CDN scripts so the app starts offline                                                                                             |
+| `manifest.json`          | PWA manifest (PNG icons first, SVG after); `apple-touch-icon.png` is the iPhone Home Screen icon (iOS only takes a PNG)                                                                                      |
+| `calc.test.js`           | Standalone math sanity tests (run via `node calc.test.js`)                                                                                                                                                   |
+| `welcome.html`           | Welcome page: what the app does and how to start, with screenshots, install steps, the calendar key, pay rules, questions and disclaimers                                                                    |
+| `screens/`               | Screenshots of the app (dark and light, WebP) for the welcome page and manifest, and `og.jpg` for link previews                                                                                              |
+| `scripts/screenshots.js` | Makes the screenshots in `screens/` and the link-preview card from the real app (see Welcome page)                                                                                                           |
 
 State persists in `localStorage` under `nsc:v3`. No data leaves the device.
 
@@ -94,7 +125,7 @@ The phone's **Back** button closes an open dialog or the Home setup first, then 
 
 ### Day by day (Home)
 
-The bottom bar has three tabs: **Home**, **Watch** and **History**. Home is one page, top to bottom: your pay, **Your shifts** (the calendar) and your pay settings. Settings (gear icon) holds rates, tax, past rates, theme and **Backup**. **About** (footer, or Settings) has a step-by-step guide to every screen, the pay rules with the current rates, and a key to every shift label.
+The bottom bar has three tabs: **Home**, **Watch** and **History**. Home is one page, top to bottom: your pay, **Your shifts** (the calendar) and your pay settings. Settings (gear icon) holds rates, tax, past rates, theme and **Backup**. **About** (footer, or Settings) has a link to the welcome guide (with Share the app), a step-by-step guide to every screen (installing it and common questions included), the pay rules with the current rates, and a key to every shift label.
 
 1. **Check your rates** in Settings. The defaults are the current JFB rates; the setup wizard shows which rates it's using. Settings save as you type.
 2. **Log your shifts on the calendar** (**Your shifts** on Home). Tap a day to toggle 7AM / 3PM / 10PM / Straight Day, change a shift's time worked (hours and minutes), type overtime after a Straight Day, mark whether a shift is an overtime shift, and override holiday status. Coloured chips show shift type. Tap **Your shifts** to fold the calendar down to one line (it shows the shift count and hours); it stays folded or open on that device.
@@ -187,12 +218,13 @@ Run the local sanity checks before deploying:
 ./check.sh
 ```
 
-Validates `manifest.json` formatting, ensures core app files exist and are non-empty, and runs the math sanity tests in `calc.test.js`.
+Validates `manifest.json` formatting, ensures core app files (the welcome page and its screenshots included) exist and are non-empty, and runs the math sanity tests in `calc.test.js`.
 
 ## Release Checklist
 
 1. Confirm default rates in `helpers.jsx` (`DEFAULT_RATES`, `DEFAULT_TAX`) and the "Rates effective" label in `app.jsx`.
 2. Bump `APP_VERSION` in `helpers.jsx` (shown in the footer on every screen). The credit line and contact address are `APP_CREDIT` and `CONTACT_EMAIL` in the same file.
 3. Run `./check.sh`.
-4. Bump the service worker cache version in `sw.js` (`const CACHE`).
-5. Verify install / offline behaviour and the snapshot share-as-PNG output manually.
+4. If a screen changed visibly, re-run `node scripts/screenshots.js` so the welcome page and manifest show it.
+5. Bump the service worker cache version in `sw.js` (`const CACHE`).
+6. Verify install / offline behaviour and the snapshot share-as-PNG output manually.

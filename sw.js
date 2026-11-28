@@ -1,12 +1,15 @@
 "use strict";
 
 // Bump this on each deploy to bust the cache
-const CACHE = "ns-calculator-v51";
+const CACHE = "ns-calculator-v52";
 const FONT_CACHE = "ns-fonts-v2";
 
+// The app shell, plus the welcome guide (welcome.html) so About's link to it
+// opens offline too; its screenshots are cached as they're viewed.
 const ASSETS = [
   "./",
   "./index.html",
+  "./welcome.html",
   "./manifest.json",
   "./styles.css",
   "./helpers.jsx",
