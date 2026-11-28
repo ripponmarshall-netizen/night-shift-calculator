@@ -2309,6 +2309,30 @@ assert.ok(/^[^@\s]+@[^@\s]+\.[a-z]+$/.test(CONTACT_EMAIL));
     near(b.after.hours, t.sdOtHours, "breakdown OT after SD");
     assert.strictEqual(b.after.days, t.sdOtDays);
     assert.strictEqual(b.total.extra, t.extraShifts);
+    // The extra-shift total row: its shifts, time, allowances and holiday
+    // time are those of the log's extra shifts, and the rows add up to it.
+    const xs = log.filter((s) => s.extra && !s.given);
+    assert.strictEqual(b.total.extra, xs.length);
+    near(b.total.extraHours, t.extraHours, "breakdown extra hours");
+    near(
+      b.total.extraAllow,
+      sum(
+        xs,
+        (s) => (s.sp1 || 0) + (s.sp2 || 0) + (s.meal || 0) + (s.taxi || 0),
+      ),
+      "breakdown extra allowances",
+    );
+    near(
+      b.total.extraHol,
+      sum(xs, (s) => s.hol),
+      "breakdown extra holiday",
+    );
+    near(
+      b.rows.reduce((a, r) => a + r.extraAllow, 0),
+      b.total.extraAllow,
+      "extra allowances by row",
+    );
+    assert.ok(b.total.extraAllow <= b.total.allow + 1e-9);
     assert.strictEqual(
       b.rows.reduce((a, r) => a + r.n + r.given, 0),
       log.length,

@@ -180,7 +180,7 @@ const DEFAULT_RATES = {
 };
 const STORAGE = "nsc:v3";
 // Shown in the footer on every screen. Bump with each release (see README).
-const APP_VERSION = "3.29";
+const APP_VERSION = "3.30";
 // One credit line and contact address, shared by every footer and About.
 const APP_CREDIT = "Workflow Coaching and Optimisation · Portland Division";
 const CONTACT_EMAIL = "ripponmarshall@yahoo.com";
@@ -458,7 +458,11 @@ function shiftLogText(list, rates, row, rule) {
   }
   if (b.after.days) out.push(row(`OT after Straight Day ×${b.after.days}`, dur(b.after.hours), 2));
   out.push("  " + rule("─").slice(2), row(`Total ×${b.total.n}${x(b.total.extra)}`, dur(b.total.hours), 2));
-  if (b.total.extra) out.push(row("Extra shift time", dur(b.total.extraHours), 2));
+  // The extra (overtime) shifts on their own, as the table's Extra row.
+  if (b.total.extra) {
+    out.push(row(`Extra shifts ×${b.total.extra}`, dur(b.total.extraHours), 2));
+    if (b.total.extraAllow > 0) out.push(row("Extra shift allowances", fmt(b.total.extraAllow), 4));
+  }
   if (b.total.leave) out.push(row(`On leave ×${b.total.leave}`, "no allowance", 2));
   if (b.total.hol > 0) out.push(row("Holiday time (×2)", dur(b.total.hol), 2));
   if (b.total.given) out.push(row(`Swapped out ×${b.total.given}`, "not counted", 2));
@@ -1060,7 +1064,10 @@ function aggregate(entries, period, mode, basicDistance, counts, basePay, rates,
    everything up, so total.hours is the period's total hours. */
 function shiftBreakdown(list) {
   const num = (v) => (Number.isFinite(Number(v)) ? Number(v) : 0);
-  const blank = (k) => ({ k, n: 0, extra: 0, hours: 0, extraHours: 0, hol: 0, leave: 0, short: 0, given: 0, givenHours: 0, allow: 0 });
+  // extraAllow / extraHol: what the extra (overtime) shifts alone earned
+  // and how much of their time fell on a holiday, for the table's own
+  // extra-shift total.
+  const blank = (k) => ({ k, n: 0, extra: 0, hours: 0, extraHours: 0, extraAllow: 0, extraHol: 0, hol: 0, leave: 0, short: 0, given: 0, givenHours: 0, allow: 0 });
   const by = {};
   for (const k of SHIFT_KEYS) by[k] = blank(k);
   const total = blank("all");
@@ -1073,10 +1080,11 @@ function shiftBreakdown(list) {
       r.n++;
       r.hours += num(s.hours);
       r.hol += num(s.hol);
-      if (s.extra) { r.extra++; r.extraHours += num(s.hours); }
+      const allow = num(s.sp1) + num(s.sp2) + num(s.meal) + num(s.taxi);
+      if (s.extra) { r.extra++; r.extraHours += num(s.hours); r.extraAllow += allow; r.extraHol += num(s.hol); }
       if (isLeave(s.duty)) r.leave++;
       if (s.short) r.short++;
-      r.allow += num(s.sp1) + num(s.sp2) + num(s.meal) + num(s.taxi);
+      r.allow += allow;
     }
     if (num(s.after) > 0) { after.days++; after.hours += num(s.after); after.hol += num(s.afterHol); }
   }

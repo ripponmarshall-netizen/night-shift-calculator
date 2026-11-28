@@ -35,6 +35,8 @@
   --card-edge: rgba(255, 255, 255, 0.05);
   --glass-edge: rgba(255, 255, 255, 0.1);
   --shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
+  /* Frosted glass floating over the page (tab bar, floating total, toasts). */
+  --shadow-float: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
   --surface-translucent: rgba(30, 30, 32, 0.8);
   --r: 16px;
   --r-sm: 12px;
@@ -241,6 +243,8 @@
   --card-edge: transparent;
   --glass-edge: rgba(0, 0, 0, 0.06);
   --shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.18);
+  --shadow-float:
+    0 12px 32px -14px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.05);
   --surface-translucent: rgba(255, 255, 255, 0.8);
 }
 
@@ -1198,11 +1202,12 @@ button:focus-visible {
   padding-top: calc(var(--safe-top) + max(16px, 5vh));
 }
 .nsc-modal {
+  --modal-pad: 18px;
   width: 100%;
   background: var(--bg-1);
   border: 1px solid var(--card-edge);
   border-radius: 22px;
-  padding: 18px;
+  padding: var(--modal-pad);
   outline: none;
   box-shadow: var(--shadow);
 }
@@ -1259,6 +1264,52 @@ button:focus-visible {
   max-height: calc(100dvh - 120px - var(--safe-top) - var(--safe-bottom));
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+/* A dialog's buttons, pinned to its foot while the rows above scroll under
+   them (the day editor with every shift open, or the pay slip check, is
+   taller than a phone). It bleeds to the dialog's edges (its padding,
+   --modal-pad) and fades the rows out as they pass beneath. */
+.nsc-sheet-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--modal-pad, 16px));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px calc(-1 * var(--modal-pad, 16px))
+    calc(-1 * var(--modal-pad, 16px));
+  padding: 10px var(--modal-pad, 16px) var(--modal-pad, 16px);
+  background: var(--bg-1);
+}
+.nsc-sheet-actions::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 18px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent, var(--bg-1));
+}
+/* Stepping to another day in the editor: its rows slide in from the side
+   the day came from. */
+.nsc-day-swap.from-next {
+  animation: nscSwapNext 0.5s var(--ease-snappy) backwards;
+}
+.nsc-day-swap.from-prev {
+  animation: nscSwapPrev 0.5s var(--ease-snappy) backwards;
+}
+@keyframes nscSwapNext {
+  from {
+    transform: translateX(28px);
+    opacity: 0;
+  }
+}
+@keyframes nscSwapPrev {
+  from {
+    transform: translateX(-28px);
+    opacity: 0;
+  }
 }
 .nsc-modal.nsc-center {
   animation: nscCenterIn 0.5s var(--ease-bouncy);
@@ -1944,6 +1995,42 @@ input.nsc-switch:checked::before {
 .nsc-bd-total .nsc-bd-num {
   font-weight: 700;
 }
+/* The extra-shift total under the table's total: a tinted band in the
+   extra colour, bleeding past the columns (negative margin) so its figures
+   stay lined up with the rows above. Its count pops when it changes. */
+.nsc-bd-extra {
+  margin: 6px -10px 0;
+  padding: 9px 10px;
+  border: none;
+  border-radius: 12px;
+  background: color-mix(in oklab, var(--extra) 11%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--extra) 22%, transparent);
+}
+.nsc-bd-extra .nsc-bd-name,
+.nsc-bd-extra .nsc-bd-num {
+  font-weight: 700;
+}
+.nsc-bd-extra .nsc-bd-count {
+  display: inline-block;
+  min-width: 1.6em;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: var(--extra);
+  color: #fff;
+  text-align: center;
+  animation: nscPopIn 0.5s var(--ease-bouncy) backwards;
+}
+.nsc-bd-extra.is-zero {
+  background: var(--bg-2);
+  box-shadow: none;
+}
+.nsc-bd-extra.is-zero .nsc-bd-count {
+  background: var(--fill);
+  color: var(--ink-dim);
+}
+.nsc-bd-extra .nsc-bd-notes {
+  color: var(--ink-dim);
+}
 @media (max-width: 359px) {
   .nsc-bd-row {
     grid-template-columns: minmax(0, 1fr) 3.4em 5.2em;
@@ -1954,6 +2041,32 @@ input.nsc-switch:checked::before {
   /* A shift type that earns no allowance needs no second line. */
   .nsc-bd-money.is-none {
     display: none;
+  }
+}
+/* The three figures above the table. Tappable ones list their shifts. */
+.nsc-bd-tile {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 9px 10px;
+  border: 1px solid var(--line-soft);
+  border-radius: 12px;
+  background: var(--bg-2);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.nsc-bd-tile.is-tappable {
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    border-color 0.18s ease,
+    var(--press);
+}
+@media (hover: hover) {
+  .nsc-bd-tile.is-tappable:hover {
+    background: var(--bg-3);
   }
 }
 .nsc-bd-shift {
