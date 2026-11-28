@@ -708,8 +708,42 @@ function AboutView({ onBack, rates }) {
         )}
       </Card>
 
+      {/* The welcome page: the same guide with screenshots, to read or to
+          send to someone on the watch who doesn't have the app yet. */}
+      <Card style={{ padding: 0, overflow: "hidden" }}>
+        <a href={GUIDE_URL} className="nsc-fold-btn" style={{
+          display: "flex", alignItems: "center", gap: 14, padding: "16px 18px",
+          color: "var(--ink)", textDecoration: "none",
+        }}>
+          <span aria-hidden style={{
+            flexShrink: 0, width: 44, height: 44, borderRadius: 12,
+            display: "inline-flex", alignItems: "center", justifyContent: "center",
+            background: "color-mix(in oklab, var(--accent) 16%, transparent)", color: "var(--accent)",
+          }}><ImageIcon size={20} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>Welcome guide, with pictures</span>
+            <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>What the app does and how to start, screen by screen</span>
+          </span>
+          <span aria-hidden style={{ color: "var(--ink-faint)", display: "inline-flex" }}><ChevronIcon size={13} /></span>
+        </a>
+        <div style={{ display: "flex", gap: 8, padding: "0 18px 16px", flexWrap: "wrap" }}>
+          <button onClick={shareApp} style={{ ...ghostBtn(), flex: "1 1 140px" }}>Share the app</button>
+          <a href={GUIDE_URL + "#install"} style={{ ...ghostBtn(), flex: "1 1 140px", textAlign: "center", textDecoration: "none" }}>Install on a phone</a>
+        </div>
+      </Card>
+
       <Card>
         <SectionHead title="How to use the app" subtitle="Tap a topic to open it" />
+        <GuideSection id="install" open={openGuide} onToggle={toggle} title="Get it on your phone" detail="iPhone, Android or a computer">
+          <GuideSteps steps={[
+            <>{b("iPhone or iPad:")} open the app in {b("Safari")}, tap {b("Share")} (the square with an arrow), then {b("Add to Home Screen")} and {b("Add")}. It opens from its own icon, full screen, and works with no data.</>,
+            <>{b("Android:")} download the Android app below and open it; Android asks once to allow installs from your browser or WhatsApp. Or in {b("Chrome")}, tap {b("⋮")} then {b("Install app")} (or {b("Add to Home screen")}).</>,
+            <>{b("Computer:")} open the same link in any up-to-date browser. On a wide screen your pay sits beside your calendar.</>,
+            <>It updates itself: open it with a connection now and then. The Android app opens the live calculator, so there's nothing to reinstall.</>,
+          ]} />
+          <a href={ANDROID_APK_URL} style={{ ...ghostBtn(), display: "block", textAlign: "center", textDecoration: "none", marginTop: 12 }}>Download for Android (.apk)</a>
+        </GuideSection>
+
         <GuideSection id="start" open={openGuide} onToggle={toggle} title="Quick start" detail="Your pay in about a minute">
           <GuideSteps steps={[
             <>On {b("Home")}, tap {b("Start")}.</>,
@@ -792,9 +826,25 @@ function AboutView({ onBack, rates }) {
           <GuideNote>The numbers above are the rates for the period on screen. Check them against your pay slip in Settings.</GuideNote>
         </GuideSection>
 
+        <GuideSection id="faq" open={openGuide} onToggle={toggle} title="Common questions" detail="Official? Private? Offline? New phone?">
+          <div style={{ display: "grid", gap: 12 }}>
+            <GuideQA q="Is this an official JFB app?">No. It was made independently by a member, for members, and hasn't been made, checked or endorsed by the Jamaica Fire Brigade. Its results are estimates, not JFB pay records.</GuideQA>
+            <GuideQA q="Does it cost anything, or need an account?">No and no.</GuideQA>
+            <GuideQA q="Where is my information kept?">Only on this phone. Nothing is sent anywhere: not your shifts, your pay, or the names on your watch. Clearing the browser's data for the site deletes it, so save a backup now and then.</GuideQA>
+            <GuideQA q="Does it work without data?">Yes, once it has opened with a connection. It picks up updates the next time it's online.</GuideQA>
+            <GuideQA q="I'm changing phones.">On the old phone, {b("Settings → Backup → Save backup")}. Send the file to the new phone (email or WhatsApp it to yourself), open the app there and tap {b("Restore")}.</GuideQA>
+            <GuideQA q="What counts as an extra shift?">Any shift your saved rotation doesn't call for: one on your day off, or a second shift on a working day. Switch {b("Overtime shift")} on or off in the day when the rotation gets it wrong.</GuideQA>
+            <GuideQA q="Why isn't my overtime the same as my extra shifts?">Overtime pay is the time over {inMinutes(r) ? fmtHM(r.threshold) : `${r.threshold} hours`} in the period, whatever shifts it came from. Extra shifts are a record of which shifts were outside your rotation; their time is already in your total, so it isn't paid again.</GuideQA>
+            <GuideQA q="My rotation changed.">On the period it changed, tap {b("Setup")} or {b("Auto-fill")} and tap your new 7AM day. Earlier periods keep the rotation they had.</GuideQA>
+            <GuideQA q="A public holiday is wrong or missing.">Open the day and use {b("Public holiday → Change")}. One that falls on a weekend is already moved to the weekday it's kept on.</GuideQA>
+            <GuideQA q="A number looks wrong.">Tap the line marked {b("ƒ")} to see the maths, and check your rates in Settings. Still wrong? Email using the button below.</GuideQA>
+          </div>
+        </GuideSection>
+
         <GuideSection id="tips" open={openGuide} onToggle={toggle} title="Tips" detail="Small things that save time" last>
           <GuideSteps steps={[
-            <>{b("Add it to your Home Screen")}: in Safari tap Share → Add to Home Screen. It then opens like an app and works offline.</>,
+            <>{b("Add it to your Home Screen")} so it opens like an app and works offline: see {b("Get it on your phone")} above.</>,
+            <>{b("Share the app")} (top of this page) sends the welcome guide to anyone on your watch, by WhatsApp or text.</>,
             <>Pull a sheet down to close it (or tap outside it). Flick it and it flies off.</>,
             <>The phone's {b("Back")} button closes an open sheet first, then takes you Home.</>,
             <>Tap the tab you're on to jump back to the top.</>,
@@ -812,6 +862,8 @@ function AboutView({ onBack, rates }) {
           <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="vacation" />} title="Leave: VL · DL · SL · TO" detail="Vacation, departmental, sick or time off. Hours count as ordinary hours (never holiday ×2); no SP1, SP2, meal or taxi." />
           <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="exchangeLeave" />} title="Exchange leave" detail="Someone else covers your shift. No hours and no allowances." />
           <LabelRow chip={<ShiftChip label="SD" color="var(--sd)" />} title="Straight Day" detail="8:30AM to 4:30PM. Hours only, no allowances. Any overtime after it shows in the day's hours." />
+          <LabelRow chip={<span style={{ display: "block", width: 8, height: 8, borderRadius: "50%", background: "var(--holiday)", margin: "4px auto 0" }} />} title="Public holiday" detail="A red dot on the day. Hours worked on it are paid × 2." />
+          <LabelRow chip={<span style={{ display: "block", textAlign: "center", fontSize: 10.5, color: "var(--ink-faint)" }}>Off</span>} title="Off day" detail="Your rotation's day off. A shift you work on it counts as extra." />
           <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" extra />} title="Extra shift (overtime)" detail="A worked shift outside your saved rotation, or one you marked as overtime, shown in pink with a +." last />
         </div>
       </Card>
@@ -887,6 +939,16 @@ function GuideNote({ children }) {
   return (
     <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "var(--bg-2)", fontSize: 12.5, lineHeight: 1.5, color: "var(--ink-dim)" }}>
       {children}
+    </div>
+  );
+}
+
+/* One question in About's Common questions, and its answer. */
+function GuideQA({ q, children }) {
+  return (
+    <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>
+      <div style={{ color: "var(--ink)", fontWeight: 600 }}>{q}</div>
+      <div style={{ color: "var(--ink-dim)", marginTop: 2 }}>{children}</div>
     </div>
   );
 }

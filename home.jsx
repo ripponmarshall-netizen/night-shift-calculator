@@ -217,12 +217,33 @@ function HomeWelcome({ period, onShiftPeriod, onStart, onLogByDay, firstRun }) {
       <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 6 }}>
         Answer three quick questions: your pay, your commute and your shifts. You'll get your allowances, base pay and overtime in one number.
       </div>
+      {/* First run: what the app gives, before it asks for anything. */}
+      {firstRun && (
+        <ul style={{ listStyle: "none", margin: "14px 0 0", padding: 0, display: "grid", gap: 8 }}>
+          {[
+            ["var(--sp1)", "SP1, SP2, meal and taxi, base pay, overtime ×1.5 and holiday ×2, worked out from your calendar"],
+            ["var(--am)", "Tap the day you work a 7AM and your whole rotation fills in"],
+            ["var(--extra)", "Extra shifts, leave and swaps counted for you, shift by shift"],
+            ["var(--ok)", "Free, works offline, and nothing leaves your phone"],
+          ].map(([c, t], i) => (
+            <li key={i} className="nsc-row-in" style={{ display: "flex", gap: 10, fontSize: 13.5, lineHeight: 1.45, color: "var(--ink-dim)", animationDelay: `${120 + i * 60}ms` }}>
+              <span aria-hidden style={{ flexShrink: 0, width: 7, height: 7, borderRadius: "50%", background: c, marginTop: 6 }} />
+              <span>{t}</span>
+            </li>
+          ))}
+        </ul>
+      )}
       <button onClick={onStart} style={{ ...accentBtn(), width: "100%", padding: "14px 16px", fontSize: 15, marginTop: 18 }}>
         Start
       </button>
       <button onClick={onLogByDay} style={homeLinkBtn}>
         Prefer to log day by day? Tap a day on the calendar
       </button>
+      {firstRun && (
+        <a href={GUIDE_URL} style={{ ...homeLinkBtn, marginTop: 0, textDecoration: "underline" }}>
+          New here? See how it works, with pictures
+        </a>
+      )}
     </Card>
   );
 }

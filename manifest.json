@@ -1,7 +1,7 @@
 {
   "name": "WCO JFB Night Shift Calculator",
   "short_name": "NS Calculator",
-  "description": "Calculate night shift pay quickly and accurately.",
+  "description": "Work out your night shift allowances (SP1, SP2, meal, taxi), base pay, overtime and holiday pay from your shift calendar. Free, offline and private. Unofficial; for Jamaica Fire Brigade personnel.",
   "start_url": "./",
   "display": "standalone",
   "orientation": "any",
@@ -31,6 +31,43 @@
       "sizes": "512x512",
       "type": "image/svg+xml",
       "purpose": "any maskable"
+    }
+  ],
+  "screenshots": [
+    {
+      "src": "screens/dark/home.webp",
+      "sizes": "600x1301",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Your pay for the period, in one number"
+    },
+    {
+      "src": "screens/dark/calendar.webp",
+      "sizes": "600x1301",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Your shifts on a calendar, extras and leave marked"
+    },
+    {
+      "src": "screens/dark/breakdown.webp",
+      "sizes": "600x1301",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "Every shift accounted for, extra shifts on their own"
+    },
+    {
+      "src": "screens/dark/history.webp",
+      "sizes": "600x1301",
+      "type": "image/webp",
+      "form_factor": "narrow",
+      "label": "History and your year to date"
+    },
+    {
+      "src": "screens/dark/wide.webp",
+      "sizes": "1400x973",
+      "type": "image/webp",
+      "form_factor": "wide",
+      "label": "Your pay beside your calendar on a tablet"
     }
   ]
 }

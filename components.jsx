@@ -877,6 +877,7 @@ function AppFooter({ ratesEffective, onOpenSettings, onAbout }) {
       <div>
         v{APP_VERSION}
         {onAbout && <> · <button onClick={onAbout} style={link}>About</button></>}
+        {" · "}<a href={GUIDE_URL} style={link}>Welcome guide</a>
       </div>
     </footer>
   );
@@ -908,6 +909,22 @@ function copyText(text, okMessage) {
     if (p && typeof p.then === "function") p.then(ok, fallback);
     else fallback();
   } catch { fallback(); }
+}
+
+/* shareApp — send someone the welcome page (what the app does and how to
+   start): the phone's share sheet where there is one (WhatsApp, Messages
+   and the rest), otherwise the link is copied. */
+function shareApp() {
+  const url = new URL(GUIDE_URL, window.location.href).href;
+  if (navigator.share) {
+    navigator.share({
+      title: "Night Shift Calculator",
+      text: "Works out your night shift allowances, overtime and holiday pay from your shift calendar:",
+      url,
+    }).catch(() => {});
+    return;
+  }
+  copyText(url, "Link copied. Paste it to whoever you're sharing with");
 }
 
 /* downloadBlob — save a Blob as a file. Revoking the object URL in the same
@@ -1077,5 +1094,5 @@ Object.assign(window, {
   openBackLayer, closeBackLayer, stepDay,
   prefersReducedMotion, Collapse, showToast, ToastHost,
   askConfirm, ConfirmHost, DutySummary, totalLabel, netApplies, SaveRow, AppFooter, useJfbLogo, JfbLogo,
-  copyText, downloadBlob,
+  copyText, downloadBlob, shareApp,
 });

@@ -180,10 +180,16 @@ const DEFAULT_RATES = {
 };
 const STORAGE = "nsc:v3";
 // Shown in the footer on every screen. Bump with each release (see README).
-const APP_VERSION = "3.30";
+const APP_VERSION = "3.31";
 // One credit line and contact address, shared by every footer and About.
 const APP_CREDIT = "Workflow Coaching and Optimisation · Portland Division";
 const CONTACT_EMAIL = "ripponmarshall@yahoo.com";
+// The welcome page (welcome.html, beside index.html): what the app does and
+// how to start, with screenshots, for anyone deciding whether to use it.
+// About and Home's first-run card link to it, and Share the app sends it.
+const GUIDE_URL = "welcome.html";
+// The Android app: the latest build on the repo's Releases page.
+const ANDROID_APK_URL = "https://github.com/ripponmarshall-netizen/night-shift-calculator/releases/latest/download/NightShiftCalculator.apk";
 // The Jamaica Fire Brigade logo, beside index.html. It shows in the footer
 // and on About only once the file is there (see JfbLogo in components.jsx).
 const JFB_LOGO = "jfb-logo.png";
