@@ -1967,7 +1967,7 @@
         L/Cpl. R. Marshall · Workflow Coaching and Optimisation · Portland
         Division
       </div>
-      <div><a href="#top">Back to top</a> · <a href="./">Open the app</a></div>
+      <div><a href="#top" id="to-top">Back to top</a> · <a href="./">Open the app</a></div>
     </footer>
 
     <span class="sr-only" aria-live="polite" id="share-status"></span>
@@ -1981,6 +1981,15 @@
         };
         onScroll();
         window.addEventListener("scroll", onScroll, { passive: true });
+
+        // #top is the sticky header, which is always in view, so the
+        // browser treats the anchor as already reached. Scroll explicitly.
+        document.getElementById("to-top").addEventListener("click", function (e) {
+          e.preventDefault();
+          var reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+          window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+          if (location.hash) history.replaceState(null, "", location.pathname + location.search);
+        });
 
         // Sections settle in as they come into view.
         var items = document.querySelectorAll(".rv");
