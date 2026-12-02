@@ -456,15 +456,18 @@ function App() {
   const applyAutofill = (opts) => {
     // Rotation: the tapped 7AM day anchors the cycle across the whole period
     // and is saved, just as the Home setup does.
+    // fromKey: the rotation changed partway through the period. Only that
+    // day and after are filled and saved; earlier days keep their rotation.
     const fill = opts.pattern === "rotation"
-      ? rotationEntries(period, opts.am7Key, opts.defaultDist)
+      ? rotationEntries(period, opts.am7Key, opts.defaultDist, opts.fromKey)
       : autofillPattern(period, opts);
     if (opts.pattern === "rotation") {
-      setRotations((r) => setRotationFrom(r, period, opts.am7Key));
-      // A rotation covers the whole period, so without "keep" it replaces
-      // the period like the Home setup does; otherwise shifts left on the
-      // new off days would linger as extras and still be paid.
-      setEntries((prev) => mergePeriodFill(prev, period, fill, !opts.preserve));
+      setRotations((r) => setRotationFrom(r, period, opts.am7Key, opts.fromKey));
+      // A rotation covers the whole period (or the rest of it), so without
+      // "keep" it replaces those days like the Home setup does; otherwise
+      // shifts left on the new off days would linger as extras and still be
+      // paid.
+      setEntries((prev) => mergePeriodFill(prev, period, fill, !opts.preserve, opts.fromKey));
     } else {
       setEntries((prev) => fillDays(prev, fill, opts.preserve));
     }
@@ -835,7 +838,7 @@ function AboutView({ onBack, rates }) {
             <GuideQA q="I'm changing phones.">On the old phone, {b("Settings → Backup → Save backup")}. Send the file to the new phone (email or WhatsApp it to yourself), open the app there and tap {b("Restore")}.</GuideQA>
             <GuideQA q="What counts as an extra shift?">Any shift your saved rotation doesn't call for: one on your day off, or a second shift on a working day. Switch {b("Overtime shift")} on or off in the day when the rotation gets it wrong.</GuideQA>
             <GuideQA q="Why isn't my overtime the same as my extra shifts?">Overtime pay is the time over {inMinutes(r) ? fmtHM(r.threshold) : `${r.threshold} hours`} in the period, whatever shifts it came from. Extra shifts are a record of which shifts were outside your rotation; their time is already in your total, so it isn't paid again.</GuideQA>
-            <GuideQA q="My rotation changed.">On the period it changed, tap {b("Setup")} or {b("Auto-fill")} and tap your new 7AM day. Earlier periods keep the rotation they had.</GuideQA>
+            <GuideQA q="My rotation changed.">On the period it changed, tap {b("Auto-fill")} and tap your new 7AM day. Changed partway through the period? Choose {b("Partway through")} and the day it starts: days before it keep the old rotation. Earlier periods keep the rotation they had.</GuideQA>
             <GuideQA q="A public holiday is wrong or missing.">Open the day and use {b("Public holiday → Change")}. One that falls on a weekend is already moved to the weekday it's kept on.</GuideQA>
             <GuideQA q="A number looks wrong.">Tap the line marked {b("ƒ")} to see the maths, and check your rates in Settings. Still wrong? Email using the button below.</GuideQA>
           </div>
