@@ -101,18 +101,18 @@ function HomeView(props) {
   // to Varies, new shifts start at the distance Varies seeds them with, and
   // the taxi choice itself is left alone. Like every rotation fill it keeps
   // what's already there (here, any holiday changed by hand).
-  // rotationAnchor is the saved plan; this period's own rotation, else the
-  // one in effect when it starts (the latest before it).
-  const thisRotation = periodRotation(rotationAnchor, period);
+  // rotationAnchor is the saved plan; each day takes the rotation in effect
+  // that day, so a rotation changed partway through the period fills both
+  // sides correctly. The plan itself is already saved, so it isn't changed.
   const fillRotation = () => {
     onApply({
-      fill: rotationEntries(period, thisRotation, mode === "advanced" ? defaultDist || "S" : basicDistance),
+      fill: planEntries(period, rotationAnchor, mode === "advanced" ? defaultDist || "S" : basicDistance),
       replace: false, basePay, dist: basicDistance, keepTaxi: true,
-      counts: { pm3: "", pm10: "", am7: "" }, anchor: thisRotation,
+      counts: { pm3: "", pm10: "", am7: "" },
     });
     showToast("Rotation filled for this period");
   };
-  const canQuickFill = !wizard && shiftDays === 0 && !!thisRotation;
+  const canQuickFill = !wizard && shiftDays === 0 && hasRotationIn(rotationAnchor, period);
   const welcome = shiftDays === 0 && !(Number(basePay.monthly) > 0) && !latestAnchor(rotationAnchor);
 
   // The calendar folds shut to one line; the choice sticks on this device.
@@ -585,16 +585,28 @@ function firstAm7Key(entries, period) {
 /* The whole period as a calendar: tap any day you work a 7AM and the rotation
    fills in both directions, so days before the chosen date are covered too.
    Each cell shows the shift that day will get, so the grid is its own preview. */
-function RotationPicker({ period, value, onChange }) {
+/* fromKey (optional): the rotation changes on that day. Days before it keep
+   the saved plan's rotation (shown dimmed, not tappable). */
+function RotationPicker({ period, value, onChange, fromKey, plan }) {
   const days = periodDays(period);
-  const preview = rotationEntries(period, value, "S");
+  // Before the change: the saved plan's days. From it: the new cycle only,
+  // so its off days show as off rather than the old rotation's shift.
+  const preview = fromKey
+    ? {
+        ...Object.fromEntries(Object.entries(planEntries(period, plan, "S")).filter(([k]) => k < fromKey)),
+        ...rotationEntries(period, value, "S", fromKey),
+      }
+    : rotationEntries(period, value, "S");
+  const before = (key) => !!fromKey && key < fromKey;
   const lead = period.start.getDay();
   const todayKey = ymd(new Date());
   return (
     <>
       <div style={{ fontSize: 14, fontWeight: 500 }}>Tap any day you work a 7AM</div>
       <div style={{ fontSize: 12.5, color: "var(--ink-dim)", marginTop: 3, marginBottom: 10, lineHeight: 1.45 }}>
-        Your rotation (7AM → 3PM → 10PM → Off) fills the whole period from that day, before and after it. Check the days below match your roster. It's saved for next period too.
+        {fromKey
+          ? <>Your new rotation (7AM → 3PM → 10PM → Off) runs from the day it starts to the end of the period. Days before it keep the rotation they had (dimmed). It's saved for next period too.</>
+          : <>Your rotation (7AM → 3PM → 10PM → Off) fills the whole period from that day, before and after it. Check the days below match your roster. It's saved for next period too.</>}
       </div>
       <div className="nsc-cascade" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3 }} role="group" aria-label="Rotation calendar">
         {["S", "M", "T", "W", "T", "F", "S"].map((w, i) => (
@@ -607,17 +619,20 @@ function RotationPicker({ period, value, onChange }) {
           const sh = e ? SHIFTS.find((s) => e[s.k]) : null;
           const anchor = key === value;
           const hol = holidayName(d);
+          const old = before(key);
           return (
             <button
               key={key}
               onClick={() => onChange(key)}
+              disabled={old}
               aria-pressed={anchor}
               className="nsc-pick"
-              aria-label={`${key === todayKey ? "Today, " : ""}${d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}: ${sh ? sh.label : "off"}${hol ? `, ${hol}` : ""}${anchor ? ", chosen 7AM" : ""}`}
+              aria-label={`${key === todayKey ? "Today, " : ""}${d.toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric" })}: ${sh ? sh.label : "off"}${hol ? `, ${hol}` : ""}${anchor ? ", chosen 7AM" : ""}${old ? ", before the change" : ""}${fromKey === key ? ", new rotation starts" : ""}`}
               style={{
                 "--i": lead + di,
-                position: "relative", padding: "5px 0 4px", borderRadius: 7, cursor: "pointer", fontFamily: "inherit",
-                textAlign: "center", minWidth: 0,
+                position: "relative", padding: "5px 0 4px", borderRadius: 7, cursor: old ? "default" : "pointer", fontFamily: "inherit",
+                textAlign: "center", minWidth: 0, opacity: old ? 0.4 : 1,
+                boxShadow: fromKey === key ? "inset 3px 0 0 var(--accent)" : "none",
                 transition: "background 0.25s, border-color 0.25s, var(--press)",
                 background: sh ? `color-mix(in oklab, ${sh.color} 20%, transparent)` : "var(--bg-2)",
                 border: anchor ? "2px solid var(--accent)" : `1px solid ${sh ? `color-mix(in oklab, ${sh.color} 50%, transparent)` : "var(--line-soft)"}`,

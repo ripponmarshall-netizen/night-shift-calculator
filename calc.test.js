@@ -2754,3 +2754,111 @@ swChecks.then(
   );
   console.log("rotation history tests passed");
 }
+
+// A rotation changed partway through a pay period: days before the change
+// keep the old cycle, the change day and after take the new one.
+{
+  const H = require("./helpers.jsx");
+  const jun = periodFor(fromYmd("2026-06-20")); // Jun 16 – Jul 15
+  const jul = periodFor(fromYmd("2026-07-20"));
+  const A = "2026-05-22",
+    B = "2026-06-29"; // a different cycle from A's
+  const change = "2026-06-28";
+  let plan = H.setRotationFrom(H.sanitizeRotations(A), jun, B, change);
+  assert.deepStrictEqual(plan, [
+    { from: "", anchor: A },
+    { from: change, anchor: B },
+  ]);
+  // The period's first day still speaks for the old rotation.
+  assert.strictEqual(H.periodRotation(plan, jun), A);
+  assert.strictEqual(H.periodRotation(plan, jul), B);
+  assert.deepStrictEqual(H.rotationChangesIn(plan, jun), [
+    { from: change, anchor: B },
+  ]);
+  assert.deepStrictEqual(H.rotationChangesIn(plan, jul), []);
+  for (const d of H.periodDays(jun)) {
+    const k = ymd(d);
+    assert.strictEqual(
+      rotationSlot(k, plan),
+      rotationSlot(k, k < change ? A : B),
+    );
+  }
+
+  // The fill covers the change day on, on the new cycle only.
+  const fill = rotationEntries(jun, B, "S", change);
+  assert.ok(Object.keys(fill).every((k) => k >= change));
+  assert.deepStrictEqual(
+    fill,
+    Object.fromEntries(
+      Object.entries(rotationEntries(jun, B, "S")).filter(([k]) => k >= change),
+    ),
+  );
+
+  // Replacing from the change day leaves earlier days (and other periods)
+  // alone; nothing on the new rotation counts as extra.
+  const before = rotationEntries(jun, A, "S");
+  const outside = { "2026-05-20": before["2026-06-17"] || { am7: true } };
+  const merged = mergePeriodFill(
+    { ...outside, ...before },
+    jun,
+    fill,
+    true,
+    change,
+  );
+  for (const k of Object.keys(before))
+    if (k < change) assert.deepStrictEqual(merged[k], before[k]);
+  assert.deepStrictEqual(merged["2026-05-20"], outside["2026-05-20"]);
+  for (const d of H.periodDays(jun)) {
+    const k = ymd(d);
+    if (k >= change) assert.deepStrictEqual(merged[k], fill[k]);
+  }
+  assert.strictEqual(rotationStats(merged, jun, plan).extra, 0);
+  assert.strictEqual(
+    aggregate(merged, jun, "basic", "S", {}, {}, DEFAULT_RATES, plan)
+      .extraShifts,
+    0,
+  );
+  // Without the change saved, the new days would read as extras.
+  assert.ok(rotationStats(merged, jun, A).extra > 0);
+
+  // planEntries fills each side of the change with its own cycle.
+  const inJun = H.periodDays(jun)
+    .map(ymd)
+    .filter((k) => merged[k]);
+  assert.deepStrictEqual(
+    H.planEntries(jun, plan, "S"),
+    Object.fromEntries(inJun.map((k) => [k, merged[k]])),
+  );
+
+  // Setting the whole period again replaces the mid-period change.
+  const whole = H.setRotationFrom(plan, jun, B);
+  assert.deepStrictEqual(whole, [
+    { from: "", anchor: A },
+    { from: "2026-06-16", anchor: B },
+  ]);
+  assert.deepStrictEqual(H.rotationChangesIn(whole, jun), []);
+  // So does stopping it for the period.
+  const stopped = H.setRotationFrom(plan, jun, null);
+  assert.strictEqual(H.hasRotationIn(stopped, jun), false);
+  assert.strictEqual(rotationSlot(change, stopped), null);
+  // A later change in the same period replaces an earlier-saved one after it.
+  const later = H.setRotationFrom(plan, jun, A, "2026-06-20");
+  assert.deepStrictEqual(later, [{ from: "", anchor: A }]);
+
+  // A rotation that starts partway through a period with none before it
+  // still counts as this period's rotation.
+  const fresh = H.setRotationFrom([], jun, B, change);
+  assert.deepStrictEqual(fresh, [{ from: change, anchor: B }]);
+  assert.strictEqual(H.periodRotation(fresh, jun), null);
+  assert.strictEqual(H.hasRotationIn(fresh, jun), true);
+  assert.strictEqual(rotationSlot("2026-06-20", fresh), null);
+  // A start day outside the period falls back to the period's first day.
+  assert.deepStrictEqual(H.setRotationFrom([], jun, B, "2026-08-01"), [
+    { from: "2026-06-16", anchor: B },
+  ]);
+  // clearPeriodEntries with a start day only clears from it.
+  const cleared = clearPeriodEntries(merged, jun, change);
+  assert.ok(Object.keys(cleared).every((k) => k < change));
+  assert.deepStrictEqual(cleared["2026-05-20"], outside["2026-05-20"]);
+  console.log("mid-period rotation tests passed");
+}

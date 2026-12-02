@@ -816,15 +816,42 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
   const [dist, setDist] = useStateM(defaultDist || "S");
   const [preserve, setPreserve] = useStateM(true);
   const isRotation = pattern === "rotation";
+  // A rotation can change partway through the period (a new watch or
+  // roster): the days before the change keep the rotation they had.
+  // Defaults to today when today is inside the period, else its second day.
+  const [midway, setMidway] = useStateM(false);
+  const [fromKey, setFromKeyRaw] = useStateM(() => {
+    const t = ymd(new Date());
+    return days.some((d) => ymd(d) === t) && t > ymd(period.start) ? t : ymd(days[1] || days[0]);
+  });
+  // Keep the tapped 7AM on or after the change, on the same cycle, so the
+  // preview's anchor never sits among the dimmed days.
+  const snapAm7 = (key, from) => {
+    if (key >= from) return key;
+    const off = Math.round((fromYmd(from) - fromYmd(key)) / 86400000);
+    return ymd(addDays(fromYmd(key), Math.ceil(off / 4) * 4));
+  };
+  const setFromKey = (k) => { setFromKeyRaw(k); setAm7Key((a) => snapAm7(a, k)); };
+  const chooseMidway = (v) => {
+    setMidway(v);
+    if (v) setAm7Key((a) => snapAm7(a, fromKey));
+    // Days after the change are usually still on the old rotation, so keeping
+    // them would leave its shifts in place (and paid as extras on the new off
+    // days). Replace them by default; the switch is still there.
+    setPreserve(!v);
+  };
+  const from = isRotation && midway ? fromKey : undefined;
+  const fromLabel = from ? fromYmd(from).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" }) : "";
 
   const preview = isRotation
-    ? rotationEntries(period, am7Key, dist)
+    ? rotationEntries(period, am7Key, dist, from)
     : autofillPattern(period, { startKey, pattern, days: span, defaultDist: dist });
   const fillCount = Object.keys(preview).filter(
     (k) => !(preserve && hasShifts(existing?.[k]))
   ).length;
-  // Without "keep", a rotation replaces the whole period (off days too).
-  const loggedDays = days.filter((d) => hasShifts(existing?.[ymd(d)])).length;
+  // Without "keep", a rotation replaces the whole period (off days too), or
+  // from the change day on.
+  const loggedDays = days.filter((d) => (!from || ymd(d) >= from) && hasShifts(existing?.[ymd(d)])).length;
   const replacesAll = isRotation && !preserve && loggedDays > 0;
 
   return (
@@ -842,7 +869,26 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
         </div>
 
         {isRotation ? (
-          <RotationPicker period={period} value={am7Key} onChange={setAm7Key} />
+          <>
+            <FieldLabel>Rotation starts</FieldLabel>
+            <SegToggle full options={[
+              { v: false, l: "Whole period" },
+              { v: true, l: "Partway through" },
+            ]} value={midway} onChange={chooseMidway} />
+            {midway && (
+              <>
+                <FieldLabel>New rotation from</FieldLabel>
+                <select value={fromKey} onChange={(e) => setFromKey(e.target.value)} style={selectStyle} aria-label="New rotation from">
+                  {days.slice(1).map((d) => <option key={ymd(d)} value={ymd(d)}>
+                    {d.toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
+                  </option>)}
+                </select>
+              </>
+            )}
+            <div style={{ height: 12 }} />
+            <RotationPicker period={period} value={am7Key} onChange={setAm7Key}
+              fromKey={from} plan={rotationAnchor} />
+          </>
         ) : (
           <>
             <FieldLabel>Start</FieldLabel>
@@ -881,14 +927,15 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
         }}>
           Will fill <span className="mono" style={{ color: "var(--ink)", fontWeight: 600 }}>{fillCount}</span> day{fillCount === 1 ? "" : "s"} with shifts.
           {preserve && " Days you've already logged won't change."}
-          {replacesAll && <span style={{ color: "var(--warn)" }}> Replaces the {loggedDays} day{loggedDays === 1 ? "" : "s"} already logged this period.</span>}
+          {replacesAll && <span style={{ color: "var(--warn)" }}> Replaces the {loggedDays} day{loggedDays === 1 ? "" : "s"} already logged {from ? `from ${fromLabel}` : "this period"}.</span>}
+          {from && " Days before it stay as they are."}
         </div>
 
         <div style={{ display: "flex", gap: 8, marginTop: 14, justifyContent: "flex-end" }}>
           <button onClick={close} style={ghostBtn()}>Cancel</button>
           <button onClick={() => {
             onApply(isRotation
-              ? { pattern, am7Key, defaultDist: dist, preserve }
+              ? { pattern, am7Key, defaultDist: dist, preserve, fromKey: from }
               : { startKey, pattern, days: span, defaultDist: dist, preserve });
             showToast(fillCount > 0 ? `Filled ${fillCount} day${fillCount === 1 ? "" : "s"}` : "Nothing to fill");
             close();

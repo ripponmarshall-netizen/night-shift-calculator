@@ -180,7 +180,7 @@ const DEFAULT_RATES = {
 };
 const STORAGE = "nsc:v3";
 // Shown in the footer on every screen. Bump with each release (see README).
-const APP_VERSION = "3.31";
+const APP_VERSION = "3.32";
 // One credit line and contact address, shared by every footer and About.
 const APP_CREDIT = "Workflow Coaching and Optimisation · Portland Division";
 const CONTACT_EMAIL = "ripponmarshall@yahoo.com";
@@ -535,9 +535,14 @@ function sanitizeEntries(m) {
 /* Remove only the entries displayed in a pay period. Entries are stored in one
    date-keyed map across periods, so replacing the whole map would destroy
    shifts logged for earlier or later periods. */
-function clearPeriodEntries(entries, period) {
+/* fromKey (optional): clear only from that day to the period's end, for a
+   rotation that changes partway through the period. */
+function clearPeriodEntries(entries, period, fromKey) {
   const out = { ...entries };
-  for (const d of periodDays(period)) delete out[ymd(d)];
+  for (const d of periodDays(period)) {
+    const k = ymd(d);
+    if (!fromKey || k >= fromKey) delete out[k];
+  }
   return out;
 }
 
@@ -584,14 +589,36 @@ const dayOffset = (from, to) => Math.round((to - from) / 86400000);
 /* Rotation entries for the whole period, given one day the person works a
    7AM: a "YYYY-MM-DD" key (any date, inside the period or not) or a day
    offset from the period start. Day 0 sits at rotation index (-offset) mod 4. */
-function rotationEntries(period, am7Anchor, dist) {
+function rotationEntries(period, am7Anchor, dist, fromKey) {
   const off = typeof am7Anchor === "string"
     ? dayOffset(period.start, fromYmd(am7Anchor))
     : Math.trunc(Number(am7Anchor) || 0);
-  return autofillPattern(period, {
+  const all = autofillPattern(period, {
     startKey: ymd(period.start), pattern: "rotation", days: "rest",
     defaultDist: dist || "S", phase: ((-off % 4) + 4) % 4,
   });
+  // fromKey: a rotation that starts partway through the period (a change of
+  // watch or roster) covers only that day and after.
+  if (!fromKey) return all;
+  const out = {};
+  for (const k of Object.keys(all)) if (k >= fromKey) out[k] = all[k];
+  return out;
+}
+
+/* Entries for the period from a saved plan, day by day, so a rotation that
+   changed partway through the period fills each side with its own cycle. */
+function planEntries(period, plan, dist) {
+  const out = {};
+  for (const d of periodDays(period)) {
+    const k = ymd(d);
+    const slot = rotationSlot(k, plan);
+    if (!slot || slot === "off") continue;
+    const e = blankDay();
+    e.dist = { am7: dist || "S", pm3: dist || "S", pm10: dist || "S" };
+    e[slot] = true;
+    out[k] = e;
+  }
+  return out;
 }
 
 /* ----- saved rotation -----
@@ -662,15 +689,28 @@ function sanitizeRotations(v) {
 
 /* The plan with a rotation (anchor, or null to stop) set for one pay period
    and on until the next change already saved after it. Earlier periods are
-   never touched. */
-function setRotationFrom(plan, period, anchor) {
-  const from = ymd(period.start);
-  const list = sanitizeRotations(plan).filter((r) => r.from !== from);
+   never touched. fromKey (optional, a day in the period) starts it partway
+   through the period instead: the days before keep the rotation they had.
+   Any change saved later in the same period is replaced, since the new
+   rotation covers the rest of the period. */
+function setRotationFrom(plan, period, anchor, fromKey) {
+  const start = ymd(period.start), end = ymd(period.end);
+  const from = fromKey && fromKey > start && fromKey <= end ? fromKey : start;
+  const list = sanitizeRotations(plan).filter((r) => !(r.from >= from && r.from <= end));
   return sanitizeRotations([...list, { from, anchor: anchor || null }]);
 }
 
-/* Whether a plan has a rotation for this pay period. */
-const hasRotationIn = (plan, period) => !!periodRotation(plan, period);
+/* Rotation changes saved partway through a pay period (after its first day),
+   in date order: [{ from, anchor }]. */
+function rotationChangesIn(plan, period) {
+  if (!Array.isArray(plan)) return [];
+  const start = ymd(period.start), end = ymd(period.end);
+  return plan.filter((r) => r.from > start && r.from <= end);
+}
+
+/* Whether a plan has a rotation on any day of this pay period. */
+const hasRotationIn = (plan, period) =>
+  !!periodRotation(plan, period) || rotationChangesIn(plan, period).some((r) => r.anchor);
 
 /* The rotation slot for a date key: "am7" | "pm3" | "pm10" | "off", or null
    when no rotation holds that day. */
@@ -794,9 +834,10 @@ function fillDays(entries, fill, keep) {
 /* Merge generated entries into the saved map for one period. replace=true
    clears the period's days first (other periods are never touched);
    replace=false only fills days that have no shifts yet. */
-function mergePeriodFill(entries, period, fill, replace) {
+function mergePeriodFill(entries, period, fill, replace, fromKey) {
+  // fromKey: replace only from that day on (a rotation changed mid-period).
   return replace
-    ? { ...clearPeriodEntries(entries, period), ...fill }
+    ? { ...clearPeriodEntries(entries, period, fromKey), ...fill }
     : fillDays(entries, fill, true);
 }
 
@@ -1753,9 +1794,9 @@ const _exports = {
   easterSunday, jamaicaHolidays, holidayName, isJamaicaHoliday, holidaysInPeriod,
   fmt, fmtShort, fmtH, fmtH0, fmtHM, fmtHMc, fmtDur, OT_UNITS, inMinutes, summaryText,
   blankDay, sanitizeEntries, clearPeriodEntries, autofillPattern, aggregate,
-  rotationEntries, totalsError, totalsEntries, fillDays, mergePeriodFill,
+  rotationEntries, planEntries, totalsError, totalsEntries, fillDays, mergePeriodFill,
   ROTATION_SLOTS, rotationSlot, extraShiftKeys, rotationStats, am7InPeriod,
-  anchorAt, periodRotation, latestAnchor, sanitizeRotations, setRotationFrom, hasRotationIn,
+  anchorAt, periodRotation, latestAnchor, sanitizeRotations, setRotationFrom, rotationChangesIn, hasRotationIn,
   sanitizeRates, sanitizeRatesHistory, sanitizeTemplates, sanitizeSnapshots,
   calcTax, estimateNet, rateEntryAt, ratesAt, applyTemplate, extractTemplateFromWeek, toICS,
   blankCrew, newMember, memberEntries, memberTotals, sameEntry, setMemberDay, memberDiffKeys,

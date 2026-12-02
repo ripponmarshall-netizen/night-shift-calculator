@@ -1,7 +1,7 @@
 "use strict";
 
 // Bump this on each deploy to bust the cache
-const CACHE = "ns-calculator-v52";
+const CACHE = "ns-calculator-v53";
 const FONT_CACHE = "ns-fonts-v2";
 
 // The app shell, plus the welcome guide (welcome.html) so About's link to it
@@ -112,8 +112,15 @@ self.addEventListener("fetch", (e) => {
     return;
   }
 
-  // App shell document: network-first
-  if (url.pathname.endsWith("/index.html") || url.pathname.endsWith("/")) {
+  // Pages (the app shell and the welcome guide): network-first, so a fix to
+  // either reaches phones on the next visit rather than after a cache bump.
+  const isGuide = url.pathname.endsWith("/welcome.html");
+  if (
+    url.origin === self.location.origin &&
+    (isGuide ||
+      url.pathname.endsWith("/index.html") ||
+      url.pathname.endsWith("/"))
+  ) {
     e.respondWith(
       fetch(e.request)
         .then((response) => {
@@ -121,14 +128,19 @@ self.addEventListener("fetch", (e) => {
           // otherwise be what opens next time the phone is offline.
           if (response.ok) {
             const copy = response.clone();
-            caches.open(CACHE).then((cache) => cache.put("./index.html", copy));
+            const key = isGuide ? "./welcome.html" : "./index.html";
+            caches.open(CACHE).then((cache) => cache.put(key, copy));
           }
           return response;
         })
         .catch(() =>
           caches
-            .match(e.request)
-            .then((cached) => cached || caches.match("./index.html")),
+            .match(e.request, { ignoreSearch: isGuide })
+            .then(
+              (cached) =>
+                cached ||
+                caches.match(isGuide ? "./welcome.html" : "./index.html"),
+            ),
         ),
     );
     return;
