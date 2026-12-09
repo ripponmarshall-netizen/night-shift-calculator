@@ -2862,3 +2862,275 @@ swChecks.then(
   assert.deepStrictEqual(cleared["2026-05-20"], outside["2026-05-20"]);
   console.log("mid-period rotation tests passed");
 }
+
+// ----- Save online (cloud.jsx): comparing data and the sync rules -----
+{
+  const C = require("./cloud.jsx");
+  const H = require("./helpers.jsx");
+
+  // stableJson: the same data gives the same text whatever the key order
+  // (Postgres hands jsonb keys back in its own order).
+  assert.strictEqual(
+    C.stableJson({ b: 1, a: { d: [1, { z: 1, y: 2 }], c: "x" } }),
+    C.stableJson({ a: { c: "x", d: [1, { y: 2, z: 1 }] }, b: 1 }),
+  );
+  assert.strictEqual(C.stableJson({ a: undefined, b: null }), '{"b":null}');
+  assert.strictEqual(C.stableJson([undefined, 1]), "[null,1]");
+  assert.strictEqual(
+    C.stableJson({ x: 'é\n"' }),
+    JSON.stringify({ x: 'é\n"' }),
+  );
+
+  // hashText: steady, 16 hex digits, and moved by any change.
+  const h1 = C.hashText(
+    C.stableJson({ entries: { "2026-06-01": { pm3: true } } }),
+  );
+  assert.match(h1, /^[0-9a-f]{16}$/);
+  assert.strictEqual(
+    h1,
+    C.hashText(C.stableJson({ entries: { "2026-06-01": { pm3: true } } })),
+  );
+  assert.notStrictEqual(
+    h1,
+    C.hashText(C.stableJson({ entries: { "2026-06-01": { pm3: false } } })),
+  );
+  assert.notStrictEqual(C.hashText(""), C.hashText(" "));
+
+  // isBlankState: a fresh install (rates, theme, an empty watch) has nothing
+  // to keep; any shift, saved period, template or watch person does.
+  const fresh = {
+    mode: "basic",
+    entries: {},
+    rates: H.DEFAULT_RATES,
+    theme: "dark",
+    snapshots: [],
+    templates: [],
+    crew: H.blankCrew(),
+    crewHistory: [],
+    onboarded: false,
+  };
+  assert.strictEqual(C.isBlankState(fresh), true);
+  assert.strictEqual(C.isBlankState(null), true);
+  assert.strictEqual(C.isBlankState({ ...fresh, onboarded: true }), false);
+  assert.strictEqual(
+    C.isBlankState({ ...fresh, entries: { "2026-06-01": { pm3: true } } }),
+    false,
+  );
+  assert.strictEqual(C.isBlankState({ ...fresh, snapshots: [{}] }), false);
+  assert.strictEqual(C.isBlankState({ ...fresh, templates: [{}] }), false);
+  assert.strictEqual(C.isBlankState({ ...fresh, crewHistory: [{}] }), false);
+  assert.strictEqual(
+    C.isBlankState({
+      ...fresh,
+      crew: { ...H.blankCrew(), members: [H.newMember("A", "1")] },
+    }),
+    false,
+  );
+  assert.strictEqual(
+    C.isBlankState({
+      ...fresh,
+      crew: { ...H.blankCrew(), entries: { "2026-06-01": { pm3: true } } },
+    }),
+    false,
+  );
+
+  // syncPlan, case by case. same() is only asked when it matters.
+  const never = () => {
+    throw new Error("same() asked when it didn't matter");
+  };
+  const loc = (hash, blank, same = never) => ({ hash, blank, same });
+  const row = (rev) => ({ rev, data: {} });
+  // Never compared with the online copy here (first sign-in on this device).
+  const unlinked = { rev: null, hash: null };
+  assert.strictEqual(C.syncPlan(unlinked, null, loc("a", true)), "none");
+  assert.strictEqual(C.syncPlan(unlinked, null, loc("a", false)), "push");
+  assert.strictEqual(C.syncPlan(unlinked, row(4), loc("a", true)), "pull");
+  assert.strictEqual(
+    C.syncPlan(
+      unlinked,
+      row(4),
+      loc("a", false, () => true),
+    ),
+    "adopt",
+  );
+  assert.strictEqual(
+    C.syncPlan(
+      unlinked,
+      row(4),
+      loc("a", false, () => false),
+    ),
+    "ask",
+  );
+  // rev 0: there was no online copy when this device last looked.
+  const none = { rev: 0, hash: "a" };
+  assert.strictEqual(C.syncPlan(none, null, loc("a", true)), "none");
+  assert.strictEqual(C.syncPlan(none, null, loc("b", false)), "push");
+  assert.strictEqual(C.syncPlan(none, row(1), loc("a", true)), "pull");
+  assert.strictEqual(
+    C.syncPlan(
+      none,
+      row(1),
+      loc("b", false, () => false),
+    ),
+    "ask",
+  );
+  // In step at rev 3.
+  const linked = { rev: 3, hash: "a" };
+  assert.strictEqual(C.syncPlan(linked, row(3), loc("a", false)), "none");
+  assert.strictEqual(C.syncPlan(linked, row(3), loc("b", false)), "push");
+  assert.strictEqual(
+    C.syncPlan(linked, row(3), loc("b", true)),
+    "push",
+    "clearing everything here still saves",
+  );
+  assert.strictEqual(
+    C.syncPlan(linked, row(5), loc("a", false)),
+    "pull",
+    "another device saved; this one didn't change",
+  );
+  assert.strictEqual(
+    C.syncPlan(linked, row(5), loc("b", false)),
+    "ask",
+    "both changed",
+  );
+  assert.strictEqual(
+    C.syncPlan(linked, null, loc("a", false)),
+    "gone",
+    "deleted on another device",
+  );
+  assert.strictEqual(C.syncPlan(linked, null, loc("b", false)), "gone");
+
+  // Two devices taking turns, by the rules above: whoever saves first wins,
+  // the other loads it, and only a real clash asks.
+  {
+    let server = null; // { rev, data }
+    const dev = () => ({ meta: { rev: null, hash: null }, data: null });
+    const hashOf = (d) => C.hashText(C.stableJson(d));
+    const look = (d) => {
+      const local = {
+        hash: hashOf(d.data),
+        blank: C.isBlankState(d.data),
+        same: () =>
+          !!server && C.stableJson(server.data) === C.stableJson(d.data),
+      };
+      const plan = C.syncPlan(d.meta, server, local);
+      if (plan === "push") {
+        server = {
+          rev: (server ? server.rev : 0) + 1,
+          data: JSON.parse(JSON.stringify(d.data)),
+        };
+        d.meta = { rev: server.rev, hash: local.hash };
+      } else if (plan === "pull") {
+        d.data = JSON.parse(JSON.stringify(server.data));
+        d.meta = { rev: server.rev, hash: hashOf(d.data) };
+      } else if (plan === "adopt" || plan === "none") {
+        d.meta = { rev: server ? server.rev : 0, hash: local.hash };
+      }
+      return plan;
+    };
+    const phone = dev();
+    const ipad = dev();
+    phone.data = {
+      ...fresh,
+      onboarded: true,
+      entries: { "2026-06-01": { pm3: true } },
+    };
+    ipad.data = { ...fresh };
+    assert.strictEqual(look(phone), "push");
+    assert.strictEqual(server.rev, 1);
+    assert.strictEqual(
+      look(ipad),
+      "pull",
+      "a blank second device loads the online copy",
+    );
+    assert.deepStrictEqual(ipad.data, phone.data);
+    assert.strictEqual(look(ipad), "none");
+    ipad.data = {
+      ...ipad.data,
+      entries: { ...ipad.data.entries, "2026-06-02": { pm10: true } },
+    };
+    assert.strictEqual(look(ipad), "push");
+    assert.strictEqual(
+      look(phone),
+      "pull",
+      "the phone picks up the iPad's change",
+    );
+    assert.deepStrictEqual(phone.data, ipad.data);
+    phone.data = { ...phone.data, basePay: { monthly: "1", compulsory: "" } };
+    ipad.data = { ...ipad.data, basePay: { monthly: "2", compulsory: "" } };
+    assert.strictEqual(look(phone), "push");
+    assert.strictEqual(
+      look(ipad),
+      "ask",
+      "both changed: ask, never overwrite silently",
+    );
+    assert.strictEqual(server.data.basePay.monthly, "1");
+  }
+
+  // cloudSummary: what each copy holds, in a line.
+  assert.strictEqual(C.cloudSummary(fresh), "No shifts or saved periods");
+  assert.strictEqual(
+    C.cloudSummary({
+      entries: { a: {}, b: {} },
+      snapshots: [{}],
+      crew: { members: [{}, {}, {}] },
+    }),
+    "2 days of shifts · 1 saved period · 3 people on the watch",
+  );
+  assert.strictEqual(C.cloudSummary({ entries: { a: {} } }), "1 day of shifts");
+  assert.strictEqual(C.cloudSummary(null), "Nothing saved");
+
+  // cloudAgo
+  const t0 = Date.parse("2026-12-09T12:00:00Z");
+  assert.strictEqual(C.cloudAgo("2026-12-09T11:59:40Z", t0), "just now");
+  assert.strictEqual(C.cloudAgo("2026-12-09T11:55:00Z", t0), "5 min ago");
+  assert.strictEqual(C.cloudAgo("2026-12-09T09:00:00Z", t0), "3 h ago");
+  assert.strictEqual(C.cloudAgo("", t0), "");
+  assert.ok(/^\d{1,2} \w{3}, /.test(C.cloudAgo("2026-12-01T09:00:00Z", t0)));
+
+  // cloudJwtExp reads a JWT's expiry (base64url, unpadded); junk gives 0.
+  const b64u = (o) =>
+    Buffer.from(JSON.stringify(o))
+      .toString("base64")
+      .replace(/=+$/, "")
+      .replace(/\+/g, "-")
+      .replace(/\//g, "_");
+  assert.strictEqual(
+    C.cloudJwtExp(
+      `${b64u({ alg: "EdDSA" })}.${b64u({ sub: "u-é~?", exp: 1796836804 })}.sig`,
+    ),
+    1796836804000,
+  );
+  assert.strictEqual(C.cloudJwtExp("nope"), 0);
+
+  // This device's link survives a reload, and junk in storage can't break it.
+  const was = global.localStorage;
+  const mem = new Map();
+  global.localStorage = {
+    getItem: (k) => mem.get(k) ?? null,
+    setItem: (k, v) => mem.set(k, v),
+  };
+  assert.deepStrictEqual(C.loadCloudMeta(), C.blankCloudMeta());
+  const m = {
+    user: { id: "u1", email: "a@b.co", name: "a" },
+    uid: "u1",
+    email: "a@b.co",
+    rev: 7,
+    hash: h1,
+    at: "2026-12-09T12:00:00Z",
+  };
+  C.saveCloudMeta(m);
+  assert.deepStrictEqual(C.loadCloudMeta(), m);
+  mem.set(
+    C.CLOUD_KEY,
+    JSON.stringify({ user: { id: 5 }, rev: -2, hash: 9, at: {} }),
+  );
+  assert.deepStrictEqual(C.loadCloudMeta(), C.blankCloudMeta());
+  mem.set(C.CLOUD_KEY, "{not json");
+  assert.deepStrictEqual(C.loadCloudMeta(), C.blankCloudMeta());
+  mem.set(C.CLOUD_KEY, "[]");
+  assert.deepStrictEqual(C.loadCloudMeta(), C.blankCloudMeta());
+  global.localStorage = was;
+
+  console.log("save online tests passed");
+}

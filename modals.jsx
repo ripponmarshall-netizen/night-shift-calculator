@@ -447,12 +447,14 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
 }
 
 /* ============ Settings ============ */
-function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, otUnit, setOtUnit, ratesEffective, onExportICS, onReset, onExport, onImport, onAbout, onClose }) {
+function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, otUnit, setOtUnit, ratesEffective, onExportICS, onReset, onExport, onImport, cloud, onCloud, onAbout, onClose }) {
   const [tab, setTab] = useStateM("rates");
-  // About opens once Settings has closed (with its exit, and its Back entry
-  // gone), so About's own entry lands where Back expects it.
-  const toAbout = React.useRef(false);
-  const dismiss = useModalDismiss(() => { onClose(); if (toAbout.current) onAbout(); });
+  // About (or the Save online sheet) opens once Settings has closed (with
+  // its exit, and its Back entry gone), so its own entry lands where Back
+  // expects it.
+  const next = React.useRef(null);
+  const dismiss = useModalDismiss(() => { onClose(); next.current?.(); });
+  const closeThen = (fn) => { next.current = fn; dismiss.close(); };
   return (
     <ModalFrame dismiss={dismiss} top label="Settings">
         <ModalHead title="Settings" onClose={dismiss.close} />
@@ -470,17 +472,18 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
         <div style={{ display: tab === "history" ? "block" : "none" }}><RateHistoryTab ratesHistory={ratesHistory} setRatesHistory={setRatesHistory} currentRates={rates} /></div>
         <div style={{ display: tab === "theme" ? "block" : "none" }}><ThemeTab theme={theme} setTheme={setTheme} /></div>
         <div style={{ display: tab === "data" ? "block" : "none" }}>
-          <DataTab onExport={onExport} onImport={onImport} onExportICS={onExportICS} onReset={onReset} />
+          {cloud && <CloudCard cloud={cloud} onOpen={() => closeThen(onCloud)} />}
+          <DataTab onExport={onExport} onImport={onImport} onExportICS={onExportICS} onReset={onReset} online={!!cloud?.meta.user} />
         </div>
         <div style={{ borderTop: "1px solid var(--line-soft)", marginTop: 16, paddingTop: 12, textAlign: "center" }}>
-          <button onClick={() => { toAbout.current = true; dismiss.close(); }} style={linkBtn(13)}>About & disclaimers</button>
+          <button onClick={() => closeThen(onAbout)} style={linkBtn(13)}>About & disclaimers</button>
         </div>
     </ModalFrame>
   );
 }
 
 /* Backup and housekeeping, kept out of the everyday screens. */
-function DataTab({ onExport, onImport, onExportICS, onReset }) {
+function DataTab({ onExport, onImport, onExportICS, onReset, online }) {
   const item = (title, detail, onClick, danger) => (
     <button onClick={onClick} style={{
       display: "block", width: "100%", textAlign: "left", padding: "12px 14px", marginBottom: 8,
@@ -498,7 +501,9 @@ function DataTab({ onExport, onImport, onExportICS, onReset }) {
       {item("Add shifts to my calendar", "Download this period as an .ics file", onExportICS)}
       {item("Reset this period", "Clears this period's shifts and roster counts. Pay, rates and History are kept.", onReset, true)}
       <div style={{ fontSize: 12, color: "var(--ink-faint)", lineHeight: 1.5, marginTop: 6 }}>
-        Your data stays on this device. Save a backup before changing phones or clearing your browser.
+        {online
+          ? "Your data is on this device and saved online. A backup file is still a good idea now and then."
+          : "Your data stays on this device unless you sign in to save it online. Save a backup before changing phones or clearing your browser."}
       </div>
     </div>
   );
