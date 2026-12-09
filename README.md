@@ -88,6 +88,9 @@ On an iPad (from 744px wide, an iPad mini held upright) the screens go two colum
 | `home.jsx`               | Home page: pay card, foldable calendar, pay settings (taxi, monthly pay, roster check), 3-step setup, one-tap rotation fill for a new period                                                                 |
 | `crew.jsx`               | Watch tab: several people on the same shift — shared watch calendar, per-person days/pay/taxi, watch totals, copy summary and CSV export                                                                     |
 | `crewdoc.jsx`            | Watch as Word record sheets (.docx): one JFB Regular and Overtime Record Sheet per person, built in the browser with no library                                                                              |
+| `cloud.jsx`              | Save online: Neon Auth and Data API calls, this device's link to the online copy, and the sync rules (`syncPlan`). Plain JS, so `calc.test.js` loads it                                                      |
+| `account.jsx`            | Save online screens: `useCloudSync` (keeps the app and the online copy in step), the header cloud, the card in Settings → Backup, the sign-in sheet and the "which copy to keep" choice                      |
+| `neon/app_state.sql`     | The Neon table behind Save online, with its row-level security, grants and the settings the branch needs                                                                                                     |
 | `app.jsx`                | Root component — state, persistence, 3-tab taskbar with floating total, header, About guide, two-column iPad and desktop layout                                                                              |
 | `sw.js`                  | Cache-first service worker; precaches app files and the pinned React/Babel CDN scripts so the app starts offline                                                                                             |
 | `manifest.json`          | PWA manifest (PNG icons first, SVG after); `apple-touch-icon.png` is the iPhone Home Screen icon (iOS only takes a PNG)                                                                                      |
@@ -96,7 +99,7 @@ On an iPad (from 744px wide, an iPad mini held upright) the screens go two colum
 | `screens/`               | Screenshots of the app (dark and light, WebP) for the welcome page and manifest, and `og.jpg` for link previews                                                                                              |
 | `scripts/screenshots.js` | Makes the screenshots in `screens/` and the link-preview card from the real app (see Welcome page)                                                                                                           |
 
-State persists in `localStorage` under `nsc:v3`. No data leaves the device.
+State persists in `localStorage` under `nsc:v3`. Nothing leaves the device unless the person signs in to **Save online** (below); this device's link to the online copy is kept apart, under `nsc:cloud`, so a Backup file never carries it.
 
 ---
 
@@ -157,6 +160,25 @@ The **Watch** tab works out the same pay for everyone on your watch, organised b
 
 Each person is calculated by the same engine as your own pay, using the rates for the period on screen. Changing the watch calendar updates everyone except on the days they have their own changes. Watch data is included in Backup and stays on this device.
 
+### Save online (optional sign-in)
+
+Anyone can use the app without an account. **Settings → Backup → Save online** creates one (email and a password of 8+ characters) or signs in, and from then on everything a Backup file holds (shifts, pay, rates, Past rates, templates, History, the watch and saved watches, theme) is kept online too. The period on screen isn't: each device opens on today's.
+
+- **Saving.** A change saves online about 2 seconds after the last one, and straight away when the app goes to the background. A cloud in the header shows it's signed in: no dot when saved, an orange dot while saving, grey when offline (it saves once a connection is back), yellow when it needs you. Tap it for where things stand, **Sync now**, **Sign out** and **Delete online copy**.
+- **Other phones.** Sign in with the same email and the data loads. Opening the app (or coming back to it, or getting a connection back) reads the online copy: a newer save from another device loads in by itself ("Updated with changes from your iPhone") when this one hasn't changed since.
+- **Both changed.** If this device and the online copy both changed since they last matched (two phones edited offline, or a first sign-in on a phone that already has data), nothing is overwritten: the app shows what each holds and asks which to keep, with **Save a backup of this phone first**. **Decide later** holds saving until you choose.
+- **Signing out** keeps the data on the phone, and signing back in to the same account carries on where it left off. **Delete online copy** deletes the online row and signs out; another phone signed in to the account signs out (keeping its data) the next time it looks.
+- **Forgot password** emails a 6-digit code (Neon's shared sender, `auth@mail.myneon.app`; it can land in spam), then sets a new password.
+- **A restore while signed in** (Backup → Restore) replaces the online copy too, and says so first.
+
+How it works:
+
+- **Neon Auth** (Managed Better Auth) signs people in; **Neon's Data API** (PostgREST) holds one row per person in `public.app_state`: the data (the Backup JSON), a revision number, the device that saved it and when. Row-level security lets a signed-in person read and write only their own row, and gives nothing to anyone signed out. See `neon/app_state.sql` for the table, policies, grants and the branch settings.
+- **No conflicts lost.** The database numbers each save (a trigger, not the client), and a save names the revision it was based on (`PATCH ?rev=eq.N`). If another device saved in between, nothing matches, nothing is written, and the app reads the online copy and decides again. The rules (`syncPlan` in `cloud.jsx`) are tested in `calc.test.js`, including two devices taking turns.
+- **Sessions** are Neon Auth's own cookie (`HttpOnly; Secure; SameSite=None; Partitioned`), sent with `credentials: "include"`. The app (github.io) and Neon (neon.tech) are different sites, so it's a third-party cookie: Chrome and the Android app keep it, and Safari keeps partitioned cookies from **iOS 26.2**. If a browser drops it, sign-in works but no session follows; the app says so (update iOS, or use Backup) instead of failing quietly. The Data API gets a 15-minute JWT from get-session's `set-auth-jwt` header, kept in memory.
+- **CORS** on the Data API allows only the app's origin (and `http://localhost:8080` for testing); Neon Auth accepts sign-ins only from its trusted domains (the app's origin, and localhost while "Allow localhost" is on). The URLs in `cloud.jsx` are public endpoints, not secrets.
+- The service worker never caches the Neon hosts.
+
 ---
 
 ### Basic Mode Input Contract
@@ -190,7 +212,9 @@ The same address is in the footer of every screen and on the in-app **About** pa
 
 ### Data & Privacy
 
-This app does not collect or transmit data to any server. All calculations are performed locally on your device. Inputs persist in `localStorage` (key `nsc:v3`) so state survives between sessions on the same device/browser profile. No personal information, shift data, or financial figures are sent off-device; this includes the names and employee numbers you add on the Watch tab. **Settings → Backup → Reset this period** clears one period's shifts and roster counts (your monthly pay, rates and History are kept). To remove everything, clear site data in your browser.
+Without an account, this app does not collect or transmit data to any server. All calculations are performed locally on your device. Inputs persist in `localStorage` (key `nsc:v3`) so state survives between sessions on the same device/browser profile, and no personal information, shift data, or financial figures are sent off-device; this includes the names and employee numbers you add on the Watch tab.
+
+**Save online is optional.** If you create an account, your email (and a salted hash of your password) is stored by Neon Auth, and a copy of everything the app holds, the names and employee numbers on your watch included, is stored in a Neon Postgres database in the United States (AWS us-east-2). In the app only your signed-in account can read or change it; the app's maker, who runs the Neon project, can see it in the Neon console. Sign out any time; **Delete online copy** removes the data. Adding colleagues' details to a watch you save online means storing their personal data with a third party: get their agreement first. **Settings → Backup → Reset this period** clears one period's shifts and roster counts (your monthly pay, rates and History are kept). To remove everything, clear site data in your browser.
 
 ### Accuracy
 

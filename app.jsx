@@ -90,9 +90,15 @@ function App() {
   // then flies into the header (index.html).
   useEffect(() => { window.nscSplashDone?.(); }, []);
 
+  // Everything a Backup file holds, and so what the online copy holds: all
+  // but the period on screen, which always opens on today's.
+  const dataState = useMemo(
+    () => ({ mode, entries, basicDistance, defaultDist, counts, basePay, rates, tax, ratesHistory, templates, theme, otUnit, snapshots, onboarded, rotations, crew, crewHistory }),
+    [mode, entries, basicDistance, defaultDist, counts, basePay, rates, tax, ratesHistory, templates, theme, otUnit, snapshots, onboarded, rotations, crew, crewHistory]
+  );
   useEffect(() => {
-    saveState({ mode, periodAnchor, entries, basicDistance, defaultDist, counts, basePay, rates, tax, ratesHistory, templates, snapshots, theme, otUnit, onboarded, rotations, crew, crewHistory });
-  }, [mode, periodAnchor, entries, basicDistance, defaultDist, counts, basePay, rates, tax, ratesHistory, templates, snapshots, theme, otUnit, onboarded, rotations, crew, crewHistory]);
+    saveState({ ...dataState, periodAnchor });
+  }, [dataState, periodAnchor]);
 
   useEffect(() => {
     const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
@@ -281,8 +287,54 @@ function App() {
   };
 
   const exportJson = () => {
-    const blob = new Blob([JSON.stringify({ mode, periodAnchor, entries, basicDistance, defaultDist, counts, basePay, rates, tax, ratesHistory, templates, theme, otUnit, snapshots, onboarded, rotations, crew, crewHistory }, null, 2)], { type: "application/json" });
+    const blob = new Blob([JSON.stringify({ ...dataState, periodAnchor }, null, 2)], { type: "application/json" });
     downloadBlob(blob, `night-shift-${periodAnchor}.json`);
+  };
+  /* Load a Backup file's data (or the online copy) into the app. */
+  const applyBackup = (obj) => {
+    const isObj = (v) => !!v && typeof v === "object" && !Array.isArray(v);
+    // Only accept known values, so a hand-edited or foreign file can't
+    // leave the screens and the math disagreeing about the mode.
+    const oneOf = (v, list) => list.includes(v);
+    if (oneOf(obj.mode, ["basic", "advanced"])) setMode(obj.mode);
+    // The period the backup was viewing isn't restored: like a fresh
+    // start, a restore stays on today's pay period, so an old backup
+    // doesn't open on (and stay stuck on) a past month.
+    if (isObj(obj.entries)) setEntries(sanitizeEntries(obj.entries));
+    if (oneOf(obj.basicDistance, ["S", "L"])) setBasicDistance(obj.basicDistance);
+    if (oneOf(obj.defaultDist, ["S", "L"])) setDefaultDist(obj.defaultDist);
+    // Fill in anything an older (or hand-edited) backup is missing, so a
+    // missing rate can't quietly pay $0 and a missing field can't leave
+    // Settings with blank, uncontrolled inputs.
+    const digits = (v) => (typeof v === "string" || typeof v === "number" ? String(v).replace(/[^0-9]/g, "") : "");
+    if (isObj(obj.counts)) setCounts({ pm3: digits(obj.counts.pm3), pm10: digits(obj.counts.pm10), am7: digits(obj.counts.am7) });
+    const money = (v) => (typeof v === "string" || typeof v === "number" ? sanitizeDecimal(v) : "");
+    if (isObj(obj.basePay)) setBasePay({ monthly: money(obj.basePay.monthly), compulsory: money(obj.basePay.compulsory) });
+    const numbers = (defaults, o) => {
+      const out = { ...defaults };
+      for (const k of Object.keys(defaults)) {
+        const v = o[k];
+        if (typeof defaults[k] === "boolean") { if (typeof v === "boolean") out[k] = v; }
+        else if (v !== "" && v != null && Number.isFinite(Number(v)) && Number(v) >= 0) out[k] = Number(v);
+      }
+      return out;
+    };
+    if (isObj(obj.rates)) setRates(sanitizeRates(obj.rates));
+    if (isObj(obj.tax)) setTax(numbers(DEFAULT_TAX, obj.tax));
+    // Lists keep only entries in the shape their screens read, so one
+    // broken entry can't crash Settings, Templates or History.
+    if (Array.isArray(obj.ratesHistory)) setRatesHistory(sanitizeRatesHistory(obj.ratesHistory));
+    if (Array.isArray(obj.templates)) setTemplates(sanitizeTemplates(obj.templates));
+    if (oneOf(obj.theme, ["auto", "dark", "light"])) setTheme(obj.theme);
+    if (oneOf(obj.otUnit, OT_UNITS)) setOtUnit(obj.otUnit);
+    if (Array.isArray(obj.snapshots)) setSnapshots(sanitizeSnapshots(obj.snapshots));
+    if (typeof obj.onboarded === "boolean") setOnboarded(obj.onboarded);
+    if (Array.isArray(obj.rotations) || obj.rotationAnchor === null || typeof obj.rotationAnchor === "string") {
+      setRotations(sanitizeRotations(Array.isArray(obj.rotations) ? obj.rotations : obj.rotationAnchor));
+    }
+    const importedCrew = sanitizeCrew(obj.crew);
+    if (importedCrew) setCrew(importedCrew);
+    if (Array.isArray(obj.crewHistory)) setCrewHistory(sanitizeCrewHistory(obj.crewHistory));
   };
   const importJson = () => {
     const inp = document.createElement("input");
@@ -303,57 +355,23 @@ function App() {
         if (!isObj(obj)) { showToast("That file isn't a Night Shift backup"); return; }
         const ok = await askConfirm({
           title: "Restore this backup?",
-          body: "It replaces what's on this device now: shifts, pay, rates, watch and History. Save a backup first if you might want today's data back.",
+          body: "It replaces what's on this device now: shifts, pay, rates, watch and History"
+            + (cloud.meta.user ? ", and your online copy too, since you're signed in" : "")
+            + ". Save a backup first if you might want today's data back.",
           confirmLabel: "Restore", danger: true,
         });
         if (!ok) return;
-        // Only accept known values, so a hand-edited or foreign file can't
-        // leave the screens and the math disagreeing about the mode.
-        const oneOf = (v, list) => list.includes(v);
-        if (oneOf(obj.mode, ["basic", "advanced"])) setMode(obj.mode);
-        // The period the backup was viewing isn't restored: like a fresh
-        // start, a restore stays on today's pay period, so an old backup
-        // doesn't open on (and stay stuck on) a past month.
-        if (isObj(obj.entries)) setEntries(sanitizeEntries(obj.entries));
-        if (oneOf(obj.basicDistance, ["S", "L"])) setBasicDistance(obj.basicDistance);
-        if (oneOf(obj.defaultDist, ["S", "L"])) setDefaultDist(obj.defaultDist);
-        // Fill in anything an older (or hand-edited) backup is missing, so a
-        // missing rate can't quietly pay $0 and a missing field can't leave
-        // Settings with blank, uncontrolled inputs.
-        const digits = (v) => (typeof v === "string" || typeof v === "number" ? String(v).replace(/[^0-9]/g, "") : "");
-        if (isObj(obj.counts)) setCounts({ pm3: digits(obj.counts.pm3), pm10: digits(obj.counts.pm10), am7: digits(obj.counts.am7) });
-        const money = (v) => (typeof v === "string" || typeof v === "number" ? sanitizeDecimal(v) : "");
-        if (isObj(obj.basePay)) setBasePay({ monthly: money(obj.basePay.monthly), compulsory: money(obj.basePay.compulsory) });
-        const numbers = (defaults, o) => {
-          const out = { ...defaults };
-          for (const k of Object.keys(defaults)) {
-            const v = o[k];
-            if (typeof defaults[k] === "boolean") { if (typeof v === "boolean") out[k] = v; }
-            else if (v !== "" && v != null && Number.isFinite(Number(v)) && Number(v) >= 0) out[k] = Number(v);
-          }
-          return out;
-        };
-        if (isObj(obj.rates)) setRates(sanitizeRates(obj.rates));
-        if (isObj(obj.tax)) setTax(numbers(DEFAULT_TAX, obj.tax));
-        // Lists keep only entries in the shape their screens read, so one
-        // broken entry can't crash Settings, Templates or History.
-        if (Array.isArray(obj.ratesHistory)) setRatesHistory(sanitizeRatesHistory(obj.ratesHistory));
-        if (Array.isArray(obj.templates)) setTemplates(sanitizeTemplates(obj.templates));
-        if (oneOf(obj.theme, ["auto", "dark", "light"])) setTheme(obj.theme);
-        if (oneOf(obj.otUnit, OT_UNITS)) setOtUnit(obj.otUnit);
-        if (Array.isArray(obj.snapshots)) setSnapshots(sanitizeSnapshots(obj.snapshots));
-        if (typeof obj.onboarded === "boolean") setOnboarded(obj.onboarded);
-        if (Array.isArray(obj.rotations) || obj.rotationAnchor === null || typeof obj.rotationAnchor === "string") {
-          setRotations(sanitizeRotations(Array.isArray(obj.rotations) ? obj.rotations : obj.rotationAnchor));
-        }
-        const importedCrew = sanitizeCrew(obj.crew);
-        if (importedCrew) setCrew(importedCrew);
-        if (Array.isArray(obj.crewHistory)) setCrewHistory(sanitizeCrewHistory(obj.crewHistory));
+        applyBackup(obj);
         showToast("Backup restored");
       } catch (e) { showToast("Couldn't read that file. Pick a backup .json file."); }
     };
     inp.click();
   };
+
+  // Optional sign-in: keeps dataState and the online copy in step.
+  const cloud = useCloudSync(dataState, applyBackup);
+  const [cloudOpen, setCloudOpen] = useState(false);
+  const openCloud = () => (cloud.status === "conflict" && cloud.conflict ? cloud.setAskOpen(true) : setCloudOpen(true));
 
   const copySummary = () => {
     const net = netApplies(totals, tax) ? estimateNet(totals, tax).net : null;
@@ -499,7 +517,7 @@ function App() {
   return (
     <div data-screen-label={view === "history" ? "History" : view === "about" ? "About" : view === "crew" ? "Watch" : "Home"}
          style={{ paddingBottom: `calc(130px + var(--safe-bottom))` }}>
-      <Header onSettings={() => setSettingsOpen(true)} />
+      <Header onSettings={() => setSettingsOpen(true)} cloud={cloud} onCloud={openCloud} />
 
       {view === "home" && (
         <HomeView
@@ -615,6 +633,8 @@ function App() {
           onReset={reset}
           onExport={exportJson}
           onImport={importJson}
+          cloud={cloud}
+          onCloud={openCloud}
           onAbout={() => go("about")}
           onClose={() => setSettingsOpen(false)}
         />
@@ -639,6 +659,9 @@ function App() {
         />
       )}
 
+      {cloudOpen && <CloudModal cloud={cloud} onClose={() => setCloudOpen(false)} />}
+      {cloud.askOpen && cloud.conflict && <CloudConflictModal cloud={cloud} onExport={exportJson} />}
+
       <ToastHost />
       <ConfirmHost />
     </div>
@@ -648,7 +671,7 @@ function App() {
 /* ============ Header ============ */
 /* One quiet line: the app name and Settings. Each screen shows its own pay
    period, so the header doesn't repeat it. */
-function Header({ onSettings }) {
+function Header({ onSettings, cloud, onCloud }) {
   // The hairline under the header only shows once the page has scrolled.
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -663,6 +686,7 @@ function Header({ onSettings }) {
         {/* The splash logo and title fly onto these two (index.html). */}
         <img data-splash-target="logo" src="icon-192.svg" alt="" width="28" height="28" style={{ borderRadius: 8, flexShrink: 0 }} />
         <h1 data-splash-target="title" style={{ flex: 1, minWidth: 0, margin: 0, fontSize: "clamp(15px, 4.6vw, 17px)", fontWeight: 600, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Night Shift Calculator</h1>
+        <CloudButton cloud={cloud} onOpen={onCloud} />
         <button onClick={onSettings} title="Settings" aria-label="Settings" style={iconBtn()}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
@@ -806,6 +830,7 @@ function AboutView({ onBack, rates }) {
             <>{b("Rates")}: SP1, SP2, meal, taxi and the overtime threshold. They save as you type. {b("Count overtime in")} switches between decimal hours (6.5h) and minutes (6h 30m): in minutes every shift counts to the whole minute.</>,
             <>{b("Past rates")}: before you change a rate, save the current ones with the date they started; after the change, save the new ones with the date they start. Each period uses the saved rates in force on its first day, so earlier periods stay right.</>,
             <>{b("Backup")}: save everything to a file before you change phones, restore it on the new one, add the period's shifts to your phone's calendar (.ics), or reset this period.</>,
+            <>{b("Save online")} (top of Backup, optional): create an account with your email and a password, and everything saves online as you go. Sign in on another phone to have it there too. The cloud at the top shows it's saved; a dot means it's saving, offline, or needs you.</>,
             <>{b("Theme")}: dark, light, or follow your phone.</>,
           ]} />
         </GuideSection>
@@ -829,13 +854,14 @@ function AboutView({ onBack, rates }) {
           <GuideNote>The numbers above are the rates for the period on screen. Check them against your pay slip in Settings.</GuideNote>
         </GuideSection>
 
-        <GuideSection id="faq" open={openGuide} onToggle={toggle} title="Common questions" detail="Official? Private? Offline? New phone?">
+        <GuideSection id="faq" open={openGuide} onToggle={toggle} title="Common questions" detail="Official? Private? Offline? New phone? Two phones?">
           <div style={{ display: "grid", gap: 12 }}>
             <GuideQA q="Is this an official JFB app?">No. It was made independently by a member, for members, and hasn't been made, checked or endorsed by the Jamaica Fire Brigade. Its results are estimates, not JFB pay records.</GuideQA>
-            <GuideQA q="Does it cost anything, or need an account?">No and no.</GuideQA>
-            <GuideQA q="Where is my information kept?">Only on this phone. Nothing is sent anywhere: not your shifts, your pay, or the names on your watch. Clearing the browser's data for the site deletes it, so save a backup now and then.</GuideQA>
+            <GuideQA q="Does it cost anything, or need an account?">No and no. An account is optional, only to save your data online.</GuideQA>
+            <GuideQA q="Where is my information kept?">On this phone. Without an account nothing is sent anywhere. If you sign in ({b("Settings → Backup → Save online")}), a copy is also kept online that, in the app, only your account can open: your shifts, pay, rates, History and the names and employee numbers on your watch. It's stored with Neon, a database service in the United States, in a database run by the app's maker. Clearing the browser's data deletes what's on the phone, so sign in or save a backup now and then.</GuideQA>
             <GuideQA q="Does it work without data?">Yes, once it has opened with a connection. It picks up updates the next time it's online.</GuideQA>
-            <GuideQA q="I'm changing phones.">On the old phone, {b("Settings → Backup → Save backup")}. Send the file to the new phone (email or WhatsApp it to yourself), open the app there and tap {b("Restore")}.</GuideQA>
+            <GuideQA q="I'm changing phones.">Signed in? Open the app on the new phone and sign in with the same email: everything comes across. Otherwise, on the old phone, {b("Settings → Backup → Save backup")}. Send the file to the new phone (email or WhatsApp it to yourself), open the app there and tap {b("Restore")}.</GuideQA>
+            <GuideQA q="I use two phones.">Sign in on both. A change on one shows on the other the next time you open the app there. If both changed before either was saved online, the app asks which to keep.</GuideQA>
             <GuideQA q="What counts as an extra shift?">Any shift your saved rotation doesn't call for: one on your day off, or a second shift on a working day. Switch {b("Overtime shift")} on or off in the day when the rotation gets it wrong.</GuideQA>
             <GuideQA q="Why isn't my overtime the same as my extra shifts?">Overtime pay is the time over {inMinutes(r) ? fmtHM(r.threshold) : `${r.threshold} hours`} in the period, whatever shifts it came from. Extra shifts are a record of which shifts were outside your rotation; their time is already in your total, so it isn't paid again.</GuideQA>
             <GuideQA q="My rotation changed.">On the period it changed, tap {b("Auto-fill")} and tap your new 7AM day. Changed partway through the period? Choose {b("Partway through")} and the day it starts: days before it keep the old rotation. Earlier periods keep the rotation they had.</GuideQA>
@@ -885,7 +911,7 @@ function AboutView({ onBack, rates }) {
         <SectionHead title="Disclaimers" />
         <div style={{ fontSize: 14, lineHeight: 1.55, color: "var(--ink-dim)" }}>
           <p style={{ margin: 0 }}><strong style={strong}>Accuracy.</strong> Estimates only. Check every result against your official pay records. This is not official payroll advice.</p>
-          <p style={p}><strong style={strong}>Your data.</strong> Nothing leaves this device. Backup, restore and reset are in Settings → Backup.</p>
+          <p style={p}><strong style={strong}>Your data.</strong> It stays on this device unless you sign in to save it online. Then a copy is kept with Neon (a database service, in the United States), in a database run by the app's maker; in the app only your account can open it, and you can delete it in Settings → Backup → Save online. Backup, restore and reset are in Settings → Backup.</p>
           <p style={p}><strong style={strong}>Unofficial.</strong> This is not an official app of the Jamaica Fire Brigade (JFB) or any affiliated organisation. It was made independently by a member, for members, and hasn't been made, checked or endorsed by the JFB. The JFB name and logo belong to the Jamaica Fire Brigade and appear only to show who the app is for. Its results are not JFB pay records.</p>
           <p style={p}><strong style={strong}>AI assistance.</strong> Built with help from Claude, an AI assistant made by Anthropic. The concept, design, calculations and content were directed and checked by L/Cpl. R. Marshall.</p>
         </div>

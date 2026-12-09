@@ -1,7 +1,7 @@
 "use strict";
 
 // Bump this on each deploy to bust the cache
-const CACHE = "ns-calculator-v53";
+const CACHE = "ns-calculator-v54";
 const FONT_CACHE = "ns-fonts-v2";
 
 // The app shell, plus the welcome guide (welcome.html) so About's link to it
@@ -26,6 +26,8 @@ const ASSETS = [
   "./home.jsx",
   "./crewdoc.jsx",
   "./crew.jsx",
+  "./cloud.jsx",
+  "./account.jsx",
   "./app.jsx",
   "./logo.svg",
   "./icon-192.svg",
@@ -87,9 +89,14 @@ self.addEventListener("activate", (e) => {
   );
 });
 
+// Sign-in and the online copy (Neon): straight to the network, never cached,
+// and left to the browser so its sign-in cookie goes with each request.
+const API_HOST = /\.neon\.tech$/;
+
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
+  if (API_HOST.test(url.hostname)) return;
 
   // Google Fonts: stale-while-revalidate
   if (

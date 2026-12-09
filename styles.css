@@ -1847,6 +1847,21 @@ button[role="tab"]:active,
   border-radius: 6px;
 }
 
+/* Save online: the dot beside the cloud breathes while a save or check is
+   under way. */
+.nsc-cloud-busy {
+  animation: nscCloudBusy 1.2s ease-in-out infinite;
+}
+@keyframes nscCloudBusy {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
 /* Respect the OS "reduce motion" setting across the whole app. */
 @media (prefers-reduced-motion: reduce) {
   *,
