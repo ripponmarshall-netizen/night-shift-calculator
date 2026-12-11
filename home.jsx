@@ -224,7 +224,7 @@ function HomeWelcome({ period, onShiftPeriod, onStart, onLogByDay, firstRun }) {
             ["var(--sp1)", "SP1, SP2, meal and taxi, base pay, overtime ×1.5 and holiday ×2, worked out from your calendar"],
             ["var(--am)", "Tap the day you work a 7AM and your whole rotation fills in"],
             ["var(--extra)", "Extra shifts, leave and swaps counted for you, shift by shift"],
-            ["var(--ok)", "Free, works offline, and nothing leaves your phone"],
+            ["var(--ok)", "Free and works offline. Your data stays on your phone unless you sign in to save it online"],
           ].map(([c, t], i) => (
             <li key={i} className="nsc-row-in" style={{ display: "flex", gap: 10, fontSize: 13.5, lineHeight: 1.45, color: "var(--ink-dim)", animationDelay: `${120 + i * 60}ms` }}>
               <span aria-hidden style={{ flexShrink: 0, width: 7, height: 7, borderRadius: "50%", background: c, marginTop: 6 }} />
