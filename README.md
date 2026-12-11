@@ -14,10 +14,15 @@ The **WCO JFB Night Shift Calculator** is a tool built by L/Cpl. R. Marshall for
 
 A one-page guide for anyone deciding whether to use the app, or setting it up for the first time. It sits beside the app at `welcome.html` and uses the app's own `styles.css`, so it matches the app in both themes (it follows the phone's light or dark setting, and so do its screenshots).
 
-- **What it works out:** allowances, base pay, overtime ×1.5, holiday ×2, extra shifts, after tax.
+It's kept short (about five phone screens): the detail lives in folds and in the app's own About.
+
+- **Hero:** what it does, Open the app, and Free · Works offline · No account needed · Optional sign-in to save online.
+- **What it works out:** allowances, base pay, overtime ×1.5, holiday ×2, extra shifts, after tax, one line each.
 - **Take a look:** eight screenshots that swipe sideways on a phone (a grid on a computer).
-- **Get started:** six steps with screenshots: put it on your phone (iPhone, Android APK or Chrome, computer), answer three questions, fix the days that were different, read your pay, save it and check your pay slip, do the whole watch.
-- **Know your calendar** (every chip and mark), **how the pay is worked out** (the rules, with rates left to the app, so the page never goes out of date), **questions** (official? cost? privacy? offline? new phone? extra shifts vs overtime? rotation changes? holidays? hours and minutes? wrong numbers?), the disclaimers, and **Share with your watch** (the phone's share sheet, or copy the link).
+- **Put it on your phone** (`#install`, linked from About): iPhone, Android (APK or Chrome) and computer.
+- **Get started:** six short steps: three questions, fix the days that were different, read your pay, save it and check your pay slip, Save online (optional), the whole watch (optional).
+- **Reference and questions**, all folded: what each calendar label means (`#labels`), how the pay is worked out (`#rules`, rates left to the app so the page never goes out of date), official?, where data is kept, changing phones, two phones, rotation changed (partway through included), overtime vs extra shifts, holidays, wrong numbers. A link to `#labels` or `#rules` opens its fold.
+- The disclaimers sit in the footer, with **Share with your watch** (the phone's share sheet, or copy the link) just above.
 - Shared links show a preview card (`screens/og.jpg`); the app's own link shows it too (`index.html`'s Open Graph tags).
 
 In the app, **About** opens with a link to it, **Share the app** (sends the welcome page), **Install on a phone**, and new **Get it on your phone** and **Common questions** topics. Home's first-run card lists what the app gives and links to it, and every footer has **Welcome guide**. The manifest carries the same screenshots, which Android shows when installing.

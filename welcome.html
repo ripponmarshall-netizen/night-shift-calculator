@@ -9,7 +9,7 @@
     <title>Night Shift Calculator – how it works</title>
     <meta
       name="description"
-      content="Log your shifts on a calendar and see your SP1, SP2, meal and taxi allowances, base pay, overtime and holiday pay in one number. Free, works offline, and your data stays on your phone. Unofficial; for Jamaica Fire Brigade personnel."
+      content="Log your shifts on a calendar and see your SP1, SP2, meal and taxi allowances, base pay, overtime and holiday pay in one number. Free, works offline, no account needed (optional sign-in to save online). Unofficial; for Jamaica Fire Brigade personnel."
     />
     <link
       rel="canonical"
@@ -83,12 +83,12 @@
         color: inherit;
       }
       .wrap {
-        max-width: 1080px;
+        max-width: 1000px;
         margin: 0 auto;
         padding: 0 20px;
       }
       section {
-        padding: 56px 0 8px;
+        padding: 48px 0 0;
         scroll-margin-top: 64px;
       }
       h1,
@@ -99,34 +99,29 @@
         line-height: 1.15;
       }
       h2 {
-        font-size: clamp(24px, 6vw, 34px);
+        font-size: clamp(22px, 5.5vw, 30px);
         font-weight: 700;
       }
       h3 {
-        font-size: 17px;
+        font-size: 16px;
         font-weight: 600;
         letter-spacing: -0.01em;
       }
       p {
         margin: 0;
       }
-      .eyebrow {
-        font-size: 13px;
+      strong {
+        color: var(--ink);
         font-weight: 600;
-        color: var(--accent);
-        margin-bottom: 8px;
       }
       .lede {
         font-size: 16px;
         color: var(--ink-dim);
         margin-top: 10px;
-        max-width: 60ch;
+        max-width: 58ch;
       }
       .muted {
         color: var(--ink-dim);
-      }
-      .faint {
-        color: var(--ink-faint);
       }
 
       /* Buttons, as the app draws them. */
@@ -202,15 +197,21 @@
 
       /* Hero */
       .hero {
-        padding-top: 28px;
+        padding-top: 24px;
       }
       .hero-grid {
         display: grid;
         gap: 28px;
         align-items: center;
       }
+      .eyebrow {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--accent);
+        margin-bottom: 8px;
+      }
       .hero h1 {
-        font-size: clamp(34px, 10vw, 56px);
+        font-size: clamp(34px, 10vw, 54px);
         font-weight: 700;
         letter-spacing: -0.035em;
         line-height: 1.04;
@@ -258,10 +259,10 @@
       /* A phone: the screenshot inside a dark bezel. */
       .phone {
         position: relative;
-        width: min(100%, var(--w, 290px));
+        width: min(100%, var(--w, 280px));
         margin: 0 auto;
-        padding: 7px;
-        border-radius: 38px;
+        padding: 6px;
+        border-radius: 36px;
         background: #0c0c0e;
         box-shadow:
           0 0 0 1px var(--glass-edge),
@@ -272,10 +273,9 @@
         display: block;
         width: 100%;
         height: auto;
-        border-radius: 31px;
+        border-radius: 30px;
       }
       .hero .phone {
-        --w: 300px;
         animation: nscRise 0.9s var(--ease-snappy) 0.1s backwards;
       }
       .hero .phone::after {
@@ -292,51 +292,38 @@
         );
       }
 
-      /* What it works out */
-      .cards {
+      /* A list with a coloured dot per line, as Home's first-run card. */
+      .dots {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 230px), 1fr));
-        gap: 12px;
-        margin-top: 24px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+        gap: 14px 28px;
+        margin: 20px 0 0;
+        padding: 0;
+        list-style: none;
       }
-      .card {
-        padding: 18px;
-        border-radius: 20px;
-        background: var(--bg-1);
-        border: 1px solid var(--card-edge);
-      }
-      .card h3 {
-        display: flex;
-        align-items: center;
-        gap: 10px;
-      }
-      .card p {
-        margin-top: 8px;
-        font-size: 14.5px;
+      .dots li {
+        position: relative;
+        padding-left: 20px;
+        font-size: 15px;
         color: var(--ink-dim);
       }
-      .ico {
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 34px;
-        height: 34px;
-        border-radius: 10px;
-        background: color-mix(
-          in oklab,
-          var(--c, var(--accent)) 16%,
-          transparent
-        );
-        color: var(--c, var(--accent));
+      .dots li::before {
+        content: "";
+        position: absolute;
+        left: 2px;
+        top: 0.55em;
+        width: 8px;
+        height: 8px;
+        border-radius: 50%;
+        background: var(--c, var(--accent));
       }
 
       /* Screens: a row of phones that scrolls sideways on a phone. */
       .gallery {
         display: flex;
-        gap: 16px;
-        margin: 24px -20px 0;
-        padding: 6px 20px 18px;
+        gap: 14px;
+        margin: 20px -20px 0;
+        padding: 6px 20px 14px;
         overflow-x: auto;
         scroll-snap-type: x mandatory;
         scroll-padding: 0 20px;
@@ -345,30 +332,23 @@
       }
       .gallery figure {
         flex: 0 0 auto;
-        width: 210px;
+        width: 180px;
         margin: 0;
         scroll-snap-align: start;
       }
       .gallery .phone {
-        --w: 210px;
-        padding: 5px;
-        border-radius: 30px;
+        --w: 180px;
+        padding: 4px;
+        border-radius: 26px;
       }
       .gallery .phone img {
-        border-radius: 25px;
+        border-radius: 22px;
       }
       figcaption {
-        margin-top: 12px;
+        margin-top: 10px;
         text-align: center;
-        font-size: 14px;
+        font-size: 13.5px;
         font-weight: 600;
-      }
-      figcaption span {
-        display: block;
-        margin-top: 2px;
-        font-size: 12.5px;
-        font-weight: 400;
-        color: var(--ink-faint);
       }
       .hint {
         font-size: 12.5px;
@@ -379,8 +359,8 @@
         .gallery {
           display: grid;
           grid-template-columns: repeat(4, 1fr);
-          gap: 28px 20px;
-          margin: 28px 0 0;
+          gap: 24px 20px;
+          margin: 24px 0 0;
           padding: 6px 0 0;
           overflow: visible;
         }
@@ -392,263 +372,77 @@
         }
       }
 
-      /* Getting started: numbered steps, each with its screens. */
+      /* Getting started: short numbered steps. */
       .steps {
         list-style: none;
-        margin: 28px 0 0;
+        margin: 20px 0 0;
         padding: 0;
-        display: grid;
-        gap: 18px;
-      }
-      .step {
-        display: grid;
-        gap: 18px;
-        padding: 22px 18px;
-        border-radius: 24px;
+        counter-reset: step;
+        border-radius: 20px;
         background: var(--bg-1);
         border: 1px solid var(--card-edge);
       }
-      .step-head {
-        display: flex;
-        align-items: center;
-        gap: 12px;
+      .steps > li {
+        counter-increment: step;
+        position: relative;
+        padding: 16px 18px 16px 62px;
+        border-bottom: 1px solid var(--line-soft);
+        font-size: 14.5px;
+        color: var(--ink-dim);
       }
-      .num {
-        flex-shrink: 0;
+      .steps > li:last-child {
+        border-bottom: none;
+      }
+      .steps > li::before {
+        content: counter(step);
+        position: absolute;
+        left: 18px;
+        top: 15px;
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        width: 32px;
-        height: 32px;
+        width: 28px;
+        height: 28px;
         border-radius: 999px;
         background: color-mix(in oklab, var(--accent) 16%, transparent);
         color: var(--accent);
         font-weight: 700;
-        font-size: 15px;
+        font-size: 14px;
         font-variant-numeric: tabular-nums;
       }
-      .step h3 {
-        font-size: 19px;
-      }
-      .step-body > p,
-      .step-body li {
-        font-size: 15px;
-        color: var(--ink-dim);
-      }
-      .step-body > p + p {
-        margin-top: 10px;
-      }
-      .step-body ul {
-        margin: 12px 0 0;
-        padding: 0;
-        list-style: none;
-        display: grid;
-        gap: 9px;
-      }
-      .step-body ul li {
-        position: relative;
-        padding-left: 20px;
-      }
-      .step-body ul li::before {
-        content: "";
-        position: absolute;
-        left: 4px;
-        top: 0.62em;
-        width: 6px;
-        height: 6px;
-        border-radius: 50%;
-        background: var(--accent);
-      }
-      .step-body strong {
+      .steps h3 {
+        margin-bottom: 3px;
         color: var(--ink);
-        font-weight: 600;
       }
-      .shots {
-        display: flex;
-        justify-content: center;
-        gap: 14px;
-      }
-      .shots .phone {
-        --w: 230px;
-        margin: 0;
-      }
-      .shots.two .phone {
-        --w: 190px;
-        padding: 5px;
-        border-radius: 30px;
-      }
-      .shots.two .phone img {
-        border-radius: 25px;
-      }
-      /* Wide screens: text beside its screens, the screens swapping sides
-         from step to step. The screens' column is sized by the phones, so
-         they get fixed widths there (a percentage of an auto-sized column
-         would shrink them to nothing). */
-      @media (min-width: 860px) {
-        .step {
-          grid-template-columns: minmax(0, 1fr) auto;
-          align-items: center;
-          gap: 40px;
-          padding: 32px;
-        }
-        .step.flip {
-          grid-template-columns: auto minmax(0, 1fr);
-        }
-        .step.flip .shots {
-          order: -1;
-        }
-        .step.solo {
-          grid-template-columns: minmax(0, 1fr);
-        }
-        .shots .phone {
-          width: 250px;
-        }
-        .shots.two .phone {
-          width: 210px;
-        }
-      }
-      @media (max-width: 420px) {
-        .shots.two {
-          gap: 10px;
-        }
-      }
-      .tip {
-        margin-top: 14px;
-        padding: 11px 13px;
-        border-radius: 12px;
-        background: var(--bg-2);
-        font-size: 13.5px;
-        color: var(--ink-dim);
+      .opt {
+        font-weight: 500;
+        color: var(--ink-faint);
       }
 
       /* Put it on your phone */
       .install {
         display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
-        gap: 12px;
-        margin-top: 4px;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+        gap: 10px;
+        margin-top: 18px;
       }
-      .install .card {
-        background: var(--bg-2);
-        border: none;
-      }
-      .install ol {
-        margin: 10px 0 0;
-        padding-left: 20px;
-        font-size: 14.5px;
-        color: var(--ink-dim);
-        display: grid;
-        gap: 6px;
-      }
-      .install .btn {
-        margin-top: 14px;
-      }
-      .inline-ico {
-        display: inline-block;
-        vertical-align: -3px;
-      }
-
-      /* Calendar key: chips drawn as the app draws them. */
-      .key {
-        display: grid;
-        grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
-        gap: 0 28px;
-        margin-top: 20px;
-      }
-      .key-row {
-        display: flex;
-        align-items: flex-start;
-        gap: 14px;
-        padding: 12px 0;
-        border-bottom: 1px dashed var(--line-soft);
-      }
-      .key-row b {
-        display: block;
-        font-weight: 600;
-        font-size: 15px;
-      }
-      .key-row span.d {
-        display: block;
-        font-size: 13.5px;
-        color: var(--ink-faint);
-        margin-top: 2px;
-      }
-      .chipcell {
-        flex-shrink: 0;
-        width: 52px;
-        padding-top: 2px;
-      }
-      .chip {
-        display: block;
-        text-align: center;
-        font-size: 11px;
-        font-weight: 700;
-        line-height: 18px;
-        letter-spacing: -0.03em;
-        border-radius: 4px;
-        background: var(--c);
-        color: var(--chip-ink);
-        font-variant-numeric: tabular-nums;
-      }
-      .chip.leave {
-        line-height: 16px;
-        background: color-mix(in oklab, var(--c) 16%, transparent);
-        border: 1px dashed var(--c);
-        color: var(--ink);
-      }
-      .chip.away {
-        line-height: 16px;
-        background: transparent;
-        border: 1px dotted var(--ink-faint);
-        color: var(--ink-faint);
-      }
-      .chip.off {
-        background: transparent;
-        color: var(--ink-faint);
-        font-weight: 500;
-      }
-      .chip.dot {
-        width: 9px;
-        height: 9px;
-        margin: 5px auto 0;
-        border-radius: 50%;
-        background: var(--holiday);
-      }
-
-      /* Pay rules */
-      .rules {
-        margin-top: 20px;
-        border-radius: 20px;
+      .install > div {
+        padding: 16px;
+        border-radius: 18px;
         background: var(--bg-1);
         border: 1px solid var(--card-edge);
-        padding: 6px 18px;
       }
-      .rule {
-        display: grid;
-        grid-template-columns: 104px 1fr;
-        gap: 12px;
-        padding: 12px 0;
-        border-bottom: 1px dashed var(--line-soft);
+      .install p {
+        margin-top: 6px;
         font-size: 14.5px;
-      }
-      .rule:last-child {
-        border-bottom: none;
-      }
-      .rule b {
-        font-weight: 600;
-      }
-      .rule span {
         color: var(--ink-dim);
       }
-      @media (max-width: 380px) {
-        .rule {
-          grid-template-columns: 1fr;
-          gap: 2px;
-        }
+      .install .btn {
+        margin-top: 12px;
       }
 
-      /* Questions: native folds, with the app's chevron. */
-      .faq {
+      /* Reference and questions: native folds, with the app's chevron. */
+      .folds {
         margin-top: 20px;
         border-radius: 20px;
         background: var(--bg-1);
@@ -657,6 +451,7 @@
       }
       details {
         border-bottom: 1px solid var(--line-soft);
+        scroll-margin-top: 64px;
       }
       details:last-child {
         border-bottom: none;
@@ -665,7 +460,7 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 16px 0;
+        padding: 15px 0;
         cursor: pointer;
         list-style: none;
         font-weight: 600;
@@ -700,28 +495,73 @@
       details > div p + p {
         margin-top: 8px;
       }
-      details strong {
+
+      /* Calendar key and pay rules: label beside its meaning. */
+      .rows {
+        display: grid;
+      }
+      .row {
+        display: grid;
+        grid-template-columns: 52px 1fr;
+        gap: 12px;
+        align-items: start;
+        padding: 9px 0;
+        border-top: 1px dashed var(--line-soft);
+      }
+      .row:first-child {
+        border-top: none;
+        padding-top: 2px;
+      }
+      .rules .row {
+        grid-template-columns: 96px 1fr;
+      }
+      .row b {
         color: var(--ink);
         font-weight: 600;
       }
-
-      /* Small print */
-      .legal {
-        display: grid;
-        gap: 12px;
-        margin-top: 18px;
-        font-size: 14px;
-        color: var(--ink-dim);
+      .chip {
+        display: block;
+        margin-top: 2px;
+        text-align: center;
+        font-size: 11px;
+        font-weight: 700;
+        line-height: 18px;
+        letter-spacing: -0.03em;
+        border-radius: 4px;
+        background: var(--c);
+        color: var(--chip-ink);
+        font-variant-numeric: tabular-nums;
       }
-      .legal strong {
+      .chip.leave {
+        line-height: 16px;
+        background: color-mix(in oklab, var(--c) 16%, transparent);
+        border: 1px dashed var(--c);
         color: var(--ink);
+      }
+      .chip.away {
+        line-height: 16px;
+        background: transparent;
+        border: 1px dotted var(--ink-faint);
+        color: var(--ink-faint);
+      }
+      .chip.off {
+        background: transparent;
+        color: var(--ink-faint);
+        font-weight: 500;
+      }
+      .chip.dot {
+        width: 9px;
+        height: 9px;
+        margin: 6px auto 0;
+        border-radius: 50%;
+        background: var(--holiday);
       }
 
       /* Last call to open the app */
       .cta {
-        margin-top: 56px;
-        padding: 30px 22px;
-        border-radius: 28px;
+        margin-top: 48px;
+        padding: 28px 22px;
+        border-radius: 26px;
         text-align: center;
         background: linear-gradient(
           180deg,
@@ -732,13 +572,18 @@
       }
       .cta .actions {
         justify-content: center;
+        margin-top: 18px;
       }
       footer {
-        padding: 36px 20px calc(36px + var(--safe-bottom));
+        padding: 32px 20px calc(32px + var(--safe-bottom));
         text-align: center;
         font-size: 13px;
-        line-height: 1.75;
+        line-height: 1.7;
         color: var(--ink-faint);
+      }
+      footer p {
+        max-width: 60ch;
+        margin: 0 auto 10px;
       }
 
       /* Things settle into place as they scroll into view (only with
@@ -753,18 +598,6 @@
       .js .rv.in {
         opacity: 1;
         transform: none;
-      }
-      .js .gallery .rv:nth-child(2),
-      .js .cards .rv:nth-child(2) {
-        transition-delay: 0.06s;
-      }
-      .js .gallery .rv:nth-child(3),
-      .js .cards .rv:nth-child(3) {
-        transition-delay: 0.12s;
-      }
-      .js .gallery .rv:nth-child(n + 4),
-      .js .cards .rv:nth-child(n + 4) {
-        transition-delay: 0.18s;
       }
       .sr-only {
         position: absolute;
@@ -791,24 +624,23 @@
         <div class="wrap hero-grid">
           <div>
             <div class="eyebrow">
-              For Jamaica Fire Brigade personnel on rotating shifts · Unofficial
+              For Jamaica Fire Brigade personnel · Unofficial
             </div>
             <h1>Your night shift pay, <span>worked out.</span></h1>
             <p class="lede">
-              Log your shifts on a calendar and see your SP1, SP2, meal and taxi
-              allowances, base pay, overtime and holiday pay in one number,
-              before your pay slip arrives. Then check the slip against it, line
-              by line.
+              Tick the shifts you worked on a calendar and see your allowances,
+              base pay, overtime and holiday pay in one number, before your pay
+              slip arrives. Then check the slip against it, line by line.
             </p>
             <div class="actions">
               <a class="btn btn-accent" href="./">Open the app</a>
-              <a class="btn btn-ghost" href="#start">How to get started</a>
+              <a class="btn btn-ghost" href="#start">How to start</a>
             </div>
             <ul class="pills" aria-label="At a glance">
               <li>Free</li>
-              <li>No account or sign-up</li>
               <li>Works offline</li>
-              <li>Your data stays on your phone</li>
+              <li>No account needed</li>
+              <li>Optional sign-in to save online</li>
             </ul>
           </div>
           <div class="phone">
@@ -831,168 +663,42 @@
       <!-- ===== What it works out ===== -->
       <section id="what">
         <div class="wrap">
-          <div class="eyebrow">What it works out</div>
-          <h2>Every part of your pay, from one calendar</h2>
-          <p class="lede">
-            Tick the shifts you worked and the app does the arithmetic you'd
-            otherwise do on paper at the end of a long period.
-          </p>
-          <div class="cards">
-            <div class="card rv" style="--c: var(--sp1)">
-              <h3>
-                <span class="ico" aria-hidden="true">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <rect x="3" y="6" width="18" height="13" rx="2.5" />
-                    <path d="M3 10h18M7 15h3" />
-                  </svg>
-                </span>
-                Allowances
-              </h3>
-              <p>
-                SP1 for each 3PM, SP2 for each 10PM, meal, and taxi at your
-                Short or Long distance. A day with both a 3PM and a 10PM pays no
-                taxi, and the app takes it off for you.
-              </p>
-            </div>
-            <div class="card rv" style="--c: var(--am)">
-              <h3>
-                <span class="ico" aria-hidden="true">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M4 20V10l8-6 8 6v10" />
-                    <path d="M9 20v-6h6v6" />
-                  </svg>
-                </span>
-                Base pay
-              </h3>
-              <p>
-                Your Monthly Basic plus Compulsory Assignment, from your pay
-                slip. Leave them blank to see allowances only.
-              </p>
-            </div>
-            <div class="card rv" style="--c: var(--sp2)">
-              <h3>
-                <span class="ico" aria-hidden="true">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <circle cx="12" cy="12" r="8.5" />
-                    <path d="M12 7.5V12l3 2" />
-                  </svg>
-                </span>
-                Overtime ×1.5
-              </h3>
-              <p>
-                The time over the monthly threshold, at time and a half. Count
-                it in decimal hours or to the minute.
-              </p>
-            </div>
-            <div class="card rv" style="--c: var(--holiday)">
-              <h3>
-                <span class="ico" aria-hidden="true">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <rect x="3.5" y="5" width="17" height="15" rx="2.5" />
-                    <path d="M3.5 10h17M8 3v4M16 3v4" />
-                    <circle cx="12" cy="15" r="1.6" fill="currentColor" />
-                  </svg>
-                </span>
-                Holiday ×2
-              </h3>
-              <p>
-                Every hour worked on a Jamaican public holiday at double time.
-                Holidays fill in on their own, moved to the weekday they're kept
-                on, and a 10PM is split at midnight.
-              </p>
-            </div>
-            <div class="card rv" style="--c: var(--extra)">
-              <h3>
-                <span class="ico" aria-hidden="true">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2.2"
-                    stroke-linecap="round"
-                  >
-                    <path d="M12 5v14M5 12h14" />
-                  </svg>
-                </span>
-                Extra shifts
-              </h3>
-              <p>
-                Shifts outside your rotation are counted on their own: how many,
-                their time and what they earned, for the period and the year.
-              </p>
-            </div>
-            <div class="card rv" style="--c: var(--ok)">
-              <h3>
-                <span class="ico" aria-hidden="true">
-                  <svg
-                    width="18"
-                    height="18"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    stroke-width="2"
-                    stroke-linecap="round"
-                    stroke-linejoin="round"
-                  >
-                    <path d="M5 12.5l4.5 4.5L19 7.5" />
-                  </svg>
-                </span>
-                After tax
-              </h3>
-              <p>
-                An estimate of NIS, NHT, Education Tax and PAYE, with meal and
-                taxi left tax-free, so you know roughly what lands in the bank.
-              </p>
-            </div>
-          </div>
+          <h2>What it works out</h2>
+          <ul class="dots">
+            <li style="--c: var(--sp1)">
+              <strong>Allowances.</strong> SP1 per 3PM, SP2 per 10PM, meal, and
+              taxi at your Short or Long distance.
+            </li>
+            <li style="--c: var(--am)">
+              <strong>Base pay.</strong> Monthly Basic plus Compulsory
+              Assignment. Leave it blank for allowances only.
+            </li>
+            <li style="--c: var(--sp2)">
+              <strong>Overtime ×1.5.</strong> Time over the monthly threshold,
+              in decimal hours or to the minute (Settings → Rates).
+            </li>
+            <li style="--c: var(--holiday)">
+              <strong>Holiday ×2.</strong> Every hour on a Jamaican public
+              holiday. Holidays fill in on their own.
+            </li>
+            <li style="--c: var(--extra)">
+              <strong>Extra shifts.</strong> Anything outside your rotation,
+              counted on its own for the period and the year.
+            </li>
+            <li style="--c: var(--ok)">
+              <strong>After tax.</strong> An estimate of NIS, NHT, Education Tax
+              and PAYE, with meal and taxi tax-free.
+            </li>
+          </ul>
         </div>
       </section>
 
       <!-- ===== Screens ===== -->
       <section id="screens">
         <div class="wrap">
-          <div class="eyebrow">Take a look</div>
-          <h2>The app, screen by screen</h2>
+          <h2>Take a look</h2>
           <div class="gallery" aria-label="Screenshots of the app">
-            <figure class="rv">
+            <figure>
               <div class="phone">
                 <picture>
                   <source
@@ -1008,13 +714,9 @@
                   />
                 </picture>
               </div>
-              <figcaption>
-                Your pay at a glance<span
-                  >Tap any part for its lines and maths</span
-                >
-              </figcaption>
+              <figcaption>Your pay</figcaption>
             </figure>
-            <figure class="rv">
+            <figure>
               <div class="phone">
                 <picture>
                   <source
@@ -1030,13 +732,9 @@
                   />
                 </picture>
               </div>
-              <figcaption>
-                Your shifts on a calendar<span
-                  >Off days, extras and leave marked</span
-                >
-              </figcaption>
+              <figcaption>Your shifts</figcaption>
             </figure>
-            <figure class="rv">
+            <figure>
               <div class="phone">
                 <picture>
                   <source
@@ -1052,11 +750,9 @@
                   />
                 </picture>
               </div>
-              <figcaption>
-                Change any day<span>Shifts, time worked, leave, swaps</span>
-              </figcaption>
+              <figcaption>Change a day</figcaption>
             </figure>
-            <figure class="rv">
+            <figure>
               <div class="phone">
                 <picture>
                   <source
@@ -1072,13 +768,9 @@
                   />
                 </picture>
               </div>
-              <figcaption>
-                Every shift accounted for<span
-                  >With your extra shifts counted on their own</span
-                >
-              </figcaption>
+              <figcaption>Shift breakdown</figcaption>
             </figure>
-            <figure class="rv">
+            <figure>
               <div class="phone">
                 <picture>
                   <source
@@ -1094,13 +786,9 @@
                   />
                 </picture>
               </div>
-              <figcaption>
-                Set up in three questions<span
-                  >Your rotation fills in from one tap</span
-                >
-              </figcaption>
+              <figcaption>Three-question setup</figcaption>
             </figure>
-            <figure class="rv">
+            <figure>
               <div class="phone">
                 <picture>
                   <source
@@ -1116,11 +804,9 @@
                   />
                 </picture>
               </div>
-              <figcaption>
-                History and year to date<span>Compare periods and months</span>
-              </figcaption>
+              <figcaption>Year to date</figcaption>
             </figure>
-            <figure class="rv">
+            <figure>
               <div class="phone">
                 <picture>
                   <source
@@ -1136,13 +822,9 @@
                   />
                 </picture>
               </div>
-              <figcaption>
-                Check your pay slip<span
-                  >Line by line against the estimate</span
-                >
-              </figcaption>
+              <figcaption>Pay slip check</figcaption>
             </figure>
-            <figure class="rv">
+            <figure>
               <div class="phone">
                 <picture>
                   <source
@@ -1158,673 +840,261 @@
                   />
                 </picture>
               </div>
-              <figcaption>
-                Your whole watch<span>Everyone's pay and record sheets</span>
-              </figcaption>
+              <figcaption>Your watch</figcaption>
             </figure>
           </div>
           <p class="hint">Swipe for more →</p>
         </div>
       </section>
 
+      <!-- ===== Install ===== -->
+      <section id="install">
+        <div class="wrap">
+          <h2>Put it on your phone</h2>
+          <p class="lede">
+            Nothing to buy or sign up for. Add it once and it opens like any
+            other app, even with no data. It updates itself when online.
+          </p>
+          <div class="install">
+            <div>
+              <h3>iPhone or iPad</h3>
+              <p>
+                Open <a href="./">the app</a> in <strong>Safari</strong>, tap
+                <strong>Share</strong>, then
+                <strong>Add to Home Screen</strong>.
+              </p>
+            </div>
+            <div>
+              <h3>Android</h3>
+              <p>
+                Install the app below (allow installs from your browser when
+                asked), or in <strong>Chrome</strong> tap <strong>⋮</strong> →
+                <strong>Install app</strong>.
+              </p>
+              <a
+                class="btn btn-ghost btn-sm"
+                href="https://github.com/ripponmarshall-netizen/night-shift-calculator/releases/latest/download/NightShiftCalculator.apk"
+                >Download for Android (.apk)</a
+              >
+            </div>
+            <div>
+              <h3>Computer</h3>
+              <p>
+                Open <a href="./">the app</a> in any up-to-date browser. Wide
+                screens show your pay beside your calendar.
+              </p>
+            </div>
+          </div>
+        </div>
+      </section>
+
       <!-- ===== Getting started ===== -->
       <section id="start">
         <div class="wrap">
-          <div class="eyebrow">Get started</div>
-          <h2>Your first pay period in about a minute</h2>
+          <h2>Get started</h2>
           <p class="lede">
-            Have your last pay slip and your roster to hand. Everything after
-            that is tapping.
+            Have your last pay slip and your roster to hand. The rest is
+            tapping.
           </p>
-
           <ol class="steps">
-            <li class="step solo rv" id="install">
-              <div class="step-body">
-                <div class="step-head">
-                  <span class="num">1</span>
-                  <h3>Put it on your phone</h3>
-                </div>
-                <p style="margin-top: 12px">
-                  It's a web app: nothing to buy, nothing to sign up for. Add it
-                  to your Home Screen once and it opens like any other app, even
-                  with no data.
-                </p>
-                <div class="install" style="margin-top: 16px">
-                  <div class="card">
-                    <h3>iPhone or iPad</h3>
-                    <ol>
-                      <li>
-                        Open <a href="./">the app</a> in
-                        <strong>Safari</strong>.
-                      </li>
-                      <li>
-                        Tap
-                        <svg
-                          class="inline-ico"
-                          width="16"
-                          height="16"
-                          viewBox="0 0 24 24"
-                          fill="none"
-                          stroke="currentColor"
-                          stroke-width="2"
-                          stroke-linecap="round"
-                          stroke-linejoin="round"
-                          aria-hidden="true"
-                        >
-                          <path d="M12 3v12M8 7l4-4 4 4" />
-                          <path
-                            d="M6 11H5a1 1 0 0 0-1 1v8a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-8a1 1 0 0 0-1-1h-1"
-                          />
-                        </svg>
-                        <strong>Share</strong>, then
-                        <strong>Add to Home Screen</strong>.
-                      </li>
-                      <li>
-                        Tap <strong>Add</strong>. Open it from the new icon.
-                      </li>
-                    </ol>
-                  </div>
-                  <div class="card">
-                    <h3>Android</h3>
-                    <ol>
-                      <li>
-                        Download the Android app below and open it. Android asks
-                        once to allow installs from your browser or WhatsApp:
-                        allow it.
-                      </li>
-                      <li>
-                        Or in <strong>Chrome</strong>, open the app, tap
-                        <strong>⋮</strong>, then
-                        <strong>Install app</strong> (or
-                        <strong>Add to Home screen</strong>).
-                      </li>
-                    </ol>
-                    <a
-                      class="btn btn-ghost btn-sm"
-                      href="https://github.com/ripponmarshall-netizen/night-shift-calculator/releases/latest/download/NightShiftCalculator.apk"
-                      >Download for Android (.apk)</a
-                    >
-                  </div>
-                  <div class="card">
-                    <h3>Computer</h3>
-                    <ol>
-                      <li>
-                        Open <a href="./">the app</a> in any up-to-date browser.
-                      </li>
-                      <li>
-                        On a wide screen it shows two columns: your pay beside
-                        your calendar.
-                      </li>
-                    </ol>
-                  </div>
-                </div>
-                <p class="tip">
-                  It updates itself. Open it with a connection now and then and
-                  you always have the current version and rates; the Android app
-                  opens the live calculator, so there's nothing to reinstall.
-                </p>
-              </div>
+            <li>
+              <h3>Answer three questions</h3>
+              On <strong>Home</strong>, tap <strong>Start</strong>: your pay
+              (from your pay slip), your commute (Short or Long), and your
+              shifts. Choose <strong>My rotation</strong> and tap any day you
+              work a 7AM: the 7AM → 3PM → 10PM → off cycle fills the period, and
+              next period <strong>Fill my rotation</strong> carries it on.
             </li>
-
-            <li class="step rv">
-              <div class="step-body">
-                <div class="step-head">
-                  <span class="num">2</span>
-                  <h3>Answer three questions</h3>
-                </div>
-                <p style="margin-top: 12px">
-                  On <strong>Home</strong>, tap <strong>Start</strong>.
-                </p>
-                <ul>
-                  <li>
-                    <strong>Your pay.</strong> Monthly Basic and Compulsory
-                    Assignment from your pay slip. Leave them blank to see
-                    allowances only.
-                  </li>
-                  <li>
-                    <strong>Your commute.</strong> Short or Long, for your taxi
-                    allowance.
-                  </li>
-                  <li>
-                    <strong>Your shifts.</strong> Choose
-                    <strong>My rotation</strong> and tap any day you work a 7AM:
-                    the 7AM → 3PM → 10PM → off cycle fills the whole period, and
-                    public holidays apply on their own. Or choose
-                    <strong>My totals</strong> and type how many of each shift
-                    you did.
-                  </li>
-                </ul>
-                <p class="tip">
-                  Your rotation is saved, so next pay period Home offers
-                  <strong>Fill my rotation</strong>: one tap and it carries on.
-                </p>
-              </div>
-              <div class="shots">
-                <div class="phone">
-                  <picture>
-                    <source
-                      srcset="screens/light/setup.webp"
-                      media="(prefers-color-scheme: light)"
-                    />
-                    <img
-                      src="screens/dark/setup.webp"
-                      width="600"
-                      height="1301"
-                      loading="lazy"
-                      alt="Setup, step 3 of 3: My rotation chosen, with the period's calendar filled from the tapped 7AM."
-                    />
-                  </picture>
-                </div>
-              </div>
+            <li>
+              <h3>Fix the days that were different</h3>
+              Tap a day to change its shifts (Straight Day included), the time
+              worked, leave, a swap, or whether a shift was overtime. Shifts
+              outside your rotation show in pink with a +.
             </li>
-
-            <li class="step flip rv">
-              <div class="step-body">
-                <div class="step-head">
-                  <span class="num">3</span>
-                  <h3>Fix the days that were different</h3>
-                </div>
-                <p style="margin-top: 12px">
-                  Your rotation is the plan; the calendar should be what really
-                  happened. Tap any day on <strong>Your shifts</strong> to:
-                </p>
-                <ul>
-                  <li>
-                    Tick or untick 7AM, 3PM, 10PM or a Straight Day
-                    (8:30AM–4:30PM).
-                  </li>
-                  <li>
-                    Change the <strong>time worked</strong> if you left early or
-                    stayed on, and add overtime after a Straight Day.
-                  </li>
-                  <li>
-                    Mark <strong>leave</strong> (vacation, departmental, sick,
-                    time off), an <strong>exchange</strong> either way, or
-                    orderly duty.
-                  </li>
-                  <li>
-                    Say whether a shift was <strong>overtime</strong>. Anything
-                    outside your rotation is an extra shift on its own, shown in
-                    pink with a +.
-                  </li>
-                </ul>
-                <p class="tip">
-                  The arrows beside <strong>Done</strong> step to the next or
-                  previous day without closing. Hold a day to copy it, then tap
-                  empty days to paste.
-                </p>
-              </div>
-              <div class="shots two">
-                <div class="phone">
-                  <picture>
-                    <source
-                      srcset="screens/light/calendar.webp"
-                      media="(prefers-color-scheme: light)"
-                    />
-                    <img
-                      src="screens/dark/calendar.webp"
-                      width="600"
-                      height="1301"
-                      loading="lazy"
-                      alt="The period's calendar with shift chips."
-                    />
-                  </picture>
-                </div>
-                <div class="phone">
-                  <picture>
-                    <source
-                      srcset="screens/light/day.webp"
-                      media="(prefers-color-scheme: light)"
-                    />
-                    <img
-                      src="screens/dark/day.webp"
-                      width="600"
-                      height="1301"
-                      loading="lazy"
-                      alt="Editing one day."
-                    />
-                  </picture>
-                </div>
-              </div>
+            <li>
+              <h3>Read your pay</h3>
+              Tap <strong>Allowances</strong>, <strong>Base pay</strong> or
+              <strong>Extra hours</strong> for their lines,
+              <strong>ƒ</strong> for the maths, and
+              <strong>after tax</strong> for deductions.
+              <strong>Shift breakdown</strong> lists every shift.
             </li>
-
-            <li class="step rv">
-              <div class="step-body">
-                <div class="step-head">
-                  <span class="num">4</span>
-                  <h3>Read your pay</h3>
-                </div>
-                <ul>
-                  <li>
-                    The big number is your <strong>estimated gross</strong>. The
-                    bar under it splits it into allowances, base pay and extra
-                    hours.
-                  </li>
-                  <li>
-                    Tap <strong>Allowances</strong>,
-                    <strong>Base pay</strong> or
-                    <strong>Extra hours</strong> for their lines, and
-                    <strong>ƒ</strong> on a line to see exactly how it was
-                    worked out.
-                  </li>
-                  <li>
-                    Tap <strong>after tax</strong> for the deductions and your
-                    estimated take-home.
-                  </li>
-                  <li>
-                    <strong>Shift breakdown</strong>, under the calendar, lists
-                    every shift type with its time and allowances, then your
-                    <strong>extra shifts</strong> on their own. Open
-                    <strong>Every shift</strong> for each one by date.
-                  </li>
-                </ul>
-              </div>
-              <div class="shots two">
-                <div class="phone">
-                  <picture>
-                    <source
-                      srcset="screens/light/home.webp"
-                      media="(prefers-color-scheme: light)"
-                    />
-                    <img
-                      src="screens/dark/home.webp"
-                      width="600"
-                      height="1301"
-                      loading="lazy"
-                      alt="The pay card on Home."
-                    />
-                  </picture>
-                </div>
-                <div class="phone">
-                  <picture>
-                    <source
-                      srcset="screens/light/breakdown.webp"
-                      media="(prefers-color-scheme: light)"
-                    />
-                    <img
-                      src="screens/dark/breakdown.webp"
-                      width="600"
-                      height="1301"
-                      loading="lazy"
-                      alt="The shift breakdown with its Extra shifts total."
-                    />
-                  </picture>
-                </div>
-              </div>
+            <li>
+              <h3>Save it and check your pay slip</h3>
+              <strong>Save to History</strong> keeps the period and adds it to
+              your year to date. When the slip comes, open the period and tap
+              <strong>Check against pay slip</strong>.
             </li>
-
-            <li class="step flip rv">
-              <div class="step-body">
-                <div class="step-head">
-                  <span class="num">5</span>
-                  <h3>Save it, then check your pay slip</h3>
-                </div>
-                <ul>
-                  <li>
-                    Tap <strong>Save to History</strong> when the period is
-                    right. History shows each period against the one before, and
-                    your year to date: earnings, hours, overtime, holiday hours
-                    and extra shifts.
-                  </li>
-                  <li>
-                    When your pay slip comes, open the period and tap
-                    <strong>Check against pay slip</strong>. Type what you were
-                    paid and the app shows the difference on each line.
-                  </li>
-                  <li>
-                    Share a saved period as a picture or as text, for your
-                    records or to raise a query.
-                  </li>
-                </ul>
-              </div>
-              <div class="shots two">
-                <div class="phone">
-                  <picture>
-                    <source
-                      srcset="screens/light/history.webp"
-                      media="(prefers-color-scheme: light)"
-                    />
-                    <img
-                      src="screens/dark/history.webp"
-                      width="600"
-                      height="1301"
-                      loading="lazy"
-                      alt="History with the year to date."
-                    />
-                  </picture>
-                </div>
-                <div class="phone">
-                  <picture>
-                    <source
-                      srcset="screens/light/payslip.webp"
-                      media="(prefers-color-scheme: light)"
-                    />
-                    <img
-                      src="screens/dark/payslip.webp"
-                      width="600"
-                      height="1301"
-                      loading="lazy"
-                      alt="The pay slip check."
-                    />
-                  </picture>
-                </div>
-              </div>
+            <li>
+              <h3>Save online <span class="opt">(optional)</span></h3>
+              <strong>Settings → Backup → Save online</strong> creates an
+              account with your email. Everything then saves online as you go
+              and loads on any phone you sign in on.
             </li>
-
-            <li class="step rv">
-              <div class="step-body">
-                <div class="step-head">
-                  <span class="num">6</span>
-                  <h3>
-                    Do the whole watch
-                    <span class="faint" style="font-weight: 500"
-                      >(optional)</span
-                    >
-                  </h3>
-                </div>
-                <p style="margin-top: 12px">
-                  The <strong>Watch</strong> tab works out the same pay for
-                  everyone on your shift.
-                </p>
-                <ul>
-                  <li>
-                    Set the watch's shifts with
-                    <strong>Fill rotation</strong> or
-                    <strong>Copy my shifts</strong>.
-                  </li>
-                  <li>
-                    Add each person with their name, employee number and rank,
-                    then their pay and taxi distance.
-                  </li>
-                  <li>
-                    Open a person to mark their leave, swaps and extra shifts.
-                  </li>
-                  <li>
-                    Download a CSV, copy a summary, or download the
-                    <strong>Word record sheets</strong>: one Regular and
-                    Overtime Record Sheet per person.
-                  </li>
-                </ul>
-              </div>
-              <div class="shots">
-                <div class="phone">
-                  <picture>
-                    <source
-                      srcset="screens/light/watch.webp"
-                      media="(prefers-color-scheme: light)"
-                    />
-                    <img
-                      src="screens/dark/watch.webp"
-                      width="600"
-                      height="1301"
-                      loading="lazy"
-                      alt="The Watch tab with four people."
-                    />
-                  </picture>
-                </div>
-              </div>
+            <li>
+              <h3>Do the whole watch <span class="opt">(optional)</span></h3>
+              The <strong>Watch</strong> tab works out everyone's pay on your
+              shift, with a CSV and Word record sheets for each person.
             </li>
           </ol>
         </div>
       </section>
 
-      <!-- ===== Calendar key ===== -->
-      <section id="labels">
-        <div class="wrap">
-          <div class="eyebrow">Know your calendar</div>
-          <h2>What each label means</h2>
-          <div class="key">
-            <div class="key-row">
-              <span class="chipcell"
-                ><span class="chip" style="--c: var(--am)">7AM</span></span
-              >
-              <span
-                ><b>7AM shift</b
-                ><span class="d"
-                  >7AM to 3PM, 8 hours. Hours only, no allowances.</span
-                ></span
-              >
-            </div>
-            <div class="key-row">
-              <span class="chipcell"
-                ><span class="chip" style="--c: var(--sp1)">3PM</span></span
-              >
-              <span
-                ><b>3PM shift</b
-                ><span class="d"
-                  >3PM to 10PM, 7 hours. SP1, meal and taxi.</span
-                ></span
-              >
-            </div>
-            <div class="key-row">
-              <span class="chipcell"
-                ><span class="chip" style="--c: var(--sp2)">10PM</span></span
-              >
-              <span
-                ><b>10PM shift</b
-                ><span class="d"
-                  >10PM to 7AM, 9 hours across midnight. SP2, meal and
-                  taxi.</span
-                ></span
-              >
-            </div>
-            <div class="key-row">
-              <span class="chipcell"
-                ><span class="chip" style="--c: var(--sd)">SD</span></span
-              >
-              <span
-                ><b>Straight Day</b
-                ><span class="d"
-                  >8:30AM to 4:30PM, 8 hours. Hours only; overtime after it
-                  counts too.</span
-                ></span
-              >
-            </div>
-            <div class="key-row">
-              <span class="chipcell"
-                ><span class="chip" style="--c: var(--extra)">+3PM</span></span
-              >
-              <span
-                ><b>Extra shift</b
-                ><span class="d"
-                  >Outside your rotation, or marked overtime. Pink with a
-                  +.</span
-                ></span
-              >
-            </div>
-            <div class="key-row">
-              <span class="chipcell"
-                ><span class="chip leave" style="--c: var(--sp1)"
-                  >VL</span
-                ></span
-              >
-              <span
-                ><b>Leave: VL · DL · SL · TO</b
-                ><span class="d"
-                  >Vacation, departmental, sick or time off. Hours count; no
-                  allowances.</span
-                ></span
-              >
-            </div>
-            <div class="key-row">
-              <span class="chipcell"><span class="chip away">EXL</span></span>
-              <span
-                ><b>Exchange leave</b
-                ><span class="d"
-                  >Someone covers your shift. No hours and no allowances.</span
-                ></span
-              >
-            </div>
-            <div class="key-row">
-              <span class="chipcell"
-                ><span class="chip" style="--c: var(--sp1)">ORD</span></span
-              >
-              <span
-                ><b>Orderly · Exchange for (EXF)</b
-                ><span class="d"
-                  >Worked and paid as a normal shift; recorded for
-                  reference.</span
-                ></span
-              >
-            </div>
-            <div class="key-row">
-              <span class="chipcell"><span class="chip dot"></span></span>
-              <span
-                ><b>Public holiday</b
-                ><span class="d"
-                  >A red dot on the day. Hours worked on it are paid ×2.</span
-                ></span
-              >
-            </div>
-            <div class="key-row">
-              <span class="chipcell"><span class="chip off">Off</span></span>
-              <span
-                ><b>Off day</b
-                ><span class="d"
-                  >Your rotation's day off. A shift on it counts as extra.</span
-                ></span
-              >
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===== Pay rules ===== -->
-      <section id="rules">
-        <div class="wrap">
-          <div class="eyebrow">The rules it follows</div>
-          <h2>How the pay is worked out</h2>
-          <p class="lede">
-            The current JFB rates are built in. You can see them, and change one
-            if your pay slip says otherwise, in
-            <strong>Settings → Rates</strong>; <strong>About</strong> in the app
-            lists them with these rules.
-          </p>
-          <div class="rules">
-            <div class="rule">
-              <b>SP1</b><span>A set amount per 3PM shift.</span>
-            </div>
-            <div class="rule">
-              <b>SP2</b><span>A set amount per 10PM shift.</span>
-            </div>
-            <div class="rule">
-              <b>Meal</b><span>Per 3PM or 10PM shift.</span>
-            </div>
-            <div class="rule">
-              <b>Taxi</b
-              ><span
-                >Per 3PM or 10PM shift, at your Short or Long rate. None on a
-                day with both a 3PM and a 10PM.</span
-              >
-            </div>
-            <div class="rule">
-              <b>Short shift</b
-              ><span
-                >Earns its allowances only if you worked more than half its
-                hours. The hours still count.</span
-              >
-            </div>
-            <div class="rule">
-              <b>Hourly rate</b
-              ><span
-                >Monthly Basic ÷ the monthly threshold (173.33 hours unless you
-                change it).</span
-              >
-            </div>
-            <div class="rule">
-              <b>Overtime</b
-              ><span
-                >Time over the threshold in the period, not counting holiday
-                time, × hourly rate × 1.5.</span
-              >
-            </div>
-            <div class="rule">
-              <b>Holiday</b
-              ><span
-                >Every hour worked on a public holiday × hourly rate × 2, your
-                regular shift included. A 10PM counts by the day each part falls
-                on.</span
-              >
-            </div>
-            <div class="rule">
-              <b>Extra shifts</b
-              ><span
-                >Shown on their own, but already in your total hours, so never
-                paid twice.</span
-              >
-            </div>
-            <div class="rule">
-              <b>Leave</b
-              ><span
-                >Hours count as ordinary hours (never ×2); no SP1, SP2, meal or
-                taxi.</span
-              >
-            </div>
-            <div class="rule">
-              <b>After tax</b
-              ><span
-                >An estimate of NIS, NHT, Education Tax and PAYE on everything
-                but meal and taxi, which are tax-free.</span
-              >
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ===== Questions ===== -->
+      <!-- ===== Reference and questions ===== -->
       <section id="faq">
         <div class="wrap">
-          <div class="eyebrow">Questions</div>
-          <h2>Before you ask</h2>
-          <div class="faq">
+          <h2>Reference and questions</h2>
+          <div class="folds">
+            <details id="labels">
+              <summary>What each calendar label means</summary>
+              <div class="rows">
+                <div class="row">
+                  <span class="chip" style="--c: var(--am)">7AM</span>
+                  <span
+                    ><b>7AM</b> 7AM–3PM, 8h. Hours only, no allowances.</span
+                  >
+                </div>
+                <div class="row">
+                  <span class="chip" style="--c: var(--sp1)">3PM</span>
+                  <span><b>3PM</b> 3PM–10PM, 7h. SP1, meal and taxi.</span>
+                </div>
+                <div class="row">
+                  <span class="chip" style="--c: var(--sp2)">10PM</span>
+                  <span
+                    ><b>10PM</b> 10PM–7AM, 9h across midnight. SP2, meal and
+                    taxi.</span
+                  >
+                </div>
+                <div class="row">
+                  <span class="chip" style="--c: var(--sd)">SD</span>
+                  <span
+                    ><b>Straight Day</b> 8:30AM–4:30PM, 8h. Hours only; overtime
+                    after it counts too.</span
+                  >
+                </div>
+                <div class="row">
+                  <span class="chip" style="--c: var(--extra)">+3PM</span>
+                  <span
+                    ><b>Extra shift</b> Outside your rotation, or marked
+                    overtime.</span
+                  >
+                </div>
+                <div class="row">
+                  <span class="chip leave" style="--c: var(--sp1)">VL</span>
+                  <span
+                    ><b>Leave</b> VL, DL, SL, TO. Hours count; no
+                    allowances.</span
+                  >
+                </div>
+                <div class="row">
+                  <span class="chip away">EXL</span>
+                  <span
+                    ><b>Exchange leave</b> Someone covers you. No hours or
+                    allowances.</span
+                  >
+                </div>
+                <div class="row">
+                  <span class="chip" style="--c: var(--sp1)">ORD</span>
+                  <span
+                    ><b>Orderly · EXF</b> Paid as a normal shift; recorded
+                    only.</span
+                  >
+                </div>
+                <div class="row">
+                  <span class="chip dot"></span>
+                  <span><b>Public holiday</b> Hours on it are paid ×2.</span>
+                </div>
+                <div class="row">
+                  <span class="chip off">Off</span>
+                  <span><b>Off day</b> A shift on it counts as extra.</span>
+                </div>
+              </div>
+            </details>
+            <details id="rules">
+              <summary>How the pay is worked out</summary>
+              <div class="rows rules">
+                <p style="padding-bottom: 10px">
+                  The current JFB rates are built in; see or change them in
+                  <strong>Settings → Rates</strong>.
+                </p>
+                <div class="row">
+                  <b>SP1 / SP2</b
+                  ><span>A set amount per 3PM / per 10PM shift.</span>
+                </div>
+                <div class="row">
+                  <b>Meal, taxi</b
+                  ><span
+                    >Per 3PM or 10PM. No taxi on a day with both a 3PM and a
+                    10PM.</span
+                  >
+                </div>
+                <div class="row">
+                  <b>Short shift</b
+                  ><span
+                    >Allowances only if you worked over half of it. The hours
+                    still count.</span
+                  >
+                </div>
+                <div class="row">
+                  <b>Hourly rate</b
+                  ><span
+                    >Monthly Basic ÷ the threshold (173.33 hours unless you
+                    change it).</span
+                  >
+                </div>
+                <div class="row">
+                  <b>Overtime</b
+                  ><span
+                    >Non-holiday time over the threshold × hourly rate ×
+                    1.5.</span
+                  >
+                </div>
+                <div class="row">
+                  <b>Holiday</b
+                  ><span
+                    >Every hour on a public holiday × hourly rate × 2. A 10PM
+                    counts by the day each part falls on.</span
+                  >
+                </div>
+                <div class="row">
+                  <b>Extra shifts</b
+                  ><span>Already in your hours, so never paid twice.</span>
+                </div>
+                <div class="row">
+                  <b>Leave</b
+                  ><span>Ordinary hours (never ×2), no allowances.</span>
+                </div>
+                <div class="row">
+                  <b>After tax</b
+                  ><span
+                    >NIS, NHT, Education Tax and PAYE on everything but meal and
+                    taxi.</span
+                  >
+                </div>
+              </div>
+            </details>
             <details>
               <summary>Is this an official JFB app?</summary>
               <div>
                 <p>
                   No. It was made independently by L/Cpl. R. Marshall of
-                  Portland Division, for members. It hasn't been made, checked
-                  or endorsed by the Jamaica Fire Brigade, and its results are
-                  estimates, not JFB pay records.
+                  Portland Division, for members. Its results are estimates, not
+                  JFB pay records.
                 </p>
               </div>
             </details>
             <details>
-              <summary>Does it cost anything, or need an account?</summary>
+              <summary>Where is my data kept?</summary>
               <div>
                 <p>
-                  No and no. Open it and start. An account is optional, only to
-                  save your data online.
-                </p>
-              </div>
-            </details>
-            <details>
-              <summary>Where is my information kept?</summary>
-              <div>
-                <p>
-                  On your phone, in the app's storage. Without an account
-                  nothing is sent to a server: not your shifts, not your pay,
-                  not the names on your watch.
+                  On your phone. Without an account nothing is sent anywhere.
                 </p>
                 <p>
-                  If you sign in (<strong
-                    >Settings → Backup → Save online</strong
-                  >), a copy is also kept online with Neon, a database service
-                  in the United States, in a database run by the app's maker. In
-                  the app only your account can open it, and you can delete it
-                  there at any time.
-                </p>
-                <p>
-                  Clearing your browser's data for the site deletes what's on
-                  the phone, so sign in or save a backup now and then.
-                </p>
-              </div>
-            </details>
-            <details>
-              <summary>Does it work without data?</summary>
-              <div>
-                <p>
-                  Yes. Once it has opened with a connection, it keeps working
-                  offline. It picks up updates the next time it's online.
+                  If you sign in to <strong>Save online</strong>, a copy is also
+                  kept with Neon (a database service in the United States), in a
+                  database run by the app's maker. Only your account can open it
+                  in the app, and <strong>Delete online copy</strong> removes
+                  it.
                 </p>
               </div>
             </details>
@@ -1832,27 +1102,32 @@
               <summary>I'm changing phones. How do I keep my history?</summary>
               <div>
                 <p>
-                  Signed in? Sign in on the new phone with the same email and
-                  everything comes across.
-                </p>
-                <p>
-                  Otherwise, on the old phone,
-                  <strong>Settings → Backup → Save backup</strong>
-                  saves a file with everything. Send it to the new phone (email
-                  or WhatsApp to yourself), open the app there and use
-                  <strong>Restore</strong>.
+                  Signed in? Sign in on the new phone with the same email.
+                  Otherwise use
+                  <strong>Settings → Backup → Save backup</strong>, send the
+                  file to the new phone and tap <strong>Restore</strong> there.
                 </p>
               </div>
             </details>
             <details>
-              <summary>What counts as an extra shift?</summary>
+              <summary>I use it on two phones. What if both change?</summary>
               <div>
                 <p>
-                  Any shift your saved rotation doesn't call for: a shift on
-                  your day off, or a second shift on a working day. You can
-                  switch
-                  <strong>Overtime shift</strong> on or off for any shift in its
-                  day, for the times the rotation gets it wrong.
+                  Nothing is overwritten quietly. A newer save from the other
+                  phone loads in by itself; if both changed, the app shows what
+                  each holds and asks which to keep (with a backup option
+                  first).
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>My rotation changed. What do I do?</summary>
+              <div>
+                <p>
+                  Tap <strong>Auto-fill</strong> and tap your new 7AM day. If it
+                  changed partway through the period, choose
+                  <strong>Partway through</strong> and the day it starts: days
+                  before keep the old rotation, and so do earlier periods.
                 </p>
               </div>
             </details>
@@ -1862,24 +1137,9 @@
               </summary>
               <div>
                 <p>
-                  Overtime pay is the time you worked over the monthly
-                  threshold, whatever shifts it came from. Extra shifts are a
-                  record of which shifts were outside your rotation. Their time
-                  is already in your total, so it's shown beside overtime, not
-                  added on top.
-                </p>
-              </div>
-            </details>
-            <details>
-              <summary>My rotation changed. What do I do?</summary>
-              <div>
-                <p>
-                  On the period it changed, tap <strong>Auto-fill</strong> and
-                  tap your new 7AM day. If it changed partway through the
-                  period, choose <strong>Partway through</strong> and the day
-                  the new rotation starts: days before it keep the old rotation.
-                  Earlier periods keep the rotation they had, so their off days
-                  and extra shifts don't move.
+                  Overtime is the time over the monthly threshold, whatever
+                  shifts it came from. Extra shifts record which shifts were
+                  outside your rotation; their time is already in your total.
                 </p>
               </div>
             </details>
@@ -1888,20 +1148,8 @@
               <div>
                 <p>
                   Open the day and use
-                  <strong>Public holiday → Change</strong> to set it on or off.
-                  Holidays that fall on a weekend are already moved to the
-                  weekday they're kept on.
-                </p>
-              </div>
-            </details>
-            <details>
-              <summary>Can it show time as hours and minutes?</summary>
-              <div>
-                <p>
-                  Yes:
-                  <strong>Settings → Rates → Count overtime in → Minutes</strong
-                  >. Every shift then counts to the whole minute and overtime is
-                  paid per minute.
+                  <strong>Public holiday → Change</strong>. Weekend holidays are
+                  already moved to the weekday they're kept on.
                 </p>
               </div>
             </details>
@@ -1909,58 +1157,22 @@
               <summary>A number looks wrong.</summary>
               <div>
                 <p>
-                  Tap the line marked <strong>ƒ</strong> to see the maths, and
+                  Tap the line marked <strong>ƒ</strong> to see the maths and
                   check your rates in Settings. Still wrong? Email
                   <a
                     href="mailto:ripponmarshall@yahoo.com?subject=Night%20Shift%20Calculator"
                     >ripponmarshall@yahoo.com</a
                   >
-                  with the pay period and the screen you were on; a screenshot
-                  helps.
+                  with the pay period and a screenshot.
                 </p>
               </div>
             </details>
           </div>
-        </div>
-      </section>
-
-      <!-- ===== Small print ===== -->
-      <section id="privacy">
-        <div class="wrap">
-          <div class="eyebrow">The small print</div>
-          <h2>Privacy and disclaimers</h2>
-          <div class="legal">
-            <p>
-              <strong>Accuracy.</strong> Estimates only. Check every result
-              against your official pay records. This is not official payroll
-              advice.
-            </p>
-            <p>
-              <strong>Your data.</strong> It stays on your device unless you
-              sign in to save it online; then a copy is kept with Neon (a
-              database service, in the United States), in a database run by the
-              app's maker. Backup, restore, reset and Save online are in
-              Settings → Backup.
-            </p>
-            <p>
-              <strong>Unofficial.</strong> This is not an official app of the
-              Jamaica Fire Brigade (JFB) or any affiliated organisation. It was
-              made independently by a member, for members, and hasn't been made,
-              checked or endorsed by the JFB. The JFB name belongs to the
-              Jamaica Fire Brigade and appears only to show who the app is for.
-            </p>
-            <p>
-              <strong>AI assistance.</strong> Built with help from Claude, an AI
-              assistant made by Anthropic. The concept, design, calculations and
-              content were directed and checked by L/Cpl. R. Marshall.
-            </p>
-          </div>
 
           <div class="cta rv">
             <h2>Ready when you are</h2>
-            <p class="lede" style="margin: 10px auto 0">
-              Open the app, tap Start, and your pay period is worked out before
-              your tea gets cold.
+            <p class="lede" style="margin: 8px auto 0">
+              Open the app and tap Start.
             </p>
             <div class="actions">
               <a class="btn btn-accent" href="./">Open the app</a>
@@ -1973,11 +1185,15 @@
       </section>
     </main>
 
-    <footer>
-      <div>
-        Night Shift Calculator · Estimate only. Check against your pay slip.
-      </div>
-      <div>Unofficial app, not endorsed by the Jamaica Fire Brigade.</div>
+    <footer id="privacy">
+      <p>
+        <strong>Estimates only.</strong> Check every result against your
+        official pay records; this is not payroll advice.
+        <strong>Unofficial.</strong> Not made, checked or endorsed by the
+        Jamaica Fire Brigade; the JFB name appears only to show who it's for.
+        Built with help from Claude (Anthropic); directed and checked by L/Cpl.
+        R. Marshall.
+      </p>
       <div>
         Questions or issues?
         <a
@@ -1996,7 +1212,6 @@
     </footer>
 
     <span class="sr-only" aria-live="polite" id="share-status"></span>
-
     <script>
       (function () {
         // The header's hairline shows once the page has scrolled.
@@ -2024,6 +1239,15 @@
                 location.pathname + location.search,
               );
           });
+
+        // A link to a folded section (#labels, #rules) opens it.
+        var openHash = function () {
+          var el =
+            location.hash && document.getElementById(location.hash.slice(1));
+          if (el && el.tagName === "DETAILS") el.open = true;
+        };
+        openHash();
+        window.addEventListener("hashchange", openHash);
 
         // Sections settle in as they come into view.
         var items = document.querySelectorAll(".rv");
