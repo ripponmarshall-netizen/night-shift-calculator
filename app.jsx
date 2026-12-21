@@ -254,8 +254,12 @@ function App() {
     const noLog = !Array.isArray(saved.totals?.shifts);
     if (same && noLog && totals.shifts.length) return { state: "changed", at: saved.at, reason: "breakdown" };
     const sameLog = noLog || shiftLogSig(saved.totals.shifts) === shiftLogSig(totals.shifts);
-    return { state: same && sameLog ? "saved" : "changed", at: saved.at };
-  }, [snapshots, period, totals]);
+    // The saved record's copied summary shows pay after tax, worked out with
+    // the tax settings saved beside it.
+    const net = (t, x) => (t && netApplies(t, x) ? estimateNet(t, x).net : 0);
+    const sameNet = !saved.tax || near(net(saved.totals, saved.tax), net(totals, tax));
+    return { state: same && sameLog && sameNet ? "saved" : "changed", at: saved.at };
+  }, [snapshots, period, totals, tax]);
 
   /* Undo puts back only what was removed, so a period saved while the
      toast is up isn't wiped by restoring an older list. A restored result
@@ -741,7 +745,7 @@ function App() {
           onClear={() => {
             const key = openDay, prev = entries[key];
             setEntries((p) => { const n = { ...p }; delete n[key]; return n; });
-            if (hasShifts(prev)) showToast("Day cleared", { action: { label: "Undo", onClick: () => setEntries((p) => ({ ...p, [key]: prev })) } });
+            if (hasShifts(prev) || prev?.holiday != null) showToast("Day cleared", { action: { label: "Undo", onClick: () => setEntries((p) => ({ ...p, [key]: prev })) } });
           }}
         />
       )}
@@ -765,7 +769,7 @@ function App() {
           ratesHistory={ratesHistory} setRatesHistory={setRatesHistory}
           theme={theme} setTheme={setTheme}
           otUnit={otUnit} setOtUnit={setOtUnit}
-          ratesEffective={ratesEffectiveLabel}
+          ratesEffective={ratesEffectiveLabel} period={period}
           onExportICS={exportICS}
           onReset={reset}
           onExport={exportJson}

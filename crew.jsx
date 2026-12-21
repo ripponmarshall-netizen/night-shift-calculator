@@ -48,7 +48,9 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
 
   /* ----- crew calendar ----- */
   const setCrewEntries = (fn) => setCrew((c) => ({ ...c, entries: fn(c.entries) }));
-  const replacePeriod = (fill, anchor, message) => {
+  // rotate(plan): the watch's rotation plan after this, when it changes it.
+  // keepHolidays: a rotation fill replaces shifts, not the dates' holidays.
+  const replacePeriod = (fill, message, { rotate, keepHolidays } = {}) => {
     // Undo puts back only this period's crew days, so edits made to other
     // periods while the toast is up survive.
     const before = {};
@@ -56,9 +58,9 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
     const beforeRotations = crew.rotations;
     setCrew((c) => ({
       ...c,
-      entries: mergePeriodFill(c.entries, period, fill, true),
+      entries: keepHolidays ? mergePeriodFill(c.entries, period, fill, true) : { ...clearPeriodEntries(c.entries, period), ...fill },
       // A rotation is set from this period on; earlier periods keep theirs.
-      ...(anchor !== undefined ? { rotations: setRotationFrom(c.rotations, period, anchor) } : {}),
+      ...(rotate ? { rotations: rotate(c.rotations) } : {}),
     }));
     showToast(message, { action: { label: "Undo", onClick: () => setCrew((c) => ({
       ...c, entries: { ...clearPeriodEntries(c.entries, period), ...before }, rotations: beforeRotations,
@@ -71,7 +73,7 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
       if (day) fill[ymd(d)] = day;
     }
     if (!Object.values(fill).some(hasShifts)) { showToast("No shifts on your own calendar this period"); return; }
-    replacePeriod(fill, periodRotation(myRotation, period), "Watch shifts copied from yours");
+    replacePeriod(fill, "Watch shifts copied from yours", { rotate: (plan) => copyRotation(plan, myRotation, period) });
   };
   const clearCrew = async () => {
     const ok = await askConfirm({
@@ -79,7 +81,7 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
       body: "Everyone's days that differ from the watch are kept.",
       confirmLabel: "Clear shifts", danger: true,
     });
-    if (ok) replacePeriod({}, undefined, "Watch shifts cleared");
+    if (ok) replacePeriod({}, "Watch shifts cleared");
   };
 
   /* ----- people ----- */
@@ -212,7 +214,9 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
       )}
       {fillOpen && (
         <CrewFillModal period={period} anchor={periodRotation(crew.rotations, period) || periodRotation(myRotation, period) || latestAnchor(crew.rotations) || latestAnchor(myRotation)}
-          onApply={(key) => replacePeriod(rotationEntries(period, key, "S"), key, "Watch rotation filled")}
+          onApply={(key) => replacePeriod(rotationEntries(period, key, "S"), "Watch rotation filled", {
+            rotate: (plan) => setRotationFrom(plan, period, key), keepHolidays: true,
+          })}
           onClose={() => setFillOpen(false)} />
       )}
     </>

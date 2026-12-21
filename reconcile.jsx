@@ -1,30 +1,6 @@
 /* reconcile.jsx — pay slip reconciliation: enter actual amounts, see variance */
 const { useState: useStateR } = React;
 
-/* The pay-slip lines, in pay-slip order. */
-const RECON_LINES = [
-  { k: "sp1", label: "SP1 — 3PM" },
-  { k: "sp2", label: "SP2 — 10PM" },
-  { k: "meal", label: "Meal" },
-  { k: "taxi", label: "Taxi" },
-  { k: "monthlyBasic", label: "Monthly Basic" },
-  { k: "compulsory", label: "Compulsory assign." },
-  { k: "holidayPay", label: "Holiday pay (×2)" },
-  { k: "overtimePay", label: "Overtime (×1.5)" },
-];
-
-/* What the pay slip says in total: the typed "Pay slip total" when there is
-   one (an explicit 0 counts), otherwise the sum of the lines filled in.
-   hasTotal: anything was entered to compare against. */
-function reconTotals(recon, estimate) {
-  const r = recon || {};
-  const lineSum = RECON_LINES.reduce((a, l) => a + (Number(r[l.k]) || 0), 0);
-  // A lone "." while typing isn't a number yet.
-  const hasGrand = r.grand != null && r.grand !== "" && Number.isFinite(Number(r.grand));
-  const total = hasGrand ? Number(r.grand) || 0 : lineSum;
-  return { total, hasGrand, hasTotal: hasGrand || lineSum !== 0, variance: total - (Number(estimate) || 0) };
-}
-
 function ReconcileModal({ snapshot, onSave, onClose }) {
   const dismiss = useModalDismiss(onClose);
   const { close } = dismiss;
@@ -39,7 +15,7 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
 
   // Legacy snapshots can miss a field.
   const lines = RECON_LINES.map((l) => ({ ...l, expected: Number(t[l.k]) || 0 }));
-  const { variance: totalVariance, hasTotal } = reconTotals(actual, t.grand);
+  const { variance: totalVariance, hasTotal } = reconTotals(actual, t);
 
   const save = () => {
     // Nothing typed: don't mark the period as checked against a pay slip.
@@ -158,4 +134,4 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
   );
 }
 
-Object.assign(window, { ReconcileModal, reconTotals });
+Object.assign(window, { ReconcileModal });

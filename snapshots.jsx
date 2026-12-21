@@ -279,7 +279,7 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile }) {
   };
   const recon = snap.reconcile;
   // Same rule as the pay slip check itself.
-  const { total: reconTotal, hasGrand: reconHasGrand, hasTotal: reconHasTotal, variance: reconVar } = reconTotals(recon, t.grand);
+  const { total: reconTotal, hasGrand: reconHasGrand, hasTotal: reconHasTotal, variance: reconVar } = reconTotals(recon, t);
   return (
     <ModalFrame dismiss={dismiss} sheet zIndex={80} maxWidth={540} label={`Saved result, ${snap.period}`}>
         <ModalHead eyebrow="Saved result" title={snap.period} onClose={close}>

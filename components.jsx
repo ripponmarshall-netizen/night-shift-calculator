@@ -346,6 +346,8 @@ function usePauseCommit(ms = 250) {
         clearTimeout(timer);
         timer = setTimeout(flush, ms);
       },
+      // Drop what's waiting (a reset replaces it).
+      cancel: () => { clearTimeout(timer); queue = new Map(); },
       pending: () => queue.size > 0,
       flush,
     };

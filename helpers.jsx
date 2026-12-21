@@ -67,7 +67,7 @@ const MAX_SD_OT = MAX_SHIFT_HOURS - SHIFT_HOURS.sd;
 function sdOtHours(e) {
   if (!worksShift(e, "sd") || isLeave(shiftDuty(e, "sd"))) return 0;
   const v = e.sdOt;
-  return v == null || v === "" || !(Number(v) > 0) ? 0 : Math.min(MAX_SD_OT, Number(v));
+  return v == null || v === "" || !(Number(v) > 0) ? 0 : Math.min(sdOtMax(e), Number(v));
 }
 
 /* Shifts that can't share a day because their times overlap: a Straight
@@ -77,7 +77,7 @@ function sdOtHours(e) {
    with a 10PM the same day it ends by 10PM: 5h 30m at most. */
 const SHIFT_CLASHES = { am7: ["sd"], pm3: ["sd"], pm10: [], sd: ["am7", "pm3"] };
 const SD_OT_BEFORE_PM10 = 5.5;
-const sdOtMax = (e) => (e && e.pm10 ? SD_OT_BEFORE_PM10 : MAX_SD_OT);
+const sdOtMax = (e) => (e && worksShift(e, "pm10") ? SD_OT_BEFORE_PM10 : MAX_SD_OT);
 /* The shifts ticked on a day that ticking `k` would overlap. */
 const clashingShifts = (e, k) => (SHIFT_CLASHES[k] || []).filter((c) => !!(e && e[c]));
 
@@ -769,6 +769,15 @@ function setRotationFrom(plan, period, anchor, fromKey) {
   return sanitizeRotations([...list, { from, anchor: anchor || null }]);
 }
 
+/* A plan with another plan's rotation for one pay period copied in, along
+   with any change partway through it (the watch taking on your own). */
+function copyRotation(to, from, period) {
+  const src = sanitizeRotations(from);
+  let out = setRotationFrom(to, period, periodRotation(src, period));
+  for (const r of rotationChangesIn(src, period)) out = setRotationFrom(out, period, r.anchor, r.from);
+  return out;
+}
+
 /* Rotation changes saved partway through a pay period (after its first day),
    in date order: [{ from, anchor }]. */
 function rotationChangesIn(plan, period) {
@@ -901,13 +910,18 @@ function fillDays(entries, fill, keep) {
 }
 
 /* Merge generated entries into the saved map for one period. replace=true
-   clears the period's days first (other periods are never touched);
-   replace=false only fills days that have no shifts yet. */
+   clears the period's shifts first (other periods are never touched);
+   replace=false only fills days that have no shifts yet. Either way a day's
+   holiday setting is kept, as fillDays keeps it: it belongs to the date. */
 function mergePeriodFill(entries, period, fill, replace, fromKey) {
   // fromKey: replace only from that day on (a rotation changed mid-period).
-  return replace
-    ? { ...clearPeriodEntries(entries, period, fromKey), ...fill }
-    : fillDays(entries, fill, true);
+  if (!replace) return fillDays(entries, fill, true);
+  const out = clearPeriodEntries(entries, period, fromKey);
+  for (const d of periodDays(period)) {
+    const k = ymd(d), cur = entries[k];
+    if (cur && cur.holiday != null && !out[k]) out[k] = { ...blankDay(), holiday: cur.holiday };
+  }
+  return fillDays(out, fill, false);
 }
 
 /* ----- aggregate (calculation engine) ----- */
@@ -1384,12 +1398,12 @@ function periodLong(period) {
 function shiftSheet(entries, period, anchor) {
   const blank = () => ({ am7: [], pm3: [], pm10: [], sd: [] });
   const regular = blank(), overtime = blank();
-  let cycleStart = null;
-  const periodAnchor = periodRotation(anchor, period);
-  if (periodAnchor) {
-    const off = dayOffset(fromYmd(periodAnchor), period.start);
-    cycleStart = addDays(period.start, -(((off % 4) + 4) % 4));
-  }
+  // The first day of the cycle a date falls in, on a given anchor.
+  const cycleOf = (a, d) => addDays(d, -(((dayOffset(fromYmd(a), d) % 4) + 4) % 4));
+  // Columns count from the period's first rotation. After a change partway
+  // through, a cycle takes the column nearest to where it falls.
+  const firstAnchor = periodRotation(anchor, period) || rotationChangesIn(anchor, period).find((r) => r.anchor)?.anchor;
+  const cycleStart = firstAnchor ? cycleOf(firstAnchor, period.start) : null;
   for (const d of periodDays(period)) {
     const key = ymd(d), e = entries[key];
     if (!hasShifts(e)) continue;
@@ -1398,7 +1412,7 @@ function shiftSheet(entries, period, anchor) {
       if (!e[k]) continue;
       const duty = shiftDuty(e, k);
       const item = { d: dmy(d), code: duty ? SHEET_CODES[duty] : "" };
-      if (cycleStart) item.col = Math.floor(dayOffset(cycleStart, d) / 4);
+      if (cycleStart) item.col = Math.max(0, Math.round(dayOffset(cycleStart, cycleOf(anchorAt(anchor, key) || firstAnchor, d)) / 4));
       const set = otSet(e, k);
       ((set == null ? autoOvertime(k, slot) : set) ? overtime : regular)[k].push(item);
     }
@@ -1796,13 +1810,15 @@ function toICS(entries) {
   for (const [key, e] of Object.entries(entries)) {
     if (!e) continue;
     const d = fromYmd(key);
-    const next = addDays(d, 1);
+    // A shift ends when it was actually worked until: its own hours when
+    // they were typed in, the standard ones otherwise.
+    const ends = (k, h, m = 0) => fmtDt(d, h, m + Math.round(effHours(e, k) * 60));
     if (e.am7) {
       lines.push("BEGIN:VEVENT",
         `UID:nsc-${key}-am7@nightshift`,
         `DTSTAMP:${stamp}`,
         `DTSTART;TZID=${tz}:${fmtDt(d, 7)}`,
-        `DTEND;TZID=${tz}:${fmtDt(d, 15)}`,
+        `DTEND;TZID=${tz}:${ends("am7", 7)}`,
         `SUMMARY:7AM shift${dutyNote(e, "am7")}`,
         "END:VEVENT");
     }
@@ -1811,7 +1827,7 @@ function toICS(entries) {
         `UID:nsc-${key}-pm3@nightshift`,
         `DTSTAMP:${stamp}`,
         `DTSTART;TZID=${tz}:${fmtDt(d, 15)}`,
-        `DTEND;TZID=${tz}:${fmtDt(d, 22)}`,
+        `DTEND;TZID=${tz}:${ends("pm3", 15)}`,
         `SUMMARY:3PM shift${dutyNote(e, "pm3")}`,
         "END:VEVENT");
     }
@@ -1820,7 +1836,7 @@ function toICS(entries) {
         `UID:nsc-${key}-pm10@nightshift`,
         `DTSTAMP:${stamp}`,
         `DTSTART;TZID=${tz}:${fmtDt(d, 22)}`,
-        `DTEND;TZID=${tz}:${fmtDt(next, 7)}`,
+        `DTEND;TZID=${tz}:${ends("pm10", 22)}`,
         `SUMMARY:10PM shift${dutyNote(e, "pm10")}`,
         "END:VEVENT");
     }
@@ -1829,7 +1845,7 @@ function toICS(entries) {
         `UID:nsc-${key}-sd@nightshift`,
         `DTSTAMP:${stamp}`,
         `DTSTART;TZID=${tz}:${fmtDt(d, 8, 30)}`,
-        `DTEND;TZID=${tz}:${fmtDt(d, 16, 30)}`,
+        `DTEND;TZID=${tz}:${ends("sd", 8, 30)}`,
         `SUMMARY:Straight Day${dutyNote(e, "sd")}`,
         "END:VEVENT");
     }
@@ -1850,7 +1866,38 @@ function toICS(entries) {
   return lines.join("\r\n");
 }
 
+/* ----- pay slip check ----- */
+/* The pay-slip lines, in pay-slip order. */
+const RECON_LINES = [
+  { k: "sp1", label: "SP1 (3PM)" },
+  { k: "sp2", label: "SP2 (10PM)" },
+  { k: "meal", label: "Meal" },
+  { k: "taxi", label: "Taxi" },
+  { k: "monthlyBasic", label: "Monthly basic" },
+  { k: "compulsory", label: "Compulsory assignment" },
+  { k: "holidayPay", label: "Holiday pay (×2)" },
+  { k: "overtimePay", label: "Overtime (×1.5)" },
+];
+
+/* What the pay slip says, against the saved estimate (its totals). With a
+   typed gross total, the two totals are compared. Without one, the lines
+   filled in are compared with the estimate for those same lines only, so
+   checking one or two lines never reads as if the rest went unpaid.
+   An explicit 0 counts as an answer. hasTotal: anything was entered. */
+function reconTotals(recon, totals) {
+  const r = recon || {}, t = totals || {};
+  // A lone "." while typing isn't a number yet.
+  const typed = (v) => v != null && String(v).trim() !== "" && Number.isFinite(Number(v));
+  const hasGrand = typed(r.grand);
+  const lines = RECON_LINES.filter((l) => typed(r[l.k]));
+  const sum = (o) => lines.reduce((a, l) => a + (Number(o[l.k]) || 0), 0);
+  const total = hasGrand ? Number(r.grand) : sum(r);
+  const estimate = hasGrand ? Number(t.grand) || 0 : sum(t);
+  return { total, estimate, lines: lines.length, hasGrand, hasTotal: hasGrand || lines.length > 0, variance: total - estimate };
+}
+
 const _exports = {
+  RECON_LINES, reconTotals,
   SHIFT_HOURS, PM10_TOTAL, MAX_SHIFT_HOURS, SHIFT_KEYS, stdHours, effHours,
   SD_OT_SAME_DAY, MAX_SD_OT, sdOtHours, SHIFT_CLASHES, SD_OT_BEFORE_PM10, sdOtMax, clashingShifts, withoutShift, toggleShift, otSet, autoOvertime, isOvertimeShift,
   LEAVE_TYPES, DUTY_TYPES, DUTY_KEYS, LEAVE_KEYS, shiftDuty, isLeave, isGivenAway, worksShift, hasShifts,
@@ -1866,7 +1913,7 @@ const _exports = {
   blankDay, sanitizeEntries, clearPeriodEntries, autofillPattern, aggregate,
   rotationEntries, planEntries, totalsError, totalsEntries, fillDays, mergePeriodFill,
   ROTATION_SLOTS, rotationSlot, extraShiftKeys, rotationStats, am7InPeriod,
-  anchorAt, periodRotation, latestAnchor, sanitizeRotations, setRotationFrom, rotationChangesIn, hasRotationIn,
+  anchorAt, periodRotation, latestAnchor, sanitizeRotations, setRotationFrom, copyRotation, rotationChangesIn, hasRotationIn,
   sanitizeRates, sanitizeRatesHistory, sanitizeTemplates, sanitizeSnapshots,
   calcTax, estimateNet, rateEntryAt, ratesAt, applyTemplate, extractTemplateFromWeek, toICS,
   blankCrew, newMember, memberEntries, memberTotals, sameEntry, setMemberDay, memberDiffKeys,

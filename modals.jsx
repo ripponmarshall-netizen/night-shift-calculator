@@ -515,7 +515,7 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
 }
 
 /* ============ Settings ============ */
-function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, otUnit, setOtUnit, ratesEffective, onExportICS, onReset, onExport, onImport, cloud, onCloud, reminders, onAbout, onClose }) {
+function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, otUnit, setOtUnit, ratesEffective, period, onExportICS, onReset, onExport, onImport, cloud, onCloud, reminders, onAbout, onClose }) {
   const [tab, setTab] = useStateM("rates");
   // About (or the Save online sheet) opens once Settings has closed (with
   // its exit, and its Back entry gone), so its own entry lands where Back
@@ -535,7 +535,7 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
             { v: "data", l: "Backup" },
           ]} value={tab} onChange={setTab} small />
         </div>
-        <div style={{ display: tab === "rates" ? "block" : "none" }}><RatesTab rates={rates} setRates={setRates} ratesEffective={ratesEffective} otUnit={otUnit} setOtUnit={setOtUnit} /></div>
+        <div style={{ display: tab === "rates" ? "block" : "none" }}><RatesTab rates={rates} setRates={setRates} ratesEffective={ratesEffective} otUnit={otUnit} setOtUnit={setOtUnit} period={period} ratesHistory={ratesHistory} setRatesHistory={setRatesHistory} /></div>
         <div style={{ display: tab === "tax" ? "block" : "none" }}><TaxTab tax={tax} setTax={setTax} /></div>
         <div style={{ display: tab === "history" ? "block" : "none" }}><RateHistoryTab ratesHistory={ratesHistory} setRatesHistory={setRatesHistory} currentRates={rates} /></div>
         <div style={{ display: tab === "theme" ? "block" : "none" }}><ThemeTab theme={theme} setTheme={setTheme} /></div>
@@ -605,7 +605,7 @@ function useSyncedDraft(value, toDraft, setDraft, errors) {
 /* Rates and tax save as you type: each valid field is applied once typing
    pauses (usePauseCommit), and a field that isn't valid keeps its last saved
    value until it's fixed. Closing Settings never throws edits away. */
-function RatesTab({ rates, setRates, ratesEffective, otUnit, setOtUnit }) {
+function RatesTab({ rates, setRates, ratesEffective, otUnit, setOtUnit, period, ratesHistory, setRatesHistory }) {
   const [draft, setDraft] = useStateM(() => ratesToDraft(rates));
   const [errors, setErrors] = useStateM({});
   const commit = usePauseCommit();
@@ -620,6 +620,8 @@ function RatesTab({ rates, setRates, ratesEffective, otUnit, setOtUnit }) {
   };
   useSyncedDraft(rates, ratesToDraft, setDraft, errors);
   const resetDefaults = () => {
+    // A value typed a moment ago would otherwise land after the reset.
+    commit.cancel();
     const prev = rates;
     setRates({ ...DEFAULT_RATES });
     setErrors({});
@@ -627,11 +629,27 @@ function RatesTab({ rates, setRates, ratesEffective, otUnit, setOtUnit }) {
   };
   // A Past rates entry covering the open period takes precedence over these.
   const overridden = ratesEffective && ratesEffective !== "Current rates";
+  // One tap to make the rates typed here count for the open period and after,
+  // as a Past rates entry dated its first day (replacing one already there).
+  const start = period && ymd(period.start);
+  const hasErrors = Object.keys(errors).length > 0;
+  const applyFromPeriod = () => {
+    commit.flush();
+    const now = { ...rates };
+    for (const k of Object.keys(ratesToDraft(rates))) if (draft[k] !== "" && Number.isFinite(Number(draft[k]))) now[k] = Number(draft[k]);
+    const before = (ratesHistory || []).filter((x) => String(x.effectiveFrom).slice(0, 10) === start);
+    const entry = { effectiveFrom: start, rates: now };
+    setRatesHistory((prev) => [...prev.filter((x) => String(x.effectiveFrom).slice(0, 10) !== start), entry]);
+    showToast(`These rates now apply from ${fmtDate(period.start, { month: "short", day: "numeric" })}`, {
+      action: { label: "Undo", onClick: () => setRatesHistory((prev) => [...prev.filter((x) => x !== entry), ...before]) },
+    });
+  };
   return (
     <div>
       {overridden && (
-        <div style={{ marginBottom: 12, padding: "10px 12px", borderRadius: 10, fontSize: 12.5, lineHeight: 1.5, color: "var(--warn)", background: "color-mix(in oklab, var(--warn) 10%, transparent)", border: "1px solid color-mix(in oklab, var(--warn) 35%, transparent)" }}>
-          The period you're viewing uses a saved rate from Past rates ({ratesEffective.replace("Rates effective ", "from ")}). Changes here only apply to periods before your first saved rate. To change this period, save a new entry in Past rates.
+        <div className="nsc-note is-warn" style={{ marginBottom: 14 }}>
+          <div>This period uses the rates saved in Past rates ({ratesEffective.replace("Rates effective ", "from ")}), so a change here won't move its pay.</div>
+          {period && <button onClick={applyFromPeriod} disabled={hasErrors} style={{ ...linkBtn(13), marginTop: 6 }}>Use the rates below from {fmtDate(period.start, { month: "short", day: "numeric" })}</button>}
         </div>
       )}
       {/* Inputs line up along each row even when one label wraps. */}
@@ -705,6 +723,8 @@ function TaxTab({ tax, setTax }) {
   };
   useSyncedDraft(tax, taxToDraft, setDraft, errors);
   const resetDefaults = () => {
+    // A value typed a moment ago would otherwise land after the reset.
+    commit.cancel();
     const prev = tax;
     setTax({ ...DEFAULT_TAX });
     setErrors({});
@@ -765,7 +785,7 @@ function RateHistoryTab({ ratesHistory, setRatesHistory, currentRates }) {
   return (
     <div>
       <div style={{ fontSize: 12.5, color: "var(--ink-dim)", marginBottom: 12, lineHeight: 1.5 }}>
-        Save the current rates with an effective-from date. Past periods use the rates active at the time, so historic snapshots stay correct when rates change.
+        When a rate changes: save the old rates here first, dated before your earliest period. Then change them in Rates and save again with the date the new ones started. A date partway through a pay period counts from the next period.
       </div>
       {list.length === 0 ? (
         <div style={{
