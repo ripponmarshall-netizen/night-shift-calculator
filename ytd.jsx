@@ -49,19 +49,19 @@ function YTDDashboard({ snapshots }) {
     <Card>
       <SectionHead title={`${year} Year to date`} subtitle={`${thisYear.length} pay period${thisYear.length === 1 ? "" : "s"}`} />
 
-      {/* Earned YTD gets its own row: a six-figure amount beside another tile
-          overflows the card on a 320px phone. The rest go two by two, so
-          each label fits on one line. */}
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 8, marginBottom: 16 }}>
-        <KpiTile label="Earned YTD" value={count(stats.total, fmt)} wide
-          sub={thisYear.length > 1 ? `avg ${fmt(stats.total / thisYear.length)} per period` : null} />
+      {/* The year's pay on its own line, then its hours two by two. */}
+      <div className="nsc-total" style={{ fontSize: "clamp(32px, 9.4vw, 40px)" }}><AnimatedNumber value={stats.total} format={fmt} from={0} durationMs={900} cents /></div>
+      <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 4 }}>
+        {thisYear.length > 1 ? `${fmt(stats.total / thisYear.length)} a period on average` : "Before tax, from your saved period"}
+      </div>
+      <div className="nsc-figs is-2" style={{ "--cols": 2, margin: "20px 0 24px" }}>
         {/* Total, not "worked": it includes leave hours. */}
-        <KpiTile label="Total hours" value={count(stats.hours, hrs)} small sub="leave included" />
-        <KpiTile label="Overtime hours" value={count(stats.otHours, hrs)} small sub="paid ×1.5" />
-        <KpiTile label="Holiday hours" value={count(stats.holHours, hrs)} small dot="var(--holiday)" sub="paid ×2" />
+        <YearFig label="Total hours" value={count(stats.hours, hrs)} sub="leave included" />
+        <YearFig label="Overtime hours" value={count(stats.otHours, hrs)} sub="paid ×1.5" />
+        <YearFig label="Holiday hours" value={count(stats.holHours, hrs)} sub="paid ×2" />
         {/* A counter of extra (overtime) shifts, as the shift breakdown
             keeps per period. Saved before extra shifts were kept: 0. */}
-        <KpiTile label="Extra shifts" value={count(stats.extraN, (v) => String(Math.round(v)))} small dot="var(--extra)" square
+        <YearFig label="Extra shifts" value={count(stats.extraN, (v) => String(Math.round(v)))}
           sub={stats.extraN > 0 ? `${fmtHM(stats.extraHours)} worked` : "none saved yet"} />
       </div>
 
@@ -74,44 +74,29 @@ function YTDDashboard({ snapshots }) {
       {/* With one period, "biggest" just repeats Earned YTD. */}
       {thisYear.length > 1 && stats.biggest && (
         <div style={{
-          marginTop: 16, padding: "10px 12px",
-          background: "var(--bg-2)", borderRadius: 10,
+          marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--line-soft)", gap: 12,
           display: "flex", justifyContent: "space-between", alignItems: "baseline",
         }}>
           <div>
             <div className="label">Biggest period</div>
             <div style={{ fontSize: 13.5, marginTop: 2 }}>{stats.biggest.period}</div>
           </div>
-          <div className="mono" style={{ fontSize: 16, fontWeight: 700 }}>{fmt(Number(stats.biggest.totals?.grand) || 0)}</div>
+          <div className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{fmt(Number(stats.biggest.totals?.grand) || 0)}</div>
         </div>
       )}
     </Card>
   );
 }
 
-/* Year totals to one decimal ("25.7h"), short enough for a third-width tile. */
+/* Year totals to one decimal ("25.7h"). */
 const hrs1 = (n) => numFmt(Math.round((Number(n) || 0) * 10) / 10, 0, 1) + "h";
 
-function KpiTile({ label, value, sub, small, wide, dot, square }) {
+function YearFig({ label, value, sub }) {
   return (
-    <div style={{
-      padding: small ? "10px 10px" : "12px 14px",
-      background: "var(--bg-2)",
-      border: "1px solid var(--line-soft)",
-      borderRadius: 12,
-      minWidth: 0,
-      gridColumn: wide ? "1 / -1" : undefined,
-      // Values sit on one line across the row even when a label wraps.
-      display: "flex", flexDirection: "column", justifyContent: "space-between",
-    }}>
-      <div className="label" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-        {/* A dot for holiday time, a square for extra shifts, as the shift
-            breakdown marks them (their reds are close). */}
-        {dot && <span aria-hidden style={{ width: square ? 8 : 6, height: square ? 8 : 6, borderRadius: square ? 2 : "50%", background: dot, flexShrink: 0 }} />}
-        {label}
-      </div>
-      <div className="mono" style={{ fontSize: small ? 17 : 26, fontWeight: 700, marginTop: 4, color: "var(--ink)", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{value}</div>
-      {sub && <div className="mono" style={{ fontSize: 11, color: "var(--ink-faint)", marginTop: 3 }}>{sub}</div>}
+    <div className="nsc-fig">
+      <div className="label">{label}</div>
+      <div className="mono" style={{ fontSize: 20, fontWeight: 600, marginTop: 3, whiteSpace: "nowrap" }}>{value}</div>
+      <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 1 }}>{sub}</div>
     </div>
   );
 }
@@ -190,7 +175,7 @@ function Composition({ allow, base, extra, total }) {
   const dim = (k) => (focus && focus !== k ? 0.3 : 1);
   return (
     <div onPointerLeave={() => setFocus(null)}>
-      <SplitBar totals={sums} focus={focus} onFocusPart={setFocus} height={12} delay={0.45} />
+      <SplitBar totals={sums} focus={focus} onFocusPart={setFocus} height={8} delay={0.45} />
       <div style={{ display: "flex", marginTop: 8, gap: "6px 14px", flexWrap: "wrap" }}>
         {PAY_PARTS.map((p) => (
           <CompKey key={p.key} color={p.color} label={p.label} value={sums[p.field]} pct={(sums[p.field] / total) * 100}

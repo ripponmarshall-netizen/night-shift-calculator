@@ -2697,6 +2697,211 @@ let swChecks = Promise.resolve();
   );
 }
 
+// Calculation fixes found by reviewing the whole app (v4.0).
+{
+  const H = require("./helpers.jsx");
+  // Straight Day overtime with a 10PM the same day stops at 10PM (5h 30m), in
+  // the maths as well as the editor, so an imported day can't count hours twice.
+  {
+    assert.strictEqual(H.sdOtHours({ sd: true, sdOt: "8", pm10: true }), 5.5);
+    assert.strictEqual(H.sdOtHours({ sd: true, sdOt: "8" }), 8);
+    // The 10PM was given away, so the overtime could run past it.
+    assert.strictEqual(
+      H.sdOtHours({
+        sd: true,
+        sdOt: "8",
+        pm10: true,
+        duty: { pm10: "exchangeLeave" },
+      }),
+      8,
+    );
+  }
+
+  // Replacing a period's shifts keeps its holiday settings: they belong to the
+  // date, and losing one silently changes holiday pay.
+  {
+    const saved = {
+      "2026-05-20": { ...D({ pm3: 1 }), holiday: true },
+      "2026-05-21": { ...blankDay(), holiday: false },
+      "2026-05-22": D({ am7: 1 }),
+    };
+    const out = mergePeriodFill(
+      saved,
+      HOL_PERIOD,
+      { "2026-05-20": D({ am7: 1 }) },
+      true,
+    );
+    assert.strictEqual(out["2026-05-20"].holiday, true);
+    assert.ok(out["2026-05-20"].am7 && !out["2026-05-20"].pm3);
+    assert.deepStrictEqual(out["2026-05-21"], {
+      ...blankDay(),
+      holiday: false,
+    });
+    assert.strictEqual(out["2026-05-22"], undefined);
+  }
+
+  // Pay slip check: lines typed without a total are compared with the estimate
+  // for those lines, not with the whole pay.
+  {
+    const est = { sp1: 532.8, sp2: 1600, meal: 15200, grand: 260000 };
+    let r = H.reconTotals({ sp1: "532.80" }, est);
+    assert.ok(r.hasTotal && !r.hasGrand);
+    assert.strictEqual(round2(r.variance), 0);
+    r = H.reconTotals({ sp1: "532.80", sp2: "1400" }, est);
+    assert.strictEqual(round2(r.variance), -200);
+    // Paid nothing on a line is an answer.
+    r = H.reconTotals({ meal: "0" }, est);
+    assert.ok(r.hasTotal);
+    assert.strictEqual(r.variance, -15200);
+    // A typed total is compared with the whole estimate.
+    r = H.reconTotals({ sp1: "532.80", grand: "259000" }, est);
+    assert.strictEqual(r.variance, -1000);
+    assert.ok(!H.reconTotals({ sp1: "", grand: "." }, est).hasTotal);
+    assert.ok(!H.reconTotals(null, null).hasTotal);
+  }
+
+  // Calendar export: a shift with its own hours ends when it really ended.
+  {
+    const ics = toICS({
+      "2026-05-20": D({ am7: 1, pm10: 1, hours: { am7: "6.5", pm10: "4" } }),
+    });
+    assert.ok(ics.includes("DTEND;TZID=America/Jamaica:20260520T133000"));
+    assert.ok(ics.includes("DTEND;TZID=America/Jamaica:20260521T020000"));
+  }
+
+  // A rotation that changed partway through the period: the watch takes the
+  // change with it, and the record sheet keeps each cycle in a column.
+  {
+    const p = HOL_PERIOD;
+    const mine = H.setRotationFrom(
+      H.setRotationFrom([], p, "2026-05-16"),
+      p,
+      "2026-05-30",
+      "2026-05-29",
+    );
+    const watch = H.copyRotation([], mine, p);
+    assert.deepStrictEqual(watch, mine);
+    const sheet = H.shiftSheet(H.planEntries(p, mine, "S"), p, mine);
+    assert.strictEqual(sheet.overtime.am7.length, 0);
+    const cols = sheet.regular.am7.map((x) => x.col);
+    assert.deepStrictEqual(
+      cols,
+      [...cols].sort((a, b) => a - b),
+    );
+    assert.strictEqual(new Set(cols).size, cols.length);
+    // It only starts partway through: the columns still line up.
+    const late = H.setRotationFrom([], p, "2026-05-30", "2026-05-29");
+    const s2 = H.shiftSheet(H.planEntries(p, late, "S"), p, late);
+    assert.ok(s2.regular.am7.every((x) => Number.isInteger(x.col)));
+  }
+
+  // Every written pay rule restated minute by minute, against aggregate(), on
+  // random months: shifts, short hours, leave, holidays, taxi, both units.
+  {
+    let seed = 11;
+    const rnd = () =>
+      (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const pick = (a) => a[Math.floor(rnd() * a.length)];
+    const START = { am7: 420, pm3: 900, pm10: 1320, sd: 510 };
+    const STD = { am7: 480, pm3: 420, pm10: 540, sd: 480 };
+    const LEAVE = ["vacation", "sick", "timeoff", "departmental"];
+    for (let i = 0; i < 400; i++) {
+      const p = periodFor(
+        new Date(2024 + Math.floor(rnd() * 5), Math.floor(rnd() * 12), 16),
+      );
+      const entries = {};
+      for (const d of H.periodDays(p)) {
+        const e = blankDay();
+        if (rnd() < 0.2) {
+          e.sd = true;
+          if (rnd() < 0.5) e.sdOt = String(Math.floor(rnd() * 330) / 60);
+        } else {
+          e.am7 = rnd() < 0.35;
+          e.pm3 = rnd() < 0.35;
+        }
+        e.pm10 = rnd() < 0.35;
+        for (const k of ["am7", "pm3", "pm10"]) e.dist[k] = pick(["S", "L"]);
+        if (rnd() < 0.1) e.holiday = pick([true, false]);
+        for (const k of Object.keys(START)) {
+          if (!e[k]) continue;
+          if (rnd() < 0.2)
+            e.hours = {
+              ...e.hours,
+              [k]: String(Math.floor(rnd() * STD[k]) / 60),
+            };
+          if (rnd() < 0.15) e.duty = { ...e.duty, [k]: pick(DUTY_KEYS) };
+        }
+        entries[ymd(d)] = e;
+      }
+      const mode = pick(["basic", "advanced"]),
+        one = pick(["S", "L"]);
+      const rates = { ...DEFAULT_RATES, otUnit: pick(["hours", "minutes"]) };
+      const base = { monthly: "185000", compulsory: "12000" };
+      const hol = (d) => {
+        const e = entries[ymd(d)];
+        return e && e.holiday != null ? e.holiday : isJamaicaHoliday(d);
+      };
+      let min = 0,
+        holMin = 0,
+        allow = 0;
+      for (const d of H.periodDays(p)) {
+        const e = entries[ymd(d)];
+        const next = H.addDays(d, 1);
+        const spread = (from, m) => {
+          min += m;
+          const before = Math.min(m, 1440 - from);
+          if (hol(d)) holMin += before;
+          if (hol(next)) holMin += m - before;
+        };
+        const earns = {};
+        for (const k of Object.keys(START)) {
+          const duty = e.duty && e.duty[k];
+          if (!e[k] || duty === "exchangeLeave") continue;
+          const typed = e.hours && e.hours[k];
+          const m = typed != null ? Math.round(Number(typed) * 60) : STD[k];
+          if (LEAVE.includes(duty)) {
+            min += m;
+            continue;
+          }
+          spread(START[k], m);
+          earns[k] = m > STD[k] / 2;
+          if (k === "sd" && e.sdOt)
+            spread(990, Math.round(Number(e.sdOt) * 60));
+        }
+        for (const k of ["pm3", "pm10"]) {
+          if (!earns[k]) continue;
+          allow += (k === "pm3" ? rates.sp1 : rates.sp2) + rates.meal;
+          if (earns.pm3 && earns.pm10) continue;
+          const dist = mode === "basic" ? one : e.dist[k];
+          allow += dist === "L" ? rates.taxiLong : rates.taxiShort;
+        }
+      }
+      const over = rates.otUnit === "minutes" ? 10400 : rates.threshold * 60;
+      const perMin = 185000 / rates.threshold / 60;
+      const want =
+        197000 +
+        allow +
+        holMin * perMin * 2 +
+        Math.max(0, min - holMin - over) * perMin * 1.5;
+      const got = aggregate(
+        entries,
+        p,
+        mode,
+        one,
+        null,
+        base,
+        rates,
+        null,
+      ).grand;
+      assert.ok(
+        Math.abs(got - want) < 0.01,
+        `${ymd(p.start)}: ${got} vs ${want}`,
+      );
+    }
+    console.log("pay rules cross-check passed");
+  }
+}
+
 swChecks.then(
   () => console.log("calc tests passed"),
   (err) => {
@@ -3384,6 +3589,23 @@ swChecks.then(
   await C.cloudSignOut();
   assert.deepStrictEqual(order, ["fetch sign-out"]);
   global.fetch = was;
+  // The welcome page's worked example uses the app's default rates.
+  {
+    const page = require("fs").readFileSync("welcome.html", "utf8");
+    const d = DEFAULT_RATES;
+    const taxi = d.taxiShort;
+    for (const sum of [d.sp1, d.sp2, d.meal, taxi]) {
+      assert.ok(page.includes(`<td>${fmt(sum)}</td>`), `welcome: ${fmt(sum)}`);
+    }
+    for (const sum of [d.sp1 + d.meal + taxi, d.sp2 + d.meal + taxi]) {
+      assert.ok(page.includes(`<td>${fmt(sum)}</td>`), `welcome: ${fmt(sum)}`);
+    }
+    const text = page.replace(/\s+/g, " ");
+    assert.ok(text.includes(`${fmt(taxi).replace(".00", "")} short`));
+    assert.ok(text.includes(`${fmt(d.taxiLong).replace(".00", "")} long`));
+    assert.ok(text.includes(`${d.threshold} hours`));
+  }
+
   console.log("sign-out hook tests passed");
 })().catch((e) => {
   console.error(e);

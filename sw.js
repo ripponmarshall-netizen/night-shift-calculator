@@ -1,7 +1,7 @@
 "use strict";
 
 // Bump this on each deploy to bust the cache
-const CACHE = "ns-calculator-v59";
+const CACHE = "ns-calculator-v60";
 const FONT_CACHE = "ns-fonts-v2";
 // The app's compiled code, kept by index.html (its loader). It names its
 // own entries by a hash of the sources, so it outlives cache bumps here.

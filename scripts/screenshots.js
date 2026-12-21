@@ -43,28 +43,24 @@ const OG_HTML = `<!doctype html><html><head><meta charset="utf-8">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700&display=swap">
 <style>
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1200px; height: 630px; overflow: hidden; background: #000; color: #f5f5f7;
+  body { width: 1200px; height: 630px; overflow: hidden; background: #0b0d10; color: #f2f4f6;
     font-family: -apple-system, "SF Pro Text", Geist, system-ui, sans-serif; position: relative; }
-  .glow { position: absolute; inset: -20% 30% -40% -10%;
-    background: radial-gradient(closest-side, rgba(255,159,10,0.22), transparent); }
-  .txt { position: absolute; left: 72px; top: 92px; width: 640px; }
-  .txt img { width: 88px; height: 88px; border-radius: 20px; display: block; }
-  h1 { font-size: 62px; letter-spacing: -0.035em; line-height: 1.02; margin-top: 34px; font-weight: 700; }
-  h1 span { color: #ff9f0a; }
-  p { font-size: 25px; color: #aeaeb2; margin-top: 22px; line-height: 1.4; }
-  small { display: block; font-size: 19px; color: #98989d; margin-top: 26px; }
-  .phone { position: absolute; right: 70px; top: 46px; width: 330px; padding: 8px; border-radius: 44px;
-    background: #0c0c0e; box-shadow: 0 0 0 1px rgba(255,255,255,0.12), 0 40px 80px -30px rgba(0,0,0,0.8); }
-  .phone img { display: block; width: 100%; border-radius: 36px; }
+  .txt { position: absolute; left: 80px; top: 80px; bottom: 80px; width: 640px;
+    display: flex; flex-direction: column; justify-content: space-between; }
+  .name { display: flex; align-items: center; gap: 18px; font-size: 26px; font-weight: 500; }
+  .name img { width: 56px; height: 56px; border-radius: 14px; display: block; }
+  h1 { font-size: 78px; letter-spacing: -0.045em; line-height: 1; font-weight: 700; }
+  p { font-size: 25px; color: #a9b0b9; line-height: 1.4; }
+  .shot { position: absolute; right: 80px; top: 64px; width: 320px; border-radius: 34px;
+    overflow: hidden; box-shadow: 0 0 0 1px #333941; }
+  .shot img { display: block; width: 100%; }
 </style></head><body>
-  <div class="glow"></div>
   <div class="txt">
-    <img src="/icon-192.svg" alt="">
-    <h1>Night Shift Calculator. <span>Your pay, worked out.</span></h1>
-    <p>SP1, SP2, meal and taxi, base pay, overtime and holiday pay from your shift calendar.</p>
-    <small>Free · works offline · your data stays on your phone · unofficial, for JFB personnel</small>
+    <div class="name"><img src="/icon-192.svg" alt="">Night Shift Calculator</div>
+    <h1>Know your pay before the slip comes.</h1>
+    <p>For Jamaica Fire Brigade personnel. Unofficial.</p>
   </div>
-  <div class="phone"><img src="/screens/dark/home.webp" alt=""></div>
+  <div class="shot"><img src="/screens/dark/home.webp" alt=""></div>
 </body></html>`;
 
 /* Serve the repo at http://app.local/, and the CDN scripts from NSC_LIBS
@@ -403,7 +399,10 @@ async function shootOg(browser) {
 (async () => {
   const browser = await chromium.launch();
   try {
-    for (const theme of ["dark", "light"]) await shootTheme(browser, theme);
+    // Both themes at once: each has its own browser context.
+    await Promise.all(
+      ["dark", "light"].map((theme) => shootTheme(browser, theme)),
+    );
     await shootOg(browser);
   } finally {
     await browser.close();

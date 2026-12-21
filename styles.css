@@ -1,251 +1,109 @@
 /* Night Shift Calculator — base styles (theme tokens, typography, reset).
    Component-level CSS is colocated in the React files. */
 
+/* The design in one paragraph: a pay slip you'd trust at 3am. Neutral ink
+   on quiet surfaces, one level of card, hairlines instead of boxes, and
+   figures as the largest thing on every screen. Colour always means
+   something: green, blue and violet are the shifts (7AM, 3PM, 10PM), red is
+   a public holiday, and amber is overtime and nothing else. Buttons and
+   selection are ink, never a colour. */
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  /* iOS system colours: grouped backgrounds (black page, raised cards),
-     label greys and the system tints, so the app sits naturally next to
-     Apple's own apps. */
-  --bg: #000000;
-  --bg-1: #1c1c1e;
-  --bg-2: #2c2c2e;
-  --bg-3: #3a3a3c;
-  --line: #38383a;
-  --line-soft: #2c2c2e;
-  --ink: #f5f5f7;
-  --ink-dim: #aeaeb2;
-  --ink-faint: #98989d;
-  --accent: #ff9f0a;
-  --accent-ink: #000000;
-  --sp1: #0a84ff;
-  --sp2: #bf5af2;
-  --am: #30d158;
-  /* Straight Day: iOS teal (dark chip text on it reads 9:1). */
-  --sd: #40c8e0;
-  --holiday: #ff453a;
-  --warn: #ffd60a;
-  --ok: #30d158;
-  --extra: #ff375f;
-  --chip-ink: #111216;
-  /* Gray fills (segmented controls, plain buttons) and the switch. */
-  --fill: rgba(118, 118, 128, 0.24);
-  --seg-pill: #636366;
-  --switch-on: #30d158;
-  --card-edge: rgba(255, 255, 255, 0.05);
-  --glass-edge: rgba(255, 255, 255, 0.1);
-  --shadow: 0 16px 40px -16px rgba(0, 0, 0, 0.7);
-  /* Frosted glass floating over the page (tab bar, floating total, toasts). */
-  --shadow-float: 0 16px 40px -16px rgba(0, 0, 0, 0.6);
-  --surface-translucent: rgba(30, 30, 32, 0.8);
+  --bg: #0b0d10;
+  --bg-1: #14171b;
+  --bg-2: #1d2126;
+  --bg-3: #282d34;
+  --line: #333941;
+  --line-soft: #23282e;
+  --ink: #f2f4f6;
+  --ink-dim: #a9b0b9;
+  --ink-faint: #8a929c;
+  /* Buttons, selection and focus. */
+  --accent: #f2f4f6;
+  --accent-ink: #0b0d10;
+  --am: #74c391;
+  --sp1: #72aeea;
+  --sp2: #ae9bea;
+  --sd: #62bcc6;
+  --extra: #f2ab4c;
+  /* The solid chip an extra shift gets, and its text. */
+  --extra-fill: #f2ab4c;
+  --extra-fill-ink: #14171b;
+  --holiday: #f0736a;
+  --warn: #e6c25c;
+  --ok: #74c391;
+  /* Text on a solid shift or overtime chip. */
+  --chip-ink: #14171b;
+  /* How strongly a shift chip is tinted with its colour. */
+  --tint: 20%;
+  /* The three parts of a total (base pay, allowances, extra hours). Not the
+     shift colours, so a blue bar never reads as "3PM". */
+  --part-base: #d5dae0;
+  --part-allow: #75808d;
+  --part-extra: #f2ab4c;
+  --fill: #23282e;
+  --seg-pill: #3a414a;
+  --switch-on: #4fa873;
+  --card-edge: transparent;
+  --glass-edge: rgba(255, 255, 255, 0.08);
+  --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  --shadow-float: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+  /* Surfaces floating over the page (floating total, toasts, chart tips). */
+  --surface-translucent: #23282e;
   --r: 16px;
   --r-sm: 12px;
   --r-xs: 6px;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
-  /* Motion: damped springs. Each curve is a mass on a spring released from
-     rest, sampled from the physics (x'' = -w²(x - 1) - 2ζw·x') into a CSS
-     linear() easing, so things overshoot, swing back and settle the way real
-     objects do. The duration only sets how stiff the spring is; the shape
-     (how far it overshoots, how many swings) comes from the damping ratio ζ.
-     Browsers without linear() get a single-overshoot cubic-bezier instead.
-     - bouncy (ζ 0.42, ~23% overshoot): pops, ticks, chevrons, press release
-     - snappy (ζ 0.62, ~8%): sliding pills, cards rising in, dialogs
-     - soft (ζ 0.78, ~2%): big moves (a sheet sliding up the whole screen)
-     - wobbly (ζ 0.3, ~37%): one-off flourishes (the logo landing) */
-  --ease-bouncy: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --ease-snappy: cubic-bezier(0.32, 1.25, 0.5, 1);
-  --ease-soft: cubic-bezier(0.22, 1.08, 0.36, 1);
-  --ease-wobbly: cubic-bezier(0.3, 1.9, 0.45, 0.85);
-  /* Press feedback: buttons give under the finger and spring back. Inline
+  /* Motion: quick and quiet. Everything eases out onto its place without
+     overshooting; the names say what each is for. */
+  --ease-bouncy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-soft: cubic-bezier(0.22, 0.9, 0.24, 1);
+  --ease-wobbly: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Press feedback: buttons give slightly under the finger. Inline
      transitions list var(--press) so they keep it. */
-  --press: scale 0.34s var(--ease-bouncy);
-}
-/* Also on [data-theme]: the app sets the theme on <body> too, and the dark
-   theme's block above re-declares the fallbacks there, which would hide
-   these springs from everything on the page in dark mode. */
-@supports (transition-timing-function: linear(0, 1)) {
-  :root,
-  [data-theme] {
-    --ease-bouncy: linear(
-      0,
-      0.055,
-      0.194,
-      0.383,
-      0.588,
-      0.783,
-      0.952,
-      1.083,
-      1.172,
-      1.22,
-      1.233,
-      1.219,
-      1.185,
-      1.141,
-      1.093,
-      1.047,
-      1.009,
-      0.979,
-      0.959,
-      0.948,
-      0.946,
-      0.949,
-      0.957,
-      0.968,
-      0.979,
-      0.99,
-      0.999,
-      1.005,
-      1.01,
-      1.012,
-      1.013,
-      1.012,
-      1.01,
-      1.007,
-      1.005,
-      1.002,
-      1
-    );
-    --ease-snappy: linear(
-      0,
-      0.044,
-      0.151,
-      0.292,
-      0.445,
-      0.595,
-      0.728,
-      0.841,
-      0.93,
-      0.996,
-      1.041,
-      1.068,
-      1.081,
-      1.083,
-      1.078,
-      1.068,
-      1.056,
-      1.043,
-      1.031,
-      1.02,
-      1.011,
-      1.004,
-      0.999,
-      0.996,
-      0.994,
-      0.993,
-      0.993,
-      0.994,
-      1
-    );
-    --ease-soft: linear(
-      0,
-      0.046,
-      0.156,
-      0.293,
-      0.435,
-      0.568,
-      0.684,
-      0.78,
-      0.856,
-      0.913,
-      0.955,
-      0.984,
-      1.002,
-      1.013,
-      1.018,
-      1.02,
-      1.019,
-      1.017,
-      1.014,
-      1.012,
-      1.009,
-      1.007,
-      1
-    );
-    --ease-wobbly: linear(
-      0,
-      0.071,
-      0.252,
-      0.498,
-      0.759,
-      0.999,
-      1.188,
-      1.312,
-      1.368,
-      1.362,
-      1.308,
-      1.224,
-      1.127,
-      1.033,
-      0.955,
-      0.899,
-      0.868,
-      0.862,
-      0.876,
-      0.904,
-      0.939,
-      0.975,
-      1.006,
-      1.031,
-      1.046,
-      1.051,
-      1.049,
-      1.04,
-      1.028,
-      1.015,
-      1.002,
-      0.992,
-      0.985,
-      0.981,
-      0.981,
-      0.984,
-      0.988,
-      0.993,
-      0.998,
-      1.002,
-      1.005,
-      1.007,
-      1.007,
-      1.007,
-      1
-    );
-  }
+  --press: scale 0.22s var(--ease-snappy);
 }
 
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #f2f2f7;
+  --bg: #f2f3f5;
   --bg-1: #ffffff;
-  --bg-2: #f2f2f7;
-  --bg-3: #e5e5ea;
-  --line: #d1d1d6;
-  --line-soft: #e5e5ea;
-  --ink: #1d1d1f;
-  --ink-dim: #6e6e73;
-  --ink-faint: #76767b;
-  /* The system tints, darkened where needed so text in them stays
-     readable on white (4.5:1). */
-  --accent: #b84f00;
+  --bg-2: #f2f3f5;
+  --bg-3: #e4e7eb;
+  --line: #d3d8de;
+  --line-soft: #e7eaee;
+  --ink: #12171d;
+  --ink-dim: #535c67;
+  --ink-faint: #68717c;
+  --accent: #16243d;
   --accent-ink: #ffffff;
-  --sp1: #0071e3;
-  --sp2: #8944ab;
-  --am: #248a3d;
-  /* Darkened so white chip text on it reads 4.5:1. */
-  --sd: #00809a;
-  --holiday: #d70015;
-  --warn: #a35f00;
-  --ok: #248a3d;
-  --extra: #d30f45;
+  /* Darkened so text in them stays readable on white (4.5:1). */
+  --am: #1d7543;
+  --sp1: #1c63b3;
+  --sp2: #6446b4;
+  --sd: #0b6f80;
+  --extra: #a35600;
+  --extra-fill: #f0a540;
+  --extra-fill-ink: #2a1700;
+  --holiday: #c02a21;
+  --warn: #855900;
+  --ok: #1d7543;
   --chip-ink: #ffffff;
-  --fill: rgba(118, 118, 128, 0.12);
+  --tint: 13%;
+  --part-base: #16243d;
+  --part-allow: #93a1b5;
+  --part-extra: #e0912f;
+  --fill: #eceef1;
   --seg-pill: #ffffff;
-  --switch-on: #34c759;
+  --switch-on: #2f8f58;
   --card-edge: transparent;
-  --glass-edge: rgba(0, 0, 0, 0.06);
-  --shadow: 0 16px 40px -20px rgba(0, 0, 0, 0.18);
-  --shadow-float:
-    0 12px 32px -14px rgba(0, 0, 0, 0.2), 0 1px 3px rgba(0, 0, 0, 0.05);
-  --surface-translucent: rgba(255, 255, 255, 0.8);
+  --glass-edge: rgba(18, 23, 29, 0.08);
+  --shadow: 0 24px 60px -24px rgba(18, 23, 29, 0.35);
+  --shadow-float: 0 10px 28px -12px rgba(18, 23, 29, 0.28);
+  --surface-translucent: #ffffff;
 }
 
 * {
@@ -328,7 +186,7 @@ pre.mono {
    The app icon floats in 3D, its layers (tile, ring, hands, dot) hanging
    apart in front of the tile, and rocks slowly so they slide against each
    other; the tile has a little thickness to it. The ring runs round as the
-   loading arc and faint rings drift up out of the distance. When the app
+   loading arc. When the app
    has mounted, .is-ready turns the icon to face you (index.html takes it
    over from wherever the rock has it), the layers click down onto the
    tile, the arc closes into the ring and the hands wind to the hour. Then
@@ -381,7 +239,7 @@ pre.mono {
   border-radius: 50%;
   background: radial-gradient(
     closest-side,
-    color-mix(in oklab, var(--accent) 18%, transparent),
+    color-mix(in oklab, var(--ink) 9%, transparent),
     transparent
   );
   animation: nscBreathe 4.4s ease-in-out infinite;
@@ -395,54 +253,6 @@ pre.mono {
   50% {
     opacity: 1;
     transform: none;
-  }
-}
-
-/* Faint rings drifting up out of the distance and past the screen, at a
-   steady speed, so they grow faster the nearer they come. */
-.nsc-tunnel {
-  position: absolute;
-  left: 50%;
-  top: var(--mid);
-  width: 0;
-  height: 0;
-  perspective: 800px;
-  transition: opacity 0.5s ease;
-}
-.nsc-tunnel i {
-  position: absolute;
-  left: -130px;
-  top: -130px;
-  width: 260px;
-  height: 260px;
-  border-radius: 50%;
-  border: 1px solid var(--line);
-  opacity: 0;
-  animation: nscTunnel 6s linear infinite;
-}
-.nsc-tunnel i:nth-child(2) {
-  animation-delay: -1.5s;
-}
-.nsc-tunnel i:nth-child(3) {
-  animation-delay: -3s;
-}
-.nsc-tunnel i:nth-child(4) {
-  animation-delay: -4.5s;
-}
-.nsc-splash.is-ready .nsc-tunnel {
-  opacity: 0;
-}
-@keyframes nscTunnel {
-  0% {
-    opacity: 0;
-    transform: translateZ(-1600px);
-  }
-  35% {
-    opacity: 0.7;
-  }
-  100% {
-    opacity: 0;
-    transform: translateZ(520px);
   }
 }
 
@@ -615,7 +425,7 @@ pre.mono {
     transform: rotate(0deg);
   }
 }
-/* The name, under the icon. Its letters flip up one after another. */
+/* The name, under the icon. */
 .nsc-splash-text {
   position: absolute;
   top: calc(var(--mid) + 100px);
@@ -634,23 +444,6 @@ pre.mono {
   letter-spacing: -0.01em;
   white-space: nowrap;
 }
-.nsc-letters > span {
-  display: inline-block;
-  white-space: pre;
-  transform-origin: 50% 100%;
-  animation: nscLetterIn 0.55s var(--ease-snappy) backwards;
-  animation-delay: calc(var(--d) * 16ms + 100ms);
-}
-@keyframes nscLetterIn {
-  from {
-    opacity: 0;
-    transform: perspective(300px) rotateX(-75deg) translateY(4px);
-  }
-  to {
-    opacity: 1;
-    transform: perspective(300px) rotateX(0deg) translateY(0);
-  }
-}
 .nsc-splash-sub {
   font-size: 13px;
   color: var(--ink-faint);
@@ -659,53 +452,19 @@ pre.mono {
 .nsc-splash.is-ready .nsc-splash-sub {
   opacity: 0;
 }
-/* "Loading" with three dots hopping in turn, each under gravity. */
-.nsc-dots {
-  display: inline-flex;
-  gap: 3px;
-  margin-left: 4px;
-}
-.nsc-dots i {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: currentColor;
-  animation: nscHopDot 1s infinite;
-}
-.nsc-dots i:nth-child(2) {
-  animation-delay: 0.14s;
-}
-.nsc-dots i:nth-child(3) {
-  animation-delay: 0.28s;
-}
-@keyframes nscHopDot {
-  0%,
-  60%,
-  100% {
-    transform: none;
-    animation-timing-function: cubic-bezier(0.2, 0.6, 0.4, 1);
-  }
-  30% {
-    transform: translateY(-5px);
-    animation-timing-function: cubic-bezier(0.6, 0, 0.8, 0.4);
-  }
-}
 /* Reduced motion: the icon whole and still, facing you, with no rings;
    it fades away when the app is ready. */
 @media (prefers-reduced-motion: reduce) {
   .nsc-float,
   .nsc-obj,
   .nsc-spin,
-  .nsc-glow i,
-  .nsc-letters > span,
-  .nsc-dots i {
+  .nsc-glow i {
     animation: none;
   }
   .nsc-obj,
   .nsc-layer {
     transform: none;
   }
-  .nsc-tunnel,
   .nsc-floor,
   .nsc-side {
     display: none;
@@ -837,7 +596,7 @@ button:focus-visible {
 }
 @keyframes nscCenterIn {
   from {
-    transform: translateY(14px) scale(0.88);
+    transform: translateY(8px) scale(0.97);
     opacity: 0;
   }
   to {
@@ -857,7 +616,7 @@ button:focus-visible {
 }
 @keyframes nscToastIn {
   from {
-    transform: translateY(26px) scale(0.86);
+    transform: translateY(12px);
     opacity: 0;
   }
   to {
@@ -883,7 +642,7 @@ button:focus-visible {
 }
 .nsc-backdrop.is-bottom {
   align-items: flex-end;
-  padding: 0 12px 12px;
+  padding: 0;
 }
 /* Dialogs whose height changes as you use them (Settings tabs, Auto-fill
    patterns) hang from a fixed top instead of re-centring, so their tabs
@@ -893,11 +652,11 @@ button:focus-visible {
   padding-top: calc(var(--safe-top) + max(16px, 5vh));
 }
 .nsc-modal {
-  --modal-pad: 18px;
+  --modal-pad: 20px;
   width: 100%;
   background: var(--bg-1);
   border: 1px solid var(--card-edge);
-  border-radius: 22px;
+  border-radius: 20px;
   padding: var(--modal-pad);
   outline: none;
   box-shadow: var(--shadow);
@@ -922,7 +681,7 @@ button:focus-visible {
 }
 .nsc-modal.nsc-sheet {
   animation:
-    nscSheetIn 0.62s var(--ease-soft),
+    nscSheetIn 0.38s var(--ease-soft),
     nscSheetFade 0.2s ease-out;
 }
 .nsc-modal.nsc-sheet.is-closing {
@@ -944,72 +703,62 @@ button:focus-visible {
 .nsc-backdrop.is-flung.is-closing {
   animation: none;
 }
-/* Bottom sheets sit above the taskbar (margin-bottom 96px), so cap their
-   height to what's left of the screen and scroll inside, or the top of a
-   tall sheet (all three shifts, per-shift taxi) goes off-screen on phones. */
-/* Rounder than a dialog, like an iOS sheet. */
-.nsc-sheet {
-  border-radius: 28px;
-  margin-bottom: calc(96px + var(--safe-bottom));
-  max-height: calc(100vh - 120px - var(--safe-top) - var(--safe-bottom));
-  max-height: calc(100dvh - 120px - var(--safe-top) - var(--safe-bottom));
+/* A bottom sheet runs to the screen's bottom edge (over the tab bar, clear
+   of the home indicator) and scrolls inside when it's tall. */
+.nsc-modal.nsc-sheet {
+  --sheet-foot: calc(var(--modal-pad) + var(--safe-bottom));
+  border-radius: 22px 22px 0 0;
+  padding-bottom: var(--sheet-foot);
+  max-height: calc(100vh - 24px - var(--safe-top));
+  max-height: calc(100dvh - 24px - var(--safe-top));
   overflow-y: auto;
   overscroll-behavior: contain;
 }
 /* A dialog's buttons, pinned to its foot while the rows above scroll under
    them (the day editor with every shift open, or the pay slip check, is
    taller than a phone). It bleeds to the dialog's edges (its padding,
-   --modal-pad) and fades the rows out as they pass beneath. */
+   --modal-pad), with a hairline where the rows pass beneath. */
 .nsc-sheet-actions {
   position: sticky;
-  bottom: calc(-1 * var(--modal-pad, 16px));
+  bottom: calc(-1 * var(--sheet-foot, var(--modal-pad, 16px)));
   z-index: 2;
   display: flex;
   align-items: center;
   gap: 8px;
   margin: 14px calc(-1 * var(--modal-pad, 16px))
-    calc(-1 * var(--modal-pad, 16px));
-  padding: 10px var(--modal-pad, 16px) var(--modal-pad, 16px);
+    calc(-1 * var(--sheet-foot, var(--modal-pad, 16px)));
+  padding: 12px var(--modal-pad, 16px) var(--sheet-foot, var(--modal-pad, 16px));
+  border-top: 1px solid var(--line-soft);
   background: var(--bg-1);
-}
-.nsc-sheet-actions::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: 100%;
-  height: 18px;
-  pointer-events: none;
-  background: linear-gradient(to bottom, transparent, var(--bg-1));
 }
 /* Stepping to another day in the editor: its rows slide in from the side
    the day came from. */
 .nsc-day-swap.from-next {
-  animation: nscSwapNext 0.5s var(--ease-snappy) backwards;
+  animation: nscSwapNext 0.26s var(--ease-snappy) backwards;
 }
 .nsc-day-swap.from-prev {
-  animation: nscSwapPrev 0.5s var(--ease-snappy) backwards;
+  animation: nscSwapPrev 0.26s var(--ease-snappy) backwards;
 }
 @keyframes nscSwapNext {
   from {
-    transform: translateX(28px);
+    transform: translateX(14px);
     opacity: 0;
   }
 }
 @keyframes nscSwapPrev {
   from {
-    transform: translateX(-28px);
+    transform: translateX(-14px);
     opacity: 0;
   }
 }
 .nsc-modal.nsc-center {
-  animation: nscCenterIn 0.5s var(--ease-bouncy);
+  animation: nscCenterIn 0.26s var(--ease-snappy);
 }
 .nsc-modal.nsc-center.is-closing {
   animation: nscCenterOut 0.16s ease-in forwards;
 }
 .nsc-toast {
-  animation: nscToastIn 0.6s var(--ease-bouncy);
+  animation: nscToastIn 0.28s var(--ease-bouncy);
 }
 .nsc-toast.is-leaving {
   animation: nscToastOut 0.2s ease-in forwards;
@@ -1046,22 +795,22 @@ button:focus-visible {
 }
 /* Toasts sit above the tab bar, and above the floating total when it's up. */
 .nsc-toast-wrap {
-  bottom: calc(120px + var(--safe-bottom));
-  transition: bottom 0.55s var(--ease-snappy);
+  bottom: calc(72px + var(--safe-bottom));
+  transition: bottom 0.28s var(--ease-snappy);
 }
 :root:has(.total-chip-slot:not(.is-hidden)):not(:has(.nsc-backdrop))
   .nsc-toast-wrap {
-  bottom: calc(168px + var(--safe-bottom));
+  bottom: calc(126px + var(--safe-bottom));
 }
 
-/* ----- premium motion -----
+/* ----- motion -----
    Entrances use fill-mode "backwards" (never "both"): a transform left on a
    screen after it lands would turn it into the containing block for the
    fixed-position sheets opened inside it. */
 /* .nsc-intro turns it off (no distance, no fade) while the app opens. */
 @keyframes nscRise {
   from {
-    transform: translateY(var(--rise-from, 22px));
+    transform: translateY(var(--rise-from, 8px));
     opacity: var(--rise-o, 0);
   }
   to {
@@ -1071,7 +820,7 @@ button:focus-visible {
 }
 @keyframes nscPopIn {
   0% {
-    transform: scale(0.4);
+    transform: scale(0.9);
     opacity: 0;
   }
   100% {
@@ -1079,27 +828,11 @@ button:focus-visible {
     opacity: 1;
   }
 }
-/* Pressed in, then released: the spring easing carries it past full size
-   and back. */
 @keyframes nscCheckPop {
   from {
-    transform: scale(0.55);
+    transform: scale(0.85);
   }
   to {
-    transform: scale(1);
-  }
-}
-/* Squash and stretch: a quick squash (ease-out), then the spring lets go. */
-@keyframes nscBoing {
-  0% {
-    transform: scale(1);
-    animation-timing-function: ease-out;
-  }
-  22% {
-    transform: scale(1.2, 0.8);
-    animation-timing-function: var(--ease-wobbly);
-  }
-  100% {
     transform: scale(1);
   }
 }
@@ -1108,28 +841,18 @@ button:focus-visible {
     stroke-dashoffset: 0;
   }
 }
-@keyframes nscSheen {
-  from {
-    transform: translateX(-120%) skewX(-18deg);
-  }
-  to {
-    transform: translateX(320%) skewX(-18deg);
-  }
-}
-
-/* Screens: each card rises in on a spring, a beat after the one above it,
-   overshooting its place a touch before it settles. */
+/* Screens: each card fades up into place, a beat after the one above it. */
 .nsc-view > :not(.nsc-backdrop) {
-  animation: nscRise var(--rise-dur, 0.7s) var(--ease-snappy) backwards;
+  animation: nscRise var(--rise-dur, 0.36s) var(--ease-snappy) backwards;
 }
 .nsc-view > :nth-child(2) {
-  animation-delay: var(--rise-step, 0.05s);
+  animation-delay: var(--rise-step, 0.03s);
 }
 .nsc-view > :nth-child(3) {
-  animation-delay: calc(var(--rise-step, 0.05s) * 2);
+  animation-delay: calc(var(--rise-step, 0.03s) * 2);
 }
 .nsc-view > :nth-child(n + 4) {
-  animation-delay: calc(var(--rise-step, 0.05s) * 3);
+  animation-delay: calc(var(--rise-step, 0.03s) * 3);
 }
 /* Two-column screens: the cards (or columns) rise, not the wrapper around
    them. */
@@ -1137,13 +860,13 @@ button:focus-visible {
   animation: none;
 }
 .nsc-split > * {
-  animation: nscRise var(--rise-dur, 0.7s) var(--ease-snappy) backwards;
+  animation: nscRise var(--rise-dur, 0.36s) var(--ease-snappy) backwards;
 }
 .nsc-split > :nth-child(2) {
-  animation-delay: var(--rise-step, 0.05s);
+  animation-delay: var(--rise-step, 0.03s);
 }
 .nsc-split > :nth-child(n + 3) {
-  animation-delay: calc(var(--rise-step, 0.05s) * 2);
+  animation-delay: calc(var(--rise-step, 0.03s) * 2);
 }
 
 /* App chrome. The header has no entrance of its own: it only appears at
@@ -1166,7 +889,6 @@ button:focus-visible {
 }
 .nsc-header.is-scrolled {
   border-bottom-color: var(--line-soft);
-  box-shadow: 0 10px 24px -22px rgba(0, 0, 0, 0.9);
 }
 /* The tab bar is fixed to the bottom on its own compositing layer, so iOS
    doesn't repaint it a frame behind the page (it judders or drifts during
@@ -1177,7 +899,6 @@ button:focus-visible {
   right: 0;
   bottom: 0;
   z-index: 40;
-  padding-bottom: var(--safe-bottom);
   pointer-events: none;
   transform: translateZ(0);
   -webkit-backface-visibility: hidden;
@@ -1196,8 +917,40 @@ button:focus-visible {
     opacity 0.2s ease,
     visibility 0s linear 0.2s;
 }
+/* A plain bar on the bottom edge, solid like the header. */
 .nsc-dock {
-  animation: nscDockIn 0.8s var(--ease-bouncy) var(--dock-delay, 0.18s)
+  pointer-events: auto;
+  background: var(--bg);
+  border-top: 1px solid var(--line-soft);
+  padding-bottom: var(--safe-bottom);
+}
+.nsc-dock > [role="tablist"] {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  max-width: 480px;
+  margin: 0 auto;
+}
+.nsc-tab {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  min-height: 52px;
+  padding: 7px 6px 6px;
+  border: none;
+  background: transparent;
+  color: var(--ink-faint);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.nsc-tab[aria-selected="true"] {
+  color: var(--ink);
+  font-weight: 600;
+}
+.nsc-dock {
+  animation: nscDockIn 0.4s var(--ease-snappy) var(--dock-delay, 0.18s)
     backwards;
 }
 .nsc-footer {
@@ -1216,11 +969,11 @@ button:focus-visible {
 
 /* Wizard steps slide in from the right. */
 .nsc-step {
-  animation: nscStepIn 0.6s var(--ease-snappy) backwards;
+  animation: nscStepIn 0.28s var(--ease-snappy) backwards;
 }
 @keyframes nscStepIn {
   from {
-    transform: translateX(40px);
+    transform: translateX(16px);
     opacity: 0;
   }
   to {
@@ -1231,29 +984,23 @@ button:focus-visible {
 
 /* Shift chips pop onto the calendar when they're added. */
 .nsc-chip-in {
-  animation: nscPopIn 0.55s var(--ease-bouncy) backwards;
+  animation: nscPopIn 0.24s var(--ease-bouncy) backwards;
 }
 .nsc-pop {
   display: inline-block;
-  animation: nscPopIn 0.5s var(--ease-bouncy) backwards;
+  animation: nscPopIn 0.24s var(--ease-bouncy) backwards;
 }
 .nsc-float-in {
-  animation: nscToastIn 0.6s var(--ease-bouncy) backwards;
+  animation: nscToastIn 0.28s var(--ease-bouncy) backwards;
 }
-/* The tab you just picked: its icon squashes and springs back. */
-.nsc-tab-pop {
-  display: inline-flex;
-  animation: nscBoing 0.7s backwards;
-}
-
-/* Day editor tick boxes: the box springs, then the tick draws itself. */
+/* Day editor tick boxes: the tick draws itself. */
 .nsc-check {
   transition:
     background 0.18s ease,
     border-color 0.18s ease;
 }
 .nsc-check.is-on {
-  animation: nscCheckPop 0.55s var(--ease-bouncy);
+  animation: nscCheckPop 0.24s var(--ease-bouncy);
 }
 .nsc-tick {
   stroke-dasharray: 12;
@@ -1261,21 +1008,17 @@ button:focus-visible {
   animation: nscDraw 0.3s 0.1s ease-out forwards;
 }
 
-/* Sliding selection: segmented controls and the tab bar. The pill swings
-   past the option it's heading for and settles back onto it. */
+/* Sliding selection in segmented controls. */
 .nsc-seg-pill {
   transition:
-    transform 0.55s var(--ease-snappy),
-    width 0.55s var(--ease-snappy),
-    height 0.55s var(--ease-snappy);
+    transform 0.28s var(--ease-snappy),
+    width 0.28s var(--ease-snappy),
+    height 0.28s var(--ease-snappy);
 }
-.nsc-tab-pill {
-  transition: transform 0.65s var(--ease-snappy);
-}
-/* Fold-out arrows flip over on a spring. */
+/* Fold-out arrows flip over. */
 .nsc-chev {
   display: inline-block;
-  transition: transform 0.55s var(--ease-bouncy);
+  transition: transform 0.28s var(--ease-snappy);
 }
 .nsc-chev.is-open {
   transform: rotate(180deg);
@@ -1286,50 +1029,79 @@ button:focus-visible {
    only there while closed: an open fold carries no transform, which would
    otherwise trap fixed-position dialogs opened inside it. */
 .nsc-collapse {
-  transition: grid-template-rows 0.42s var(--ease-snappy);
+  transition: grid-template-rows 0.3s var(--ease-snappy);
 }
 .nsc-collapse > div {
   transition:
     opacity 0.22s ease,
-    transform 0.42s var(--ease-snappy);
+    transform 0.3s var(--ease-snappy);
 }
 .nsc-collapse:not(.is-open) > div {
   opacity: 0;
   transform: translateY(-6px);
 }
 
-/* Hero totals: a soft light sweeps across when the number changes. */
+/* The total on Home: the largest thing on the screen, on the card itself. */
 .nsc-hero {
-  position: relative;
-  overflow: hidden;
-  padding: 18px 16px;
-  border-radius: 14px;
-  background: linear-gradient(
-    180deg,
-    color-mix(in oklab, var(--accent) 16%, transparent),
-    color-mix(in oklab, var(--accent) 6%, transparent)
-  );
-  border: 1px solid color-mix(in oklab, var(--accent) 30%, transparent);
+  padding: 22px 0 18px;
 }
-.nsc-sheen {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  left: 0;
-  width: 40%;
-  pointer-events: none;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    color-mix(in oklab, var(--accent) 22%, transparent),
-    transparent
-  );
-  transform: translateX(-120%) skewX(-18deg);
-  animation: nscSheen 1.1s cubic-bezier(0.4, 0, 0.2, 1) 0.1s;
+.nsc-total {
+  font-size: clamp(34px, 11.4vw, 46px);
+  font-weight: 650;
+  line-height: 1.05;
+  letter-spacing: -0.035em;
+}
+/* Its cents step back, as a price is set. */
+.nsc-total .is-cents {
+  font-size: 0.55em;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ink-faint);
 }
 
-/* Press feedback: everything tappable gives a little under the finger and
-   springs back on release. Uses the scale property (not transform), so it
+/* A short note inside a card or sheet: a rule down its side, no box. */
+.nsc-note {
+  padding-left: 12px;
+  border-left: 2px solid var(--line);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+.nsc-note.is-warn {
+  border-left-color: var(--warn);
+  color: var(--ink);
+}
+
+/* Figures side by side, split by hairlines instead of boxed. */
+.nsc-figs {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+}
+.nsc-fig {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 2px 8px 2px 14px;
+  border: none;
+  border-left: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.nsc-fig:first-child,
+.nsc-figs.is-2 > :nth-child(odd) {
+  padding-left: 0;
+  border-left: none;
+}
+.nsc-figs.is-2 > :nth-child(n + 3) {
+  margin-top: 16px;
+}
+button.nsc-fig {
+  cursor: pointer;
+}
+
+/* Press feedback: everything tappable gives a little under the finger. Uses the scale property (not transform), so it
    never fights an entrance animation or an inline transform. */
 button {
   -webkit-tap-highlight-color: transparent;
@@ -1337,18 +1109,18 @@ button {
   transition: var(--press);
 }
 button:not(:disabled):active {
-  scale: 0.96;
+  scale: 0.975;
   transition-duration: 0.12s;
 }
 button[role="tab"]:active,
 .nsc-day:active,
 .nsc-pick:active {
-  scale: 0.9;
+  scale: 0.95;
 }
 /* A row as wide as its card (a fold-out row, the calendar's header) would
    lurch at the usual press, so it gives only slightly. */
 .nsc-fold-btn:not(:disabled):active {
-  scale: 0.985;
+  scale: 0.995;
 }
 @media (hover: hover) {
   .nsc-day:hover,
@@ -1424,7 +1196,7 @@ button[role="tab"]:active,
     animation-timing-function: ease-out;
   }
   20% {
-    transform: scale(1.12, 0.9);
+    transform: scale(1.04);
     box-shadow:
       0 0 0 8px color-mix(in oklab, var(--accent) 25%, transparent),
       0 12px 32px -16px rgba(0, 0, 0, 0.7);
@@ -1478,19 +1250,18 @@ button[role="tab"]:active,
   }
 }
 .nsc-reveal-x {
-  animation: nscRevealX 0.9s cubic-bezier(0.65, 0, 0.35, 1) 0.15s backwards;
+  animation: nscRevealX 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.15s backwards;
 }
-/* Columns shoot up past their height and bounce back down onto it. */
 .nsc-grow-y {
   transform-origin: bottom;
-  animation: nscGrowY 0.8s var(--ease-bouncy) backwards;
+  animation: nscGrowY 0.5s var(--ease-bouncy) backwards;
 }
 .nsc-grow-x {
   transform-origin: left;
-  animation: nscGrowX 0.8s var(--ease-snappy) backwards;
+  animation: nscGrowX 0.5s var(--ease-snappy) backwards;
 }
 .nsc-spark-dot {
-  animation: nscPopIn 0.55s var(--ease-bouncy) backwards;
+  animation: nscPopIn 0.24s var(--ease-bouncy) backwards;
 }
 .nsc-tip {
   animation: nscFadeIn 0.12s ease-out;
@@ -1516,17 +1287,17 @@ button[role="tab"]:active,
   overflow: hidden;
 }
 .nsc-row-in {
-  animation: nscRise 0.65s var(--ease-snappy) backwards;
+  animation: nscRise 0.32s var(--ease-snappy) backwards;
 }
 /* Calendars: the days settle in left to right, row by row, when a period
    opens. Cells set --i to their place in the grid. */
 .nsc-cascade > * {
-  animation: nscCellIn 0.6s var(--ease-bouncy) backwards;
-  animation-delay: calc(var(--i, 0) * 12ms + 60ms);
+  animation: nscCellIn 0.3s var(--ease-bouncy) backwards;
+  animation-delay: calc(var(--i, 0) * 5ms + 40ms);
 }
 @keyframes nscCellIn {
   from {
-    transform: translateY(12px) scale(0.82);
+    transform: translateY(4px);
     opacity: 0;
   }
   to {
@@ -1566,9 +1337,6 @@ button[role="tab"]:active,
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
-  .nsc-sheen {
-    display: none;
-  }
   button:not(:disabled):active {
     scale: none;
   }
@@ -1604,7 +1372,7 @@ input.nsc-switch::before {
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.15),
     0 3px 1px rgba(0, 0, 0, 0.06);
-  transition: transform 0.45s var(--ease-snappy);
+  transition: transform 0.24s var(--ease-snappy);
 }
 input.nsc-switch:checked {
   background: var(--switch-on);
@@ -1637,8 +1405,8 @@ input.nsc-switch:checked::before {
   grid-template-columns: minmax(0, 1fr) 3.4em 5.2em 6.4em;
   gap: 2px 8px;
   align-items: baseline;
-  padding: 7px 0;
-  border-bottom: 1px dashed var(--line-soft);
+  padding: 10px 0;
+  border-bottom: 1px solid var(--line-soft);
   font-size: 13px;
 }
 .nsc-bd-head {
@@ -1703,41 +1471,20 @@ input.nsc-switch:checked::before {
 .nsc-bd-total .nsc-bd-num {
   font-weight: 700;
 }
-/* The extra-shift total under the table's total: a tinted band in the
-   extra colour, bleeding past the columns (negative margin) so its figures
-   stay lined up with the rows above. Its count pops when it changes. */
+/* The extra (overtime) shifts on their own, under the total. */
 .nsc-bd-extra {
-  margin: 6px -10px 0;
-  padding: 9px 10px;
-  border: none;
-  border-radius: 12px;
-  background: color-mix(in oklab, var(--extra) 11%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--extra) 22%, transparent);
+  border-bottom: none;
+  padding-top: 0;
 }
 .nsc-bd-extra .nsc-bd-name,
 .nsc-bd-extra .nsc-bd-num {
-  font-weight: 700;
+  font-weight: 600;
+  color: var(--extra);
 }
-.nsc-bd-extra .nsc-bd-count {
-  display: inline-block;
-  min-width: 1.6em;
-  padding: 1px 6px;
-  border-radius: 999px;
-  background: var(--extra);
-  color: #fff;
-  text-align: center;
-  animation: nscPopIn 0.5s var(--ease-bouncy) backwards;
-}
-.nsc-bd-extra.is-zero {
-  background: var(--bg-2);
-  box-shadow: none;
-}
-.nsc-bd-extra.is-zero .nsc-bd-count {
-  background: var(--fill);
-  color: var(--ink-dim);
-}
-.nsc-bd-extra .nsc-bd-notes {
-  color: var(--ink-dim);
+.nsc-bd-extra.is-zero .nsc-bd-name,
+.nsc-bd-extra.is-zero .nsc-bd-num {
+  font-weight: 500;
+  color: var(--ink-faint);
 }
 @media (max-width: 359px) {
   .nsc-bd-row {
@@ -1751,42 +1498,16 @@ input.nsc-switch:checked::before {
     display: none;
   }
 }
-/* The three figures above the table. Tappable ones list their shifts. */
-.nsc-bd-tile {
-  display: block;
-  width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 9px 10px;
-  border: 1px solid var(--line-soft);
-  border-radius: 12px;
-  background: var(--bg-2);
-  color: var(--ink);
-  font: inherit;
-  text-align: left;
-}
-.nsc-bd-tile.is-tappable {
-  cursor: pointer;
-  transition:
-    background-color 0.18s ease,
-    border-color 0.18s ease,
-    var(--press);
-}
-@media (hover: hover) {
-  .nsc-bd-tile.is-tappable:hover {
-    background: var(--bg-3);
-  }
-}
 .nsc-bd-shift {
   display: flex;
   align-items: center;
   gap: 10px;
   width: 100%;
   margin: 0;
-  padding: 8px 10px;
-  border: 1px solid transparent;
-  border-radius: 12px;
-  background: var(--bg-2);
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
   color: var(--ink);
   font: inherit;
   text-align: left;
@@ -1799,17 +1520,16 @@ input.nsc-switch:checked::before {
 }
 /* As wide as its card: it gives only slightly under the finger. */
 .nsc-bd-shift.is-tappable:active {
-  scale: 0.985;
+  scale: 0.995;
 }
 @media (hover: hover) {
   .nsc-bd-shift.is-tappable:hover {
-    background: var(--bg-3);
+    background: var(--bg-2);
   }
 }
 /* Given away on exchange leave: not worked, so it stands back. */
 .nsc-bd-shift.is-given {
-  background: transparent;
-  border: 1px dashed var(--line);
+  opacity: 0.75;
 }
 .nsc-bd-date {
   display: flex;
@@ -1817,29 +1537,6 @@ input.nsc-switch:checked::before {
   align-items: center;
   flex-shrink: 0;
   width: 30px;
-}
-
-/* Home's two facts under the total (shifts, hours): small pills, each a
-   value and what it is, settling in one after the other. */
-.nsc-facts {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-}
-.nsc-fact {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 4px 10px;
-  border-radius: 999px;
-  background: var(--bg-2);
-  font-size: 12.5px;
-  color: var(--ink-dim);
-  white-space: nowrap;
-  animation: nscPopIn 0.5s var(--ease-bouncy) backwards;
-}
-.nsc-fact:nth-child(2) {
-  animation-delay: 40ms;
 }
 
 /* View transitions (withTransition in components.jsx): changing screen or

@@ -44,7 +44,7 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
 
   const body = (
     <>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
+      <div className="nsc-figs">
         <BdTile label="Regular" count={regularN} value={dur(regularH)} format={dur} hours={regularH}
           onClick={() => showList("all")} action="Show every shift" />
         <BdTile label="Extra" mark="var(--extra)" count={t.extra} value={dur(t.extraHours)} format={dur} hours={t.extraHours}
@@ -55,7 +55,7 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
 
       <HoursBar rows={b.rows} after={b.after} dur={dur} />
 
-      <div role="table" aria-label="Shifts by type" style={{ marginTop: 12 }}>
+      <div role="table" aria-label="Shifts by type" style={{ marginTop: 18 }}>
         <div role="row" className="nsc-bd-row nsc-bd-head">
           <span role="columnheader">Shift</span>
           <span role="columnheader" className="nsc-bd-num">Shifts</span>
@@ -114,7 +114,7 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
       </div>
       {(t.extra > 0 || t.short > 0 || t.given > 0) && (
         <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.5 }}>
-          {t.extra > 0 && <><span style={{ color: "var(--extra)", fontWeight: 700 }}>+1</span> beside a count: how many of those were extra (overtime) shifts. They're inside the total, never paid on top.</>}
+          {t.extra > 0 && "Extra shifts are already inside the total. They aren't paid again on top."}
           {t.short > 0 && " Short: half its hours or less, so no allowance (the hours still count)."}
           {t.given > 0 && ` Swapped out on exchange leave: ${dur(t.givenHours)} not counted.`}
         </div>
@@ -184,11 +184,10 @@ function ExtraTotalRow({ rows, t, dur }) {
   return (
     <div role="row" className={"nsc-bd-row nsc-bd-extra" + (t.extra > 0 ? "" : " is-zero")}>
       <span role="cell" className="nsc-bd-name">
-        <span aria-hidden className="nsc-bd-swatch" style={{ background: "var(--extra)" }} />
-        Extra shifts
+        of which extra
       </span>
       <span role="cell" className="nsc-bd-num mono" aria-label={`${t.extra} extra shift${t.extra === 1 ? "" : "s"}`}>
-        <span key={t.extra} className="nsc-bd-count">{t.extra}</span>
+        {t.extra}
       </span>
       <span role="cell" className="nsc-bd-num mono">{t.extra > 0 ? dur(t.extraHours) : "—"}</span>
       <span role="cell" className={"nsc-bd-num nsc-bd-money mono" + (t.extraAllow > 0 ? "" : " is-none")}>{t.extraAllow > 0 ? fmt(t.extraAllow) : "—"}</span>
@@ -202,16 +201,16 @@ function ExtraTotalRow({ rows, t, dur }) {
 function BdTile({ label, mark, dot, count, value, note, hours, format, onClick, action }) {
   const Tag = onClick ? "button" : "div";
   return (
-    <Tag type={onClick ? "button" : undefined} onClick={onClick || undefined} className={"nsc-bd-tile" + (onClick ? " is-tappable" : "")}
+    <Tag type={onClick ? "button" : undefined} onClick={onClick || undefined} className="nsc-fig"
       aria-label={onClick ? `${label}: ${hours > 0 ? format(hours) : value}${count != null ? `, ${count} shift${count === 1 ? "" : "s"}` : ""}. ${action}` : undefined}>
-      <div style={{ display: "flex", alignItems: "center", gap: 5, fontSize: 11.5, color: "var(--ink-dim)" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--ink-dim)" }}>
         {mark && <span aria-hidden style={{ width: dot ? 6 : 8, height: dot ? 6 : 8, borderRadius: dot ? "50%" : 2, background: mark, flexShrink: 0 }} />}
         {label}
       </div>
-      <div className="mono" style={{ fontSize: 15, fontWeight: 700, marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+      <div className="mono" style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
         {hours > 0 ? <AnimatedNumber value={hours} format={format} from={0} durationMs={800} /> : value}
       </div>
-      <div style={{ fontSize: 11, color: "var(--ink-faint)", marginTop: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+      <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
         {count != null ? `${count} shift${count === 1 ? "" : "s"}` : note || " "}
       </div>
     </Tag>
@@ -226,7 +225,7 @@ function HoursBar({ rows, after, dur }) {
   if (after.hours > 0) parts.push({ k: "after", h: after.hours, color: "var(--sd)", label: "OT after SD", hatched: true });
   if (!parts.length) return null;
   return (
-    <div className="nsc-reveal-x" aria-hidden style={{ display: "flex", gap: parts.length > 1 ? 2 : 0, height: 8, borderRadius: 4, overflow: "hidden", marginTop: 12, animationDelay: "0.25s" }}>
+    <div className="nsc-reveal-x" aria-hidden style={{ display: "flex", gap: parts.length > 1 ? 2 : 0, height: 6, borderRadius: 3, overflow: "hidden", marginTop: 18, animationDelay: "0.25s" }}>
       {parts.map((p) => (
         <div key={p.k} title={`${p.label} ${dur(p.h)}`} className={p.hatched ? "nsc-bd-hatch" : undefined} style={{
           "--c": p.color, flex: `${p.h} 1 0`, minWidth: 3, background: p.hatched ? undefined : p.color,
@@ -250,7 +249,7 @@ function ShiftList({ list, totals, dur, onOpenDay }) {
       out.push(<div key={"m" + s.date} className="label" style={{ margin: i ? "12px 0 6px" : "2px 0 6px" }}>{monthNameLong(month)}</div>);
     }
     out.push(
-      <AnimatedRow key={s.date + s.k} index={i} gap={6}>
+      <AnimatedRow key={s.date + s.k} index={i}>
         <ShiftLine s={s} d={d} totals={totals} dur={dur} onOpen={onOpenDay && (() => onOpenDay(d))} />
       </AnimatedRow>
     );

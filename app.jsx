@@ -180,12 +180,12 @@ function App() {
       // wrong theme); keep the two in step.
       document.documentElement.setAttribute("data-theme", resolved);
       const meta = document.getElementById("theme-color-meta");
-      if (meta) meta.setAttribute("content", resolved === "light" ? "#f2f2f7" : "#000000");
+      if (meta) meta.setAttribute("content", resolved === "light" ? "#f2f3f5" : "#0b0d10");
       // iOS colours the status bar from this strip (index.html, styles.css)
       // and can hold on to its old colour when only a CSS variable changes,
       // so set the colour on the strip itself.
       const strip = document.querySelector(".nsc-statusbar");
-      if (strip) strip.style.backgroundColor = resolved === "light" ? "#f2f2f7" : "#000000";
+      if (strip) strip.style.backgroundColor = resolved === "light" ? "#f2f3f5" : "#0b0d10";
     };
     apply();
     if (theme === "auto" && mq) {
@@ -254,8 +254,12 @@ function App() {
     const noLog = !Array.isArray(saved.totals?.shifts);
     if (same && noLog && totals.shifts.length) return { state: "changed", at: saved.at, reason: "breakdown" };
     const sameLog = noLog || shiftLogSig(saved.totals.shifts) === shiftLogSig(totals.shifts);
-    return { state: same && sameLog ? "saved" : "changed", at: saved.at };
-  }, [snapshots, period, totals]);
+    // The saved record's copied summary shows pay after tax, worked out with
+    // the tax settings saved beside it.
+    const net = (t, x) => (t && netApplies(t, x) ? estimateNet(t, x).net : 0);
+    const sameNet = !saved.tax || near(net(saved.totals, saved.tax), net(totals, tax));
+    return { state: same && sameLog && sameNet ? "saved" : "changed", at: saved.at };
+  }, [snapshots, period, totals, tax]);
 
   /* Undo puts back only what was removed, so a period saved while the
      toast is up isn't wiped by restoring an older list. A restored result
@@ -706,11 +710,11 @@ function App() {
 
       {/* One footnote for every screen (hidden while Home setup is open, so
           the wizard's bottom bar stays the last thing on screen). */}
-      {!(view === "home" && wizardOpen) && (
+      {!(view === "home" && wizardOpen) && view !== "about" && (
         <Footer
-          ratesEffective={view === "about" ? null : ratesEffectiveLabel}
+          ratesEffective={ratesEffectiveLabel}
           onOpenSettings={h.openSettings}
-          onAbout={view === "about" ? null : h.about}
+          onAbout={h.about}
         />
       )}
 
@@ -722,8 +726,6 @@ function App() {
         totalSlot={view === "home"}
         showTotal={view === "home" && heroVisible === false}
         onTotal={h.home}
-        hasInputs={totals.totalHours > 0}
-        snapshotCount={snapshots.length + crewHistory.length}
         totalChipRef={totalChipRef}
       />}
 
@@ -741,7 +743,7 @@ function App() {
           onClear={() => {
             const key = openDay, prev = entries[key];
             setEntries((p) => { const n = { ...p }; delete n[key]; return n; });
-            if (hasShifts(prev)) showToast("Day cleared", { action: { label: "Undo", onClick: () => setEntries((p) => ({ ...p, [key]: prev })) } });
+            if (hasShifts(prev) || prev?.holiday != null) showToast("Day cleared", { action: { label: "Undo", onClick: () => setEntries((p) => ({ ...p, [key]: prev })) } });
           }}
         />
       )}
@@ -765,7 +767,7 @@ function App() {
           ratesHistory={ratesHistory} setRatesHistory={setRatesHistory}
           theme={theme} setTheme={setTheme}
           otUnit={otUnit} setOtUnit={setOtUnit}
-          ratesEffective={ratesEffectiveLabel}
+          ratesEffective={ratesEffectiveLabel} period={period}
           onExportICS={exportICS}
           onReset={reset}
           onExport={exportJson}
@@ -820,12 +822,12 @@ function Header({ onSettings, cloud, onCloud }) {
   }, []);
   return (
     <header className={"nsc-header" + (scrolled ? " is-scrolled" : "")}>
-      <div style={{ maxWidth: 1180, margin: "0 auto", padding: "calc(var(--safe-top) + 12px) 20px 12px", display: "flex", alignItems: "center", gap: 12 }}>
-        <img src="icon-192.svg" alt="" width="28" height="28" style={{ borderRadius: 8, flexShrink: 0 }} />
+      <div style={{ maxWidth: 1180, margin: "0 auto", padding: "calc(var(--safe-top) + 8px) 20px 8px", display: "flex", alignItems: "center", gap: 10 }}>
+        <img src="icon-192.svg" alt="" width="28" height="28" style={{ borderRadius: 7, flexShrink: 0 }} />
         <h1 style={{ flex: 1, minWidth: 0, margin: 0, fontSize: "clamp(15px, 4.6vw, 17px)", fontWeight: 600, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Night Shift Calculator</h1>
         <CloudButton cloud={cloud} onOpen={onCloud} />
-        <button onClick={onSettings} title="Settings" aria-label="Settings" style={iconBtn()}>
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button onClick={onSettings} title="Settings" aria-label="Settings" style={{ ...iconBtn(), marginRight: -12 }}>
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
     </header>
@@ -833,326 +835,179 @@ function Header({ onSettings, cloud, onCloud }) {
 }
 
 /* ============ About ============ */
-/* Mirrors the README's credit and disclaimers, so the app says the same
-   thing as the repo, plus a guide to using it, the shift labels and how to
-   get in touch. The guide folds into one section per job, so it reads on a
-   phone without a wall of text. */
+/* How to use the app, short enough to read standing up: three steps in the
+   open, then one fold per question. The credit and disclaimers mirror the
+   README's. The welcome page has the same steps with pictures. */
 function AboutView({ onBack, rates }) {
-  const strong = { color: "var(--ink)" };
-  const p = { margin: "12px 0 0" };
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Night Shift Calculator")}`;
-  const [openGuide, setOpenGuide] = useState("start");
-  const toggle = (k) => setOpenGuide((o) => (o === k ? null : k));
-  const b = (t) => <strong style={strong}>{t}</strong>;
+  const [openGuide, setOpenGuide] = useState(null);
+  const fold = (id) => ({ open: openGuide === id, onToggle: () => setOpenGuide((o) => (o === id ? null : id)) });
+  const b = (t) => <strong style={{ color: "var(--ink)", fontWeight: 600 }}>{t}</strong>;
   const r = rates || DEFAULT_RATES;
-  const hasJfbLogo = useJfbLogo();
+  const over = inMinutes(r) ? fmtHM(r.threshold) : `${r.threshold} hours`;
   return (
-    <main className="nsc-view" style={{ maxWidth: 720, margin: "0 auto", padding: "20px 20px 0" }}>
+    <main className="nsc-view" style={{ maxWidth: 640, margin: "0 auto", padding: "8px 20px 0" }}>
+      <button onClick={onBack} style={{
+        display: "inline-flex", alignItems: "center", gap: 4, minHeight: 44, padding: "0 8px 0 0", marginBottom: 4,
+        background: "transparent", border: "none", color: "var(--ink)", fontSize: 16, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+      }}><ChevronIcon dir="left" size={16} />Home</button>
+
       <Card>
-        <div style={{ display: "flex", alignItems: "center", gap: 14, marginBottom: 14 }}>
-          <img src="icon-192.svg" alt="" width="56" height="56" className="nsc-pop" style={{ borderRadius: 14, flexShrink: 0, boxShadow: "var(--shadow)" }} />
-          <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 18, fontWeight: 600, letterSpacing: "-0.01em" }}>Night Shift Calculator</div>
-            <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>WCO JFB · Version {APP_VERSION}</div>
+        <h2 style={{ margin: 0, fontSize: 24, fontWeight: 650, letterSpacing: "-0.025em", lineHeight: 1.15 }}>How to use the app</h2>
+        <GuideSteps steps={[
+          ["Set up once", <>Tap {b("Get started")} on Home. Enter your basic pay, your taxi distance and one day you work a 7AM. The rest of the period fills in.</>],
+          ["Correct the odd day", <>Tap a day on the calendar to add an extra shift, leave or a swap. Public holidays are already marked.</>],
+          ["Save it, then check your slip", <>Tap {b("Save to History")}. When the pay slip comes, open the period there and compare it line by line.</>],
+        ]} />
+        <div style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
+          <a href={GUIDE_URL} style={{ ...ghostBtn(), flex: "1 1 130px", textAlign: "center", textDecoration: "none" }}>Picture guide</a>
+          <button onClick={shareApp} style={{ ...ghostBtn(), flex: "1 1 130px" }}>Share the app</button>
+        </div>
+      </Card>
+
+      <Card style={{ paddingTop: 8, paddingBottom: 8 }}>
+        <GuideSection {...fold("rules")} title="How the pay is worked out">
+          <GuideRule label="3PM shift" value={`SP1 ${fmt(r.sp1)}, meal ${fmt(r.meal)} and taxi`} />
+          <GuideRule label="10PM shift" value={`SP2 ${fmt(r.sp2)}, meal ${fmt(r.meal)} and taxi`} />
+          <GuideRule label="Taxi" value={`${fmt(r.taxiShort)} Short or ${fmt(r.taxiLong)} Long. None on a day with both a 3PM and a 10PM.`} />
+          <GuideRule label="7AM, Straight Day" value="Hours only, no allowances." />
+          <GuideRule label="Left early" value="Allowances need more than half the shift. The hours you worked still count." />
+          <GuideRule label="Hourly rate" value={`Monthly basic ÷ ${r.threshold}`} />
+          <GuideRule label="Overtime" value={`Time over ${over} in the period, at 1.5 times the hourly rate. Holiday time isn't counted here.`} />
+          <GuideRule label="Holiday" value="Every hour on a public holiday, at 2 times the hourly rate. A 10PM is split at midnight." />
+          <GuideRule label="After tax" value="NIS, NHT, Education Tax and PAYE, on everything but meal and taxi." />
+        </GuideSection>
+
+        <GuideSection {...fold("labels")} title="What the calendar labels mean">
+          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" />} title="A shift" detail="Green 7AM, blue 3PM, violet 10PM. SD is a Straight Day, 8:30AM to 4:30PM." />
+          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" extra />} title="Extra shift" detail="Outside your rotation. Its hours are already in your total, so it isn't paid twice." />
+          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="vacation" />} title="Leave: VL, DL, SL, TO" detail="Hours count as ordinary hours. No allowances." />
+          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="exchangeLeave" />} title="Exchange leave" detail="Someone covers your shift. No hours, no allowances." />
+          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="exchangeFor" />} title="Exchange for, orderly" detail="EXF and ORD are paid as a normal shift." />
+          <LabelRow chip={<span style={{ display: "block", width: 7, height: 7, borderRadius: "50%", background: "var(--holiday)", margin: "7px auto 0" }} />} title="Public holiday" detail="Hours worked that day pay double." />
+        </GuideSection>
+
+        <GuideSection {...fold("calendar")} title="Calendar shortcuts">
+          <GuideRule label="Auto-fill" value="Fills a rotation or one shift type. Use Partway through if your rotation changed mid-period." />
+          <GuideRule label="Templates" value="Keeps a week's pattern to use again." />
+          <GuideRule label="Hold a day" value="Copies it. Then tap empty days to paste." />
+          <GuideRule label="More options" value="Hours worked, overtime after a Straight Day, leave and exchanges for that day." />
+        </GuideSection>
+
+        <GuideSection {...fold("watch")} title="Pay for your whole watch">
+          <GuideText>Open the {b("Watch")} tab, fill the watch's rotation and add each person. Tap a person to set their pay, leave and extra shifts. {b("Word record sheets")} makes a JFB Regular and Overtime Record Sheet for everyone.</GuideText>
+        </GuideSection>
+
+        <GuideSection {...fold("rates")} title="When the rates change">
+          <GuideText>Before you change anything, open {b("Settings → Past rates")} and save the current rates, dated before your earliest period. Then type the new rates under {b("Rates")} and save them again with the date they start. Each period uses the rates in force on its first day.</GuideText>
+        </GuideSection>
+
+        <GuideSection {...fold("phone")} title="New phone, or two phones">
+          <GuideText>Go to {b("Settings → Backup")}. Either save a backup file and restore it on the new phone, or use {b("Save online")} to sign in with an email and have the same data on both.</GuideText>
+        </GuideSection>
+
+        <GuideSection {...fold("install")} title="Put it on your Home Screen">
+          <GuideRule label="iPhone, iPad" value={<>In Safari, tap {b("Share")}, then {b("Add to Home Screen")}.</>} />
+          <GuideRule label="Android" value={<><a href={ANDROID_APK_URL} style={{ color: "var(--ink)" }}>Download the Android app</a>, or in Chrome tap {b("⋮")}, then {b("Install app")}.</>} />
+          <GuideText>It works without data and updates itself when you're online. Shift reminders are in Settings → Backup.</GuideText>
+        </GuideSection>
+
+        <GuideSection {...fold("wrong")} title="A number looks wrong" last>
+          <GuideText>Tap any line marked <em>ƒ</em> to see its working, then check your rates in Settings. If a public holiday is wrong, open that day and change it. Still wrong? <a href={mailto} style={{ color: "var(--ink)" }}>Email me</a> the pay period and a screenshot.</GuideText>
+        </GuideSection>
+      </Card>
+
+      <Card>
+        <SectionHead title="About" />
+        <div style={{ fontSize: 14, lineHeight: 1.55, color: "var(--ink-dim)", display: "grid", gap: 12 }}>
+          <div>Made by {b("L/Cpl. R. Marshall")}, Portland Division, Workflow Coaching and Optimisation.</div>
+          <div style={{ display: "flex", gap: 12 }}>
+            <JfbLogo size={36} style={{ marginTop: 3 }} />
+            <div>{b("Unofficial.")} Made by a member, for members. Not made, checked or endorsed by the Jamaica Fire Brigade, whose name and logo appear only to show who the app is for.</div>
           </div>
+          <div>{b("Estimates only.")} Not payroll advice and not JFB pay records. Check every result against your official pay records.</div>
+          <div>{b("Your data")} stays on this phone unless you sign in to save it online. Then a copy, including names and employee numbers on your watch, is kept with Neon, a database service in the United States, in a database run by the app's maker. In the app only your account can open it, and you can delete it any time from Settings → Backup.</div>
+          <div>{b("AI.")} Built with help from Claude, by Anthropic. The concept, design, calculations and content were directed and checked by L/Cpl. R. Marshall.</div>
         </div>
-        <div style={{ fontSize: 14, lineHeight: 1.55, color: "var(--ink-dim)" }}>
-          <p style={{ margin: 0 }}>Works out your night shift allowances (SP1, SP2, meal and taxi), base pay and extra-hours pay in one place, from the shifts on your calendar. Save each period to History, compare periods and check them against your pay slip. It can do the same for everyone on your watch.</p>
-          <p style={p}>Created by {b("L/Cpl. R. Marshall")}, Portland Division · Workflow Coaching and Optimisation.</p>
-        </div>
-        {/* Who it's for, with the JFB logo when the app has it, and in the
-            same breath that it isn't theirs. */}
-        {hasJfbLogo && (
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 14, padding: "10px 12px", borderRadius: 12, background: "var(--bg-2)" }}>
-            <JfbLogo size={40} />
-            <div style={{ fontSize: 12.5, lineHeight: 1.45, color: "var(--ink-dim)" }}>
-              {b("For Jamaica Fire Brigade personnel.")} Unofficial: not made, checked or endorsed by the JFB.
-            </div>
-          </div>
-        )}
-      </Card>
-
-      {/* The welcome page: the same guide with screenshots, to read or to
-          send to someone on the watch who doesn't have the app yet. */}
-      <Card style={{ padding: 0, overflow: "hidden" }}>
-        <a href={GUIDE_URL} className="nsc-fold-btn" style={{
-          display: "flex", alignItems: "center", gap: 14, padding: "16px 18px",
-          color: "var(--ink)", textDecoration: "none",
-        }}>
-          <span aria-hidden style={{
-            flexShrink: 0, width: 44, height: 44, borderRadius: 12,
-            display: "inline-flex", alignItems: "center", justifyContent: "center",
-            background: "color-mix(in oklab, var(--accent) 16%, transparent)", color: "var(--accent)",
-          }}><ImageIcon size={20} /></span>
-          <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 15, fontWeight: 600 }}>Welcome guide, with pictures</span>
-            <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>What the app does and how to start, screen by screen</span>
-          </span>
-          <span aria-hidden style={{ color: "var(--ink-faint)", display: "inline-flex" }}><ChevronIcon size={13} /></span>
-        </a>
-        <div style={{ display: "flex", gap: 8, padding: "0 18px 16px", flexWrap: "wrap" }}>
-          <button onClick={shareApp} style={{ ...ghostBtn(), flex: "1 1 140px" }}>Share the app</button>
-          <a href={GUIDE_URL + "#install"} style={{ ...ghostBtn(), flex: "1 1 140px", textAlign: "center", textDecoration: "none" }}>Install on a phone</a>
-        </div>
-      </Card>
-
-      <Card>
-        <SectionHead title="How to use the app" subtitle="Tap a topic to open it" />
-        <GuideSection id="install" open={openGuide} onToggle={toggle} title="Get it on your phone" detail="iPhone, Android or a computer">
-          <GuideSteps steps={[
-            <>{b("iPhone or iPad:")} open the app in {b("Safari")}, tap {b("Share")} (the square with an arrow), then {b("Add to Home Screen")} and {b("Add")}. It opens from its own icon, full screen, and works with no data.</>,
-            <>{b("Android:")} download the Android app below and open it; Android asks once to allow installs from your browser or WhatsApp. Or in {b("Chrome")}, tap {b("⋮")} then {b("Install app")} (or {b("Add to Home screen")}).</>,
-            <>{b("Computer:")} open the same link in any up-to-date browser. On a wide screen your pay sits beside your calendar.</>,
-            <>It updates itself: open it with a connection now and then. The Android app opens the live calculator, so there's nothing to reinstall.</>,
-          ]} />
-          <a href={ANDROID_APK_URL} style={{ ...ghostBtn(), display: "block", textAlign: "center", textDecoration: "none", marginTop: 12 }}>Download for Android (.apk)</a>
-        </GuideSection>
-
-        <GuideSection id="start" open={openGuide} onToggle={toggle} title="Quick start" detail="Your pay in about a minute">
-          <GuideSteps steps={[
-            <>On {b("Home")}, tap {b("Start")}.</>,
-            <>{b("Your pay:")} type your Monthly Basic and Compulsory Assignment from your pay slip. Leave them blank to see allowances only.</>,
-            <>{b("Your commute:")} pick {b("Short")} or {b("Long")} for your taxi allowance.</>,
-            <>{b("Your shifts:")} choose {b("My rotation")} and tap any day you work a 7AM. The 7AM → 3PM → 10PM → Off cycle fills the whole period, before and after that day. Or choose {b("My totals")} and just enter how many of each shift you worked.</>,
-            <>Tap {b("See my pay")}. Then tap any day on {b("Your shifts")}, the calendar on Home, to fix it: leave, a swap or an extra shift.</>,
-            <>Tap {b("Save to History")} when the period is right.</>,
-          ]} />
-          <GuideNote>Next pay period, Home offers {b("Fill my rotation")}: one tap carries your cycle on. The app always opens on today's pay period (the 16th to the 15th).</GuideNote>
-        </GuideSection>
-
-        <GuideSection id="shifts" open={openGuide} onToggle={toggle} title="Logging shifts day by day" detail="The calendar on Home">
-          <GuideSteps steps={[
-            <>{b("Tap an empty day")} and pick the shift: 7AM, 3PM, 10PM or {b("Straight Day")} (8:30AM to 4:30PM). It's in, marked extra if your rotation has you off. {b("More options")} there opens the full day.</>,
-            <>{b("Tap a day with shifts")} to open it, then tick or untick a shift. Ticking again takes the shift off. The arrows beside {b("Done")} step to the day before or after, so you can go through the period without closing it.</>,
-            <>Worked fewer hours? Type them under the shift. Blank means the standard hours (7AM 8h, 3PM 7h, 10PM 9h across midnight, Straight Day 8h). Stayed on after a Straight Day? Type it under {b("Overtime after 4:30PM")}.</>,
-            <>{b("Overtime shift")} under each shift says whether it's overtime (extra). It starts from your rotation: a shift outside it is overtime. Switch it off for a shift that isn't (or on, for one that is).</>,
-            <>{b("Duty → Change")} marks a shift as orderly, exchange for, leave (VL, DL, SL, TO) or exchange leave. See {b("Shift labels")} below for what each does to your pay.</>,
-            <>Public holidays fill in on their own, on the day they're kept: one that falls on a weekend moves to the weekday it's observed (Labour Day 2026 was Monday 25 May). To change one, open the day and use {b("Public holiday → Change")}.</>,
-            <>{b("Taxi distance")}, in the card under the calendar: Short or Long for the whole period, or {b("Varies")} to set it on each shift.</>,
-            <>Tap {b("Your shifts")} at the top of the calendar to fold it away, and again to open it. It stays the way you left it.</>,
-          ]} />
-          <GuideNote>Shortcuts above the calendar: {b("Auto-fill")} fills a rotation or one shift type across the period. {b("Templates")} saves a week's pattern to reuse. {b("Setup")} asks the three questions again. {b("Hold a day")} to copy it, then tap empty days to paste.</GuideNote>
-        </GuideSection>
-
-        <GuideSection id="read" open={openGuide} onToggle={toggle} title="Reading your result" detail="Totals, the maths and tax">
-          <GuideSteps steps={[
-            <>The big number is your {b("estimated gross")} (or {b("estimated allowances")} until a monthly basic is set). The bar under it splits it into Allowance, Base and Extra.</>,
-            <>Tap {b("Allowances")}, {b("Base pay")} or {b("Extra hours")} to open its lines, and {b("ƒ")} on a line to see exactly how it was worked out.</>,
-            <>{b("Shift breakdown")} (under the calendar): each shift type with how many you worked, how many were {b("extra")}, the time and the allowances they earned. Under the total, {b("Extra shifts")} counts all your extra shifts on their own, with their time and allowances. Open {b("Every shift")} for each one's date, times, hours, holiday time and allowances, and tap one to change that day. Tap {b("Regular")}, {b("Extra")} or {b("Holiday")} above the table to list just those shifts.</>,
-            <>Tap {b("after tax")} under the total to see NIS, NHT, Education Tax and PAYE. Meal and taxi are tax-free. Set the rates in Settings → Tax.</>,
-            <>Logging shifts further down? The total floats above the tabs. Tap it to jump back up.</>,
-            <>{b("Check against roster")} (under the calendar): type your roster's counts and the app tells you if the calendar disagrees. A shift you left early still counts as on the roster; leave and exchange leave don't. It never changes the pay.</>,
-          ]} />
-        </GuideSection>
-
-        <GuideSection id="watch" open={openGuide} onToggle={toggle} title="Your watch" detail="Pay for everyone on your shift">
-          <GuideSteps steps={[
-            <>Open the {b("Watch")} tab. Set the watch's shifts with {b("Fill rotation")} or {b("Copy my shifts")}, or tap days.</>,
-            <>{b("Add a person")} with their name, employee number and rank. A number used twice is flagged.</>,
-            <>Open a person to set their monthly basic and Short or Long taxi, and tap a day to mark their leave, a swap or an extra shift. {b("Match watch")} undoes a change.</>,
-            <>{b("Watch totals")} adds everyone up. Save it to History, copy a summary, download a CSV, or set the watch name and station and download the {b("Word record sheets")}: one JFB Regular and Overtime Record Sheet per person.</>,
-          ]} />
-        </GuideSection>
-
-        <GuideSection id="history" open={openGuide} onToggle={toggle} title="History and pay slips" detail="Compare periods, check what you were paid">
-          <GuideSteps steps={[
-            <>Every period you save shows in {b("History")}, with ▲ / ▼ against the one before and a year-to-date summary.</>,
-            <>Drag across the trend line or the month columns to read any period.</>,
-            <>Open a saved period to see its shift breakdown, download or copy it as an image, or tap {b("Check against pay slip")} and type what you were paid. The app shows the difference line by line.</>,
-            <>Saving a period again replaces it. The save button says {b("Save changes")} when the period has changed since, a shift moved to another day included.</>,
-          ]} />
-        </GuideSection>
-
-        <GuideSection id="settings" open={openGuide} onToggle={toggle} title="Settings and backup" detail="The gear at the top">
-          <GuideSteps steps={[
-            <>{b("Rates")}: SP1, SP2, meal, taxi and the overtime threshold. They save as you type. {b("Count overtime in")} switches between decimal hours (6.5h) and minutes (6h 30m): in minutes every shift counts to the whole minute.</>,
-            <>{b("Past rates")}: before you change a rate, save the current ones with the date they started; after the change, save the new ones with the date they start. Each period uses the saved rates in force on its first day, so earlier periods stay right.</>,
-            <>{b("Backup")}: save everything to a file before you change phones, restore it on the new one, add the period's shifts to your phone's calendar (.ics), or reset this period.</>,
-            <>{b("Save online")} (top of Backup, optional): create an account with your email and a password, and everything saves online as you go. Sign in on another phone to have it there too. The cloud at the top shows it's saved; a dot means it's saving, offline, or needs you.</>,
-            <>{b("Shift reminders")} (under Save online): a notification an hour before each shift, from your rotation and the shifts you log (not leave or a shift given away). On iPhone, add the app to your Home Screen first. Tap Send a test notification to check it works.</>,
-            <>{b("Theme")}: dark, light, or follow your phone.</>,
-          ]} />
-        </GuideSection>
-
-        <GuideSection id="rules" open={openGuide} onToggle={toggle} title="How the pay is worked out" detail="The rules the app follows">
-          <div style={{ fontSize: 13, color: "var(--ink-dim)", lineHeight: 1.55 }}>
-            <GuideRule label="SP1" value={`${fmt(r.sp1)} per 3PM shift`} />
-            <GuideRule label="SP2" value={`${fmt(r.sp2)} per 10PM shift`} />
-            <GuideRule label="Meal" value={`${fmt(r.meal)} per 3PM or 10PM shift`} />
-            <GuideRule label="Taxi" value={`${fmt(r.taxiShort)} Short or ${fmt(r.taxiLong)} Long per 3PM or 10PM shift. None on a day with both a 3PM and a 10PM.`} />
-            <GuideRule label="Short shift" value="Earns its allowances only if you worked more than half its hours. The hours still count." />
-            <GuideRule label="Hourly rate" value={`Monthly Basic ÷ ${r.threshold}`} />
-            <GuideRule label="Overtime" value={inMinutes(r)
-              ? `Minutes over ${fmtHM(r.threshold)} in the period (not counting holiday time) × hourly rate ÷ 60 × 1.5`
-              : `Hours over ${r.threshold} in the period (not counting holiday hours) × hourly rate × 1.5`} />
-            <GuideRule label="Extra shifts" value="Overtime shifts: outside your saved rotation, or marked overtime in the day. Their time is shown on its own, but it's already in your total hours, so it isn't paid twice." />
-            <GuideRule label="Straight Day" value="8:30AM to 4:30PM, 8h. Hours only: no SP1, SP2, meal or taxi. It overlaps a 7AM and a 3PM, so it can't share a day with either. Overtime after it counts in your total hours (or holiday hours on a public holiday), and ends by 10PM if a 10PM follows." />
-            <GuideRule label="Holiday" value="Every hour you work on a public holiday is paid × 2 the hourly rate, your regular shift included. A 10PM counts by the day each part falls on: 2h before midnight, 7h after. A shorter or longer one counts from 10PM (out at 3AM is 2h + 3h)." />
-            <GuideRule label="Leave" value="Hours count as ordinary hours (never × 2); no SP1, SP2, meal or taxi." last />
-          </div>
-          <GuideNote>The numbers above are the rates for the period on screen. Check them against your pay slip in Settings.</GuideNote>
-        </GuideSection>
-
-        <GuideSection id="faq" open={openGuide} onToggle={toggle} title="Common questions" detail="Official? Private? Offline? New phone? Two phones?">
-          <div style={{ display: "grid", gap: 12 }}>
-            <GuideQA q="Is this an official JFB app?">No. It was made independently by a member, for members, and hasn't been made, checked or endorsed by the Jamaica Fire Brigade. Its results are estimates, not JFB pay records.</GuideQA>
-            <GuideQA q="Does it cost anything, or need an account?">No and no. An account is optional, only to save your data online.</GuideQA>
-            <GuideQA q="Where is my information kept?">On this phone. Without an account nothing is sent anywhere. If you sign in ({b("Settings → Backup → Save online")}), a copy is also kept online that, in the app, only your account can open: your shifts, pay, rates, History and the names and employee numbers on your watch. It's stored with Neon, a database service in the United States, in a database run by the app's maker. Clearing the browser's data deletes what's on the phone, so sign in or save a backup now and then.</GuideQA>
-            <GuideQA q="Does it work without data?">Yes, once it has opened with a connection. It picks up updates the next time it's online.</GuideQA>
-            <GuideQA q="I'm changing phones.">Signed in? Open the app on the new phone and sign in with the same email: everything comes across. Otherwise, on the old phone, {b("Settings → Backup → Save backup")}. Send the file to the new phone (email or WhatsApp it to yourself), open the app there and tap {b("Restore")}.</GuideQA>
-            <GuideQA q="I use two phones.">Sign in on both. A change on one shows on the other the next time you open the app there. If both changed before either was saved online, the app asks which to keep.</GuideQA>
-            <GuideQA q="What counts as an extra shift?">Any shift your saved rotation doesn't call for: one on your day off, or a second shift on a working day. Switch {b("Overtime shift")} on or off in the day when the rotation gets it wrong.</GuideQA>
-            <GuideQA q="Why isn't my overtime the same as my extra shifts?">Overtime pay is the time over {inMinutes(r) ? fmtHM(r.threshold) : `${r.threshold} hours`} in the period, whatever shifts it came from. Extra shifts are a record of which shifts were outside your rotation; their time is already in your total, so it isn't paid again.</GuideQA>
-            <GuideQA q="My rotation changed.">On the period it changed, tap {b("Auto-fill")} and tap your new 7AM day. Changed partway through the period? Choose {b("Partway through")} and the day it starts: days before it keep the old rotation. Earlier periods keep the rotation they had.</GuideQA>
-            <GuideQA q="A public holiday is wrong or missing.">Open the day and use {b("Public holiday → Change")}. One that falls on a weekend is already moved to the weekday it's kept on.</GuideQA>
-            <GuideQA q="A number looks wrong.">Tap the line marked {b("ƒ")} to see the maths, and check your rates in Settings. Still wrong? Email using the button below.</GuideQA>
-          </div>
-        </GuideSection>
-
-        <GuideSection id="tips" open={openGuide} onToggle={toggle} title="Tips" detail="Small things that save time" last>
-          <GuideSteps steps={[
-            <>{b("Add it to your Home Screen")} so it opens like an app and works offline: see {b("Get it on your phone")} above.</>,
-            <>{b("Share the app")} (top of this page) sends the welcome guide to anyone on your watch, by WhatsApp or text.</>,
-            <>Pull a sheet down to close it (or tap outside it). Flick it and it flies off.</>,
-            <>The phone's {b("Back")} button closes an open sheet first, then takes you Home.</>,
-            <>Tap the tab you're on to jump back to the top.</>,
-            <>Deleted or reset something by mistake? Tap {b("Undo")} on the message at the bottom.</>,
-          ]} />
-        </GuideSection>
-      </Card>
-
-      <Card>
-        <SectionHead title="Shift labels" subtitle="Tap a day, tick a shift, then Duty → Change" />
-        <div style={{ display: "grid", gap: 2 }}>
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" />} title="Regular shift" detail="Hours and all allowances." />
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="orderly" />} title="Orderly duty" detail="Paid as a normal shift. Recorded for your reference." />
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="exchangeFor" />} title="Exchange for" detail="You cover someone else's shift. Paid as a normal shift." />
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="vacation" />} title="Leave: VL · DL · SL · TO" detail="Vacation, departmental, sick or time off. Hours count as ordinary hours (never holiday ×2); no SP1, SP2, meal or taxi." />
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="exchangeLeave" />} title="Exchange leave" detail="Someone else covers your shift. No hours and no allowances." />
-          <LabelRow chip={<ShiftChip label="SD" color="var(--sd)" />} title="Straight Day" detail="8:30AM to 4:30PM. Hours only, no allowances. Any overtime after it shows in the day's hours." />
-          <LabelRow chip={<span style={{ display: "block", width: 8, height: 8, borderRadius: "50%", background: "var(--holiday)", margin: "4px auto 0" }} />} title="Public holiday" detail="A red dot on the day. Hours worked on it are paid × 2." />
-          <LabelRow chip={<span style={{ display: "block", textAlign: "center", fontSize: 10.5, color: "var(--ink-faint)" }}>Off</span>} title="Off day" detail="Your rotation's day off. A shift you work on it counts as extra." />
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" extra />} title="Extra shift (overtime)" detail="A worked shift outside your saved rotation, or one you marked as overtime, shown in pink with a +." last />
-        </div>
-      </Card>
-
-      <Card>
-        <SectionHead title="Questions or issues?" subtitle="A number looks wrong, a rate changed, or something doesn't work" />
-        <a href={mailto} style={{ ...accentBtn(), display: "block", textAlign: "center", textDecoration: "none", padding: "12px 16px", fontSize: 14 }}>
-          Email {CONTACT_EMAIL}
-        </a>
-        <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 10, lineHeight: 1.5 }}>
-          Say which pay period and screen you were on. A screenshot helps.
-        </div>
-      </Card>
-
-      <Card>
-        <SectionHead title="Disclaimers" />
-        <div style={{ fontSize: 14, lineHeight: 1.55, color: "var(--ink-dim)" }}>
-          <p style={{ margin: 0 }}><strong style={strong}>Accuracy.</strong> Estimates only. Check every result against your official pay records. This is not official payroll advice.</p>
-          <p style={p}><strong style={strong}>Your data.</strong> It stays on this device unless you sign in to save it online. Then a copy is kept with Neon (a database service, in the United States), in a database run by the app's maker; in the app only your account can open it, and you can delete it in Settings → Backup → Save online. Backup, restore and reset are in Settings → Backup.</p>
-          <p style={p}><strong style={strong}>Unofficial.</strong> This is not an official app of the Jamaica Fire Brigade (JFB) or any affiliated organisation. It was made independently by a member, for members, and hasn't been made, checked or endorsed by the JFB. The JFB name and logo belong to the Jamaica Fire Brigade and appear only to show who the app is for. Its results are not JFB pay records.</p>
-          <p style={p}><strong style={strong}>AI assistance.</strong> Built with help from Claude, an AI assistant made by Anthropic. The concept, design, calculations and content were directed and checked by L/Cpl. R. Marshall.</p>
-        </div>
-        <div style={{ marginTop: 16 }}>
-          <button onClick={onBack} style={primaryBtn()}>← Back</button>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "8px 16px", flexWrap: "wrap", marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--line-soft)", fontSize: 13 }}>
+          <a href={mailto} style={{ color: "var(--ink)" }}>{CONTACT_EMAIL}</a>
+          <span style={{ color: "var(--ink-faint)" }}>Version {APP_VERSION}</span>
         </div>
       </Card>
     </main>
   );
 }
 
-/* One topic in About's guide: a row that folds open. Only one is open at a
-   time, so the page stays short. */
-function GuideSection({ id, open, onToggle, title, detail, last, children }) {
-  const isOpen = open === id;
+/* One question in About: a row that folds open. Only one is open at a time,
+   so the page stays short. */
+function GuideSection({ open, onToggle, title, last, children }) {
   return (
     <div style={{ borderBottom: last ? "none" : "1px solid var(--line-soft)" }}>
-      <button onClick={() => onToggle(id)} aria-expanded={isOpen} className="nsc-fold-btn" style={{
-        display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 0",
+      <button onClick={onToggle} aria-expanded={open} className="nsc-fold-btn" style={{
+        display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 52, padding: "8px 0",
         background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
-        textAlign: "left", fontFamily: "inherit",
+        textAlign: "left", fontFamily: "inherit", fontSize: 15.5, fontWeight: 500,
       }}>
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ fontSize: 14.5, fontWeight: 600 }}>{title}</div>
-          <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>{detail}</div>
-        </div>
-        <FoldChevron open={isOpen} />
+        <span style={{ flex: 1, minWidth: 0 }}>{title}</span>
+        <FoldChevron open={open} />
       </button>
-      <Collapse open={isOpen}><div style={{ paddingBottom: 14 }}>{children}</div></Collapse>
+      <Collapse open={open}><div style={{ paddingBottom: 16 }}>{children}</div></Collapse>
     </div>
   );
 }
 
-/* Numbered steps in the guide. */
+/* The three steps, in order: a number, what to do, and how. */
 function GuideSteps({ steps }) {
   return (
-    <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 10 }}>
-      {steps.map((s, i) => (
-        <li key={i} style={{ display: "flex", gap: 10, fontSize: 13.5, lineHeight: 1.5, color: "var(--ink-dim)" }}>
-          <span aria-hidden className="mono" style={{
-            flexShrink: 0, width: 22, height: 22, borderRadius: 999, marginTop: 0,
-            display: "inline-flex", alignItems: "center", justifyContent: "center",
-            fontSize: 11, fontWeight: 700,
-            background: "color-mix(in oklab, var(--accent) 16%, transparent)", color: "var(--accent)",
-          }}>{i + 1}</span>
-          <span style={{ minWidth: 0 }}>{s}</span>
+    <ol style={{ margin: "18px 0 0", padding: 0, listStyle: "none", display: "grid", gap: 16 }}>
+      {steps.map(([title, text], i) => (
+        <li key={i} style={{ display: "flex", gap: 14 }}>
+          <span aria-hidden className="mono" style={{ width: 12, flexShrink: 0, fontSize: 16, fontWeight: 600, color: "var(--ink-faint)" }}>{i + 1}</span>
+          <div style={{ minWidth: 0 }}>
+            <div style={{ fontSize: 16, fontWeight: 600 }}>{title}</div>
+            <div style={{ fontSize: 14.5, lineHeight: 1.5, color: "var(--ink-dim)", marginTop: 2 }}>{text}</div>
+          </div>
         </li>
       ))}
     </ol>
   );
 }
 
-function GuideNote({ children }) {
-  return (
-    <div style={{ marginTop: 12, padding: "10px 12px", borderRadius: 10, background: "var(--bg-2)", fontSize: 12.5, lineHeight: 1.5, color: "var(--ink-dim)" }}>
-      {children}
-    </div>
-  );
+function GuideText({ children }) {
+  return <div style={{ fontSize: 14.5, lineHeight: 1.55, color: "var(--ink-dim)", maxWidth: "62ch" }}>{children}</div>;
 }
 
-/* One question in About's Common questions, and its answer. */
-function GuideQA({ q, children }) {
+/* One line of a fold: what it is, then what it does. */
+function GuideRule({ label, value }) {
   return (
-    <div style={{ fontSize: 13.5, lineHeight: 1.5 }}>
-      <div style={{ color: "var(--ink)", fontWeight: 600 }}>{q}</div>
-      <div style={{ color: "var(--ink-dim)", marginTop: 2 }}>{children}</div>
-    </div>
-  );
-}
-
-/* One pay rule: what it is, then how it's paid. */
-function GuideRule({ label, value, last }) {
-  return (
-    <div style={{ display: "flex", gap: 12, padding: "7px 0", borderBottom: last ? "none" : "1px dashed var(--line-soft)" }}>
-      <span style={{ width: 84, flexShrink: 0, color: "var(--ink)", fontWeight: 500 }}>{label}</span>
+    <div style={{ display: "flex", gap: 14, padding: "6px 0", fontSize: 14, lineHeight: 1.45, color: "var(--ink-dim)" }}>
+      <span style={{ width: 92, flexShrink: 0, color: "var(--ink)", fontWeight: 500 }}>{label}</span>
       <span style={{ minWidth: 0 }}>{value}</span>
     </div>
   );
 }
 
-/* One entry in About's shift-label guide: the calendar chip, then what it
-   does to pay. */
-function LabelRow({ chip, title, detail, last }) {
+/* One calendar label: the chip as the calendar draws it, then what it does
+   to pay. */
+function LabelRow({ chip, title, detail }) {
   return (
-    <div style={{ display: "flex", alignItems: "flex-start", gap: 12, padding: "10px 0", borderBottom: last ? "none" : "1px dashed var(--line-soft)" }}>
-      <div style={{ width: 46, flexShrink: 0, paddingTop: 1 }}>{chip}</div>
-      <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)" }}>{title}</div>
-        <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.45 }}>{detail}</div>
+    <div style={{ display: "flex", alignItems: "flex-start", gap: 14, padding: "7px 0" }}>
+      <div style={{ width: 44, flexShrink: 0, paddingTop: 1 }}>{chip}</div>
+      <div style={{ minWidth: 0, fontSize: 14, lineHeight: 1.45 }}>
+        <div style={{ fontWeight: 500, color: "var(--ink)" }}>{title}</div>
+        <div style={{ color: "var(--ink-dim)" }}>{detail}</div>
       </div>
     </div>
   );
 }
 
 /* ============ Taskbar (with live total + tabs) ============ */
-function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, onTotal, hasInputs, snapshotCount, totalChipRef }) {
+function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, onTotal, totalChipRef }) {
   const tabs = [
     { id: "home", label: "Home", icon: HomeIcon },
     { id: "crew", label: "Watch", icon: CrewIcon },
-    { id: "history", label: "History", icon: HistoryIcon, badge: snapshotCount },
+    { id: "history", label: "History", icon: HistoryIcon },
   ];
-  const activeIndex = tabs.findIndex((t) => t.id === activeTab);
 
   // iOS keeps fixed bars on the layout viewport, so with the on-screen
   // keyboard up the tab bar floats loose over the page (on an iPad, often
@@ -1180,16 +1035,13 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
             aria-label={`${totalShort} ${fmt(total)}. Back to your pay`} style={{
             color: "var(--ink)", cursor: "pointer", fontFamily: "inherit",
             background: "var(--surface-translucent)",
-            backdropFilter: "blur(20px) saturate(180%)",
-            WebkitBackdropFilter: "blur(20px) saturate(180%)",
             border: "1px solid var(--glass-edge)",
-            borderRadius: 999,
-            padding: "8px 16px",
+            borderRadius: 14,
+            padding: "10px 16px",
             display: "inline-flex", alignItems: "center", gap: 10,
             boxShadow: "var(--shadow-float)",
             pointerEvents: showTotal ? "auto" : "none",
           }}>
-            <span style={{ width: 7, height: 7, borderRadius: "50%", background: hasInputs ? "var(--accent)" : "var(--ink-faint)" }} />
             <span style={{ fontSize: 12.5, color: "var(--ink-dim)" }}>{totalShort}</span>
             <span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", letterSpacing: "-0.005em" }}>
               <AnimatedNumber value={total} format={fmt} />
@@ -1199,69 +1051,15 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
         </div>
       )}
 
-      {/* Three tabs: narrower than four, so each stays a comfortable target
-          without the capsule stretching across a big phone. */}
-      <div className="nsc-dock" style={{ maxWidth: 360, margin: "0 auto", padding: "0 16px 12px", pointerEvents: "auto" }}>
-        <div role="tablist" style={{
-          // A floating capsule of frosted glass, like the iOS tab bar.
-          background: "var(--surface-translucent)",
-          backdropFilter: "blur(20px) saturate(180%)",
-          WebkitBackdropFilter: "blur(20px) saturate(180%)",
-          border: "1px solid var(--glass-edge)",
-          borderRadius: 30,
-          padding: 5,
-          display: "grid",
-          gridTemplateColumns: `repeat(${tabs.length}, 1fr)`,
-          gap: 4,
-          boxShadow: "var(--shadow-float)",
-          position: "relative", isolation: "isolate",
-        }}>
-          {/* One highlight that glides to the active tab. Each column is
-              (100% − padding − gaps) / n wide, so moving by its own width
-              plus one gap lands it on the next tab. */}
-          {activeIndex >= 0 && (
-            <span aria-hidden className="nsc-tab-pill" style={{
-              position: "absolute", top: 5, bottom: 5, left: 5, zIndex: -1,
-              width: `calc((100% - 10px - ${(tabs.length - 1) * 4}px) / ${tabs.length})`,
-              transform: `translateX(calc(${activeIndex} * (100% + 4px)))`,
-              borderRadius: 25, background: "var(--fill)",
-            }} />
-          )}
+      <div className="nsc-dock">
+        <div role="tablist">
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
             return (
-              <button
-                key={t.id}
-                role="tab"
-                aria-selected={active}
-                onClick={() => onTab(t.id)}
-                style={{
-                  display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 3,
-                  padding: "9px 6px 7px",
-                  border: "none",
-                  borderRadius: 25,
-                  background: "transparent",
-                  color: active ? "var(--accent)" : "var(--ink-dim)",
-                  cursor: "pointer",
-                  transition: "background 0.18s, color 0.18s, var(--press)",
-                  position: "relative",
-                  fontFamily: "inherit",
-                }}
-              >
-                {/* Keyed by state, so the icon squashes and springs back
-                    each time its tab is picked. */}
-                <span key={active ? "on" : "off"} className={active ? "nsc-tab-pop" : undefined} style={{ display: "inline-flex" }}><Icon /></span>
-                <span style={{ fontSize: 11, fontWeight: 600, letterSpacing: "0.005em" }}>{t.label}</span>
-                {t.badge > 0 && !active && (
-                  // Keyed by the count, so it pops when a period is saved.
-                  <span key={t.badge} className="mono nsc-pop" style={{
-                    position: "absolute", top: 5, right: "calc(50% - 22px)",
-                    fontSize: 9, fontWeight: 700,
-                    padding: "1px 5px", borderRadius: 999,
-                    background: "var(--accent)", color: "var(--accent-ink)",
-                  }}>{t.badge}</span>
-                )}
+              <button key={t.id} role="tab" aria-selected={active} onClick={() => onTab(t.id)} className="nsc-tab">
+                <Icon filled={active} />
+                <span>{t.label}</span>
               </button>
             );
           })}
@@ -1271,19 +1069,25 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
   );
 }
 
-function HomeIcon() {
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M4 11l8-6.5 8 6.5"/><path d="M6 9.5V20h12V9.5"/><path d="M10 20v-5h4v5"/>
+/* Tab icons: a line drawing, filled in when its tab is the one open. */
+const tabIcon = { width: 24, height: 24, viewBox: "0 0 24 24", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", fill: "none", "aria-hidden": true };
+function HomeIcon({ filled }) {
+  return <svg {...tabIcon}>
+    <path d="M4.5 10.6 12 4.5l7.5 6.1V19a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z" fill={filled ? "currentColor" : "none"} />
+    <path d="M10 20v-5h4v5" stroke={filled ? "var(--bg)" : "currentColor"} />
   </svg>;
 }
-function CrewIcon() {
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M15.5 4.9a3.2 3.2 0 0 1 0 6.2"/><path d="M17.5 14.3c2.1.6 3.5 2.6 3.5 5.2"/>
+function CrewIcon({ filled }) {
+  const fill = filled ? "currentColor" : "none";
+  return <svg {...tabIcon}>
+    <circle cx="9" cy="8.2" r="3.2" fill={fill} /><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5z" fill={fill} />
+    <path d="M15.5 5.1a3.2 3.2 0 0 1 0 6.2" /><path d="M17.5 14.4c2.1.6 3.5 2.6 3.5 5.1" />
   </svg>;
 }
-function HistoryIcon() {
-  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
-    <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/>
+function HistoryIcon({ filled }) {
+  return <svg {...tabIcon}>
+    <rect x="4.5" y="4" width="15" height="16" rx="2.5" fill={filled ? "currentColor" : "none"} />
+    <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" stroke={filled ? "var(--bg)" : "currentColor"} />
   </svg>;
 }
 
