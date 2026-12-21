@@ -36,7 +36,7 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
 
   return (
     <ModalFrame dismiss={dismiss} top label="Templates">
-        <ModalHead eyebrow="Templates" title="Weekly patterns" onClose={close} />
+        <ModalHead title="Weekly templates" onClose={close} />
 
         <div style={{ marginBottom: 14 }}>
           <SegToggle
@@ -50,15 +50,14 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
           <>
             {templates.length === 0 ? (
               <div style={{
-                padding: "28px 16px", textAlign: "center",
-                border: "1px dashed var(--line)", borderRadius: 12,
+                padding: "20px 8px 8px", textAlign: "center",
                 color: "var(--ink-dim)",
               }}>
                 <svg aria-hidden width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: 8 }}>
                   <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>
                 </svg>
-                <div style={{ fontSize: 14, color: "var(--ink)", marginBottom: 6 }}>No templates saved yet</div>
-                <div style={{ fontSize: 12.5, color: "var(--ink-faint)", lineHeight: 1.5, maxWidth: 320, margin: "0 auto 14px" }}>
+                <div style={{ fontSize: 16, fontWeight: 600, color: "var(--ink)", marginBottom: 6 }}>No templates saved yet</div>
+                <div style={{  fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, maxWidth: 320, margin: "0 auto 18px" }}>
                   Fill in a typical week on the calendar, then save it here to reuse in any period.
                 </div>
                 <button onClick={() => setMode("save")} style={primaryBtn()}>Save current week</button>
@@ -92,7 +91,7 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
           </>
         ) : (
           <>
-            <div className="label" style={{ marginBottom: 6 }}>Preview (Sun → Sat from this period)</div>
+            <div className="label" style={{ marginBottom: 6 }}>This period's typical week</div>
             <TemplatePreview dows={extractTemplateFromWeek(currentEntries, period)} />
             <div className="label" style={{ margin: "14px 0 6px" }}>Name</div>
             <input
@@ -100,8 +99,8 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
               onChange={(e) => setNewName(e.target.value)}
               placeholder="e.g. Standard rotation"
               style={{
-                width: "100%", background: "var(--bg-2)", border: "1px solid var(--line)",
-                borderRadius: 10, padding: "10px 12px", color: "var(--ink)", fontSize: 16,
+                width: "100%", background: "var(--fill)", border: "1px solid transparent",
+                borderRadius: 12, padding: "12px 12px", color: "var(--ink)", fontSize: 16,
                 fontFamily: "inherit",
               }}
             />
@@ -120,23 +119,21 @@ function TemplateRow({ t, active, onSelect, onDelete }) {
     <div onClick={onSelect} role="radio" aria-checked={active} tabIndex={0}
       onKeyDown={(e) => { if (e.target === e.currentTarget && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); onSelect(); } }}
       style={{
-      padding: "12px 12px",
-      border: `1px solid ${active ? "var(--ink)" : "var(--line)"}`,
-      borderRadius: 12,
-      background: active ? "var(--bg-2)" : "transparent",
+      padding: "10px 0 14px",
+      borderBottom: "1px solid var(--line-soft)",
       cursor: "pointer",
       display: "flex", flexDirection: "column", gap: 10,
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
         <span style={{
           width: 16, height: 16, borderRadius: "50%",
-          border: `2px solid ${active ? "var(--ink)" : "var(--line)"}`,
-          background: active ? "var(--ink)" : "transparent",
+          border: `2px solid ${active ? "var(--accent)" : "var(--line)"}`,
+          background: active ? "var(--accent)" : "transparent",
           position: "relative",
         }}>
           {active && <span style={{ position: "absolute", inset: 3, borderRadius: "50%", background: "var(--bg-1)" }} />}
         </span>
-        <span style={{ fontSize: 14, fontWeight: 600, flex: 1 }}>{t.name}</span>
+        <span style={{ fontSize: 15, fontWeight: 600, flex: 1 }}>{t.name}</span>
         <button onClick={async (e) => {
           e.stopPropagation();
           if (await askConfirm({ title: `Delete "${t.name}"?`, body: "Shifts already on your calendar aren't affected.", confirmLabel: "Delete", danger: true })) onDelete();
@@ -158,13 +155,12 @@ function TemplatePreview({ dows, small }) {
         return (
           <div key={dow} style={{
             padding: small ? 4 : 6,
-            background: has ? "var(--bg-2)" : "transparent",
-            border: `1px solid ${has ? "var(--line)" : "var(--line-soft)"}`,
-            borderRadius: 6,
+            background: has ? "var(--fill)" : "transparent",
+            borderRadius: 8,
             display: "flex", flexDirection: "column", gap: 2,
             minHeight: small ? 40 : 50,
           }}>
-            <div className="mono" style={{ fontSize: small ? 9 : 10, color: "var(--ink-faint)", textAlign: "center" }}>{DAY_NAMES[dow]}</div>
+            <div className="mono" style={{ fontSize: small ? 10.5 : 11.5, color: "var(--ink-faint)", textAlign: "center" }}>{DAY_NAMES[dow]}</div>
             <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, justifyContent: "flex-end" }}>
               {t?.am7 && <div style={{ height: 4, background: "var(--am)", borderRadius: 2 }} />}
               {t?.pm3 && <div style={{ height: 4, background: "var(--sp1)", borderRadius: 2 }} />}

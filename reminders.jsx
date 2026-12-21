@@ -245,7 +245,7 @@ function ReminderSwitch({ on, busy, disabled, onChange, label }) {
   return (
     <button role="switch" aria-checked={on} aria-label={label} aria-busy={busy || undefined} disabled={disabled} onClick={onChange} style={{
       position: "relative", width: 51, height: 31, flexShrink: 0, padding: 0, border: "none", borderRadius: 999,
-      background: on ? "var(--ok)" : "color-mix(in oklab, var(--ink) 18%, transparent)",
+      background: on ? "var(--switch-on)" : "color-mix(in oklab, var(--ink) 18%, transparent)",
       opacity: disabled ? 0.45 : busy ? 0.7 : 1, cursor: disabled ? "default" : "pointer",
       transition: "background 0.25s, opacity 0.2s",
     }}>
@@ -277,14 +277,13 @@ function RemindersCard({ reminders: r, onCloud }) {
   else detail = "A notification an hour before each shift, from your rotation and the shifts you log.";
   return (
     <div style={{
-      padding: "12px 14px", marginBottom: 14, borderRadius: 12,
-      background: "var(--bg-2)", border: "1px solid var(--line)",
+      padding: "13px 0", borderBottom: "1px solid var(--line-soft)",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
         <span style={{ color: r.on ? "var(--ok)" : "var(--ink-dim)", display: "inline-flex", flexShrink: 0, transition: "color 0.25s" }}><BellGlyph /></span>
         <span style={{ minWidth: 0, flex: 1 }}>
-          <span style={{ display: "block", fontSize: 14, fontWeight: 600 }}>Shift reminders</span>
-          <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>{detail}</span>
+          <span style={{ display: "block", fontSize: 15, fontWeight: 500 }}>Shift reminders</span>
+          <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>{detail}</span>
         </span>
         <ReminderSwitch label="Shift reminders" on={r.on} busy={r.busy}
           disabled={!ready && !r.on} onChange={() => (r.on ? r.disable() : r.enable())} />

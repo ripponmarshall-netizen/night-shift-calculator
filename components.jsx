@@ -6,9 +6,9 @@ function Card({ children, style, id }) {
     <section id={id} style={{
       background: "var(--bg-1)",
       border: "1px solid var(--card-edge)",
-      borderRadius: 20,
-      padding: 18,
-      marginBottom: 14,
+      borderRadius: 18,
+      padding: 20,
+      marginBottom: 12,
       ...style,
     }}>{children}</section>
   );
@@ -16,10 +16,10 @@ function Card({ children, style, id }) {
 
 function SectionHead({ title, subtitle, right }) {
   return (
-    <div style={{ marginBottom: 12, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+    <div style={{ marginBottom: 16, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: "-0.01em" }}>{title}</div>
-        {subtitle && <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>{subtitle}</div>}
+        <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.015em" }}>{title}</div>
+        {subtitle && <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>{subtitle}</div>}
       </div>
       {right}
     </div>
@@ -38,15 +38,15 @@ function Row({ label, value, muted, faint, top, onClick, formula }) {
       title={interactive ? "Tap to see calculation" : undefined}
       style={{
         display: "flex", justifyContent: "space-between", alignItems: "baseline", gap: 8,
-        width: "100%", padding: "6px 0", margin: 0,
-        background: "transparent", border: "none", borderBottom: "1px dashed var(--line-soft)",
+        width: "100%", padding: "7px 0", margin: 0,
+        background: "transparent", border: "none",
         color: "inherit", font: "inherit", textAlign: "left",
         cursor: interactive ? "pointer" : "default",
       }}
     >
       <span style={{ fontSize: 13.5, color: faint ? "var(--ink-faint)" : "var(--ink-dim)", display: "flex", alignItems: "center", gap: 6 }}>
         {label}
-        {interactive && <span style={{ fontSize: 10, color: "var(--ink-faint)", opacity: 0.7 }}>ƒ</span>}
+        {interactive && <span style={{ fontSize: 11, fontStyle: "italic", color: "var(--ink-faint)" }}>ƒ</span>}
       </span>
       <span className="mono" style={{ fontSize: 13.5, color: faint ? "var(--ink-faint)" : "var(--ink)" }}>{value}</span>
     </Tag>
@@ -55,7 +55,7 @@ function Row({ label, value, muted, faint, top, onClick, formula }) {
 
 function Sub({ label, value }) {
   return (
-    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "10px 12px", marginTop: 6, borderRadius: 8, background: "var(--bg-2)" }}>
+    <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "10px 0 4px", marginTop: 4, borderTop: "1px solid var(--line-soft)" }}>
       <span style={{ fontSize: 13, fontWeight: 500 }}>{label}</span>
       <span className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{value}</span>
     </div>
@@ -99,7 +99,7 @@ function SegToggle({ options, value, onChange, small, full, wrap, fit }) {
         <span aria-hidden className="nsc-seg-pill" style={{
           position: "absolute", left: 0, top: 0, zIndex: -1,
           width: pill.w, height: pill.h, borderRadius: 8, background: "var(--seg-pill)",
-          boxShadow: "0 3px 8px rgba(0,0,0,0.12), 0 3px 1px rgba(0,0,0,0.04)",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.16)",
           transform: `translate(${pill.x}px, ${pill.y}px)`,
         }} />
       )}
@@ -125,30 +125,29 @@ function SegToggle({ options, value, onChange, small, full, wrap, fit }) {
   );
 }
 
-/* 44px: Apple's minimum comfortable tap target. A round gray button, as
-   iOS draws toolbar and close buttons. */
+/* 44px: Apple's minimum comfortable tap target. Just the mark, no disc
+   behind it. */
 function iconBtn() {
   return {
     width: 44, height: 44, borderRadius: 999,
-    background: "var(--fill)", border: "1px solid transparent",
-    color: "var(--ink)", cursor: "pointer",
+    background: "transparent", border: "1px solid transparent",
+    color: "var(--ink-dim)", cursor: "pointer",
     display: "inline-flex", alignItems: "center", justifyContent: "center",
     fontSize: 16, fontFamily: "inherit",
   };
 }
 function primaryBtn() {
   return {
-    padding: "10px 16px", borderRadius: 12, border: "none",
-    background: "var(--ink)", color: "var(--bg-1)",
-    fontWeight: 600, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit",
+    padding: "12px 18px", borderRadius: 12, border: "none",
+    background: "var(--accent)", color: "var(--accent-ink)",
+    fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit",
   };
 }
 function ghostBtn() {
   return {
-    padding: "10px 14px", borderRadius: 12,
-    // A gray (not outlined) button, as iOS draws secondary actions.
+    padding: "12px 16px", borderRadius: 12,
     border: "1px solid transparent", background: "var(--fill)",
-    color: "var(--ink)", fontSize: 13, cursor: "pointer", fontWeight: 500, fontFamily: "inherit",
+    color: "var(--ink)", fontSize: 14, cursor: "pointer", fontWeight: 500, fontFamily: "inherit",
   };
 }
 /* Underlined text button (inline links, Change / Hide toggles). */
@@ -156,7 +155,7 @@ function linkBtn(fontSize = "inherit") {
   return {
     background: "transparent", border: "none", padding: 0, color: "var(--ink-dim)",
     fontSize, cursor: "pointer", fontFamily: "inherit",
-    textDecoration: "underline", textUnderlineOffset: 3,
+    textDecoration: "underline", textDecorationColor: "var(--line)", textUnderlineOffset: 3,
   };
 }
 function accentBtn() {
@@ -377,8 +376,10 @@ function countUpNow() {
    Each frame writes the text straight into the page rather than through
    React: a count is many frames, and a render per frame (for every number
    counting at once) was most of the cost of opening a screen. */
-function AnimatedNumber({ value, format, durationMs = 350, from }) {
+function AnimatedNumber({ value, format, durationMs = 350, from, cents }) {
   const ref = useRefC(null);
+  // cents: money whose ".64" is set smaller, in a span of its own.
+  const centsRef = useRefC(null);
   // What's on screen now; null until the first count is set up.
   const shown = useRefC(null);
   const raf = useRefC(0);
@@ -388,7 +389,9 @@ function AnimatedNumber({ value, format, durationMs = 350, from }) {
     const put = (v) => {
       shown.current = v;
       // Into React's own text node, so React keeps track of it.
-      if (el && el.firstChild) el.firstChild.nodeValue = format(v);
+      const text = format(v), c = centsRef.current;
+      if (el && el.firstChild) el.firstChild.nodeValue = c ? text.slice(0, -3) : text;
+      if (c && c.firstChild) c.firstChild.nodeValue = text.slice(-3);
     };
     const start = shown.current != null ? shown.current : from != null && countUpNow() ? from : value;
     cancelAnimationFrame(raf.current);
@@ -415,7 +418,7 @@ function AnimatedNumber({ value, format, durationMs = 350, from }) {
   // React's own text is always the target; the frames above overwrite it
   // while counting. A re-render with the same value changes nothing, so
   // it never interrupts a count.
-  return <span ref={ref} className="mono">{format(value)}</span>;
+  return <span className="mono"><span ref={ref}>{cents ? format(value).slice(0, -3) : format(value)}</span>{cents && <span ref={centsRef} className="is-cents">{format(value).slice(-3)}</span>}</span>;
 }
 
 /* ChartTip — the one hover/focus readout for History's charts. Value first
@@ -465,18 +468,18 @@ function useChartCursor(count, valid = () => true) {
 }
 
 /* PAY_PARTS — the three parts every total splits into, in the same order
-   and colours on Home and History. */
+   and colours on Home and History. Their own colours, not the shifts'. */
 const PAY_PARTS = [
-  { key: "allow", label: "Allowance", field: "allowanceSubtotal", color: "var(--sp1)" },
-  { key: "base", label: "Base", field: "baseSubtotal", color: "var(--am)" },
-  { key: "extra", label: "Extra", field: "extraSubtotal", color: "var(--sp2)" },
+  { key: "allow", label: "Allowance", field: "allowanceSubtotal", color: "var(--part-allow)" },
+  { key: "base", label: "Base", field: "baseSubtotal", color: "var(--part-base)" },
+  { key: "extra", label: "Extra", field: "extraSubtotal", color: "var(--part-extra)" },
 ];
 
 /* SplitBar — a total as one stacked bar of its parts. Parts are split by a
    2px surface gap (no strokes), the bar reveals left to right on mount and
    each part slides to its new share when the numbers change. `focus` dims
    every part but that one; onFocusPart reports the part under the pointer. */
-function SplitBar({ totals, focus, onFocusPart, height = 8, delay = 0.3 }) {
+function SplitBar({ totals, focus, onFocusPart, height = 6, delay = 0.3 }) {
   const parts = PAY_PARTS.map((p) => ({ ...p, value: Math.max(0, Number(totals?.[p.field]) || 0) }));
   const shown = parts.filter((p) => p.value > 0);
   return (
@@ -521,7 +524,7 @@ function useFoldAway(onRemove, ms = 220) {
 /* AnimatedRow — one row of a list: rises in a beat after the row above it and
    folds away when `leaving`. The gap below it lives inside the fold, so it
    closes too. */
-function AnimatedRow({ index = 0, leaving, gap = 8, children }) {
+function AnimatedRow({ index = 0, leaving, gap = 0, children }) {
   return (
     <div className={"nsc-row" + (leaving ? " is-leaving" : "")}>
       <div>
@@ -602,9 +605,8 @@ function ToastHost() {
     }}>
       <div key={toast.id} className={"nsc-toast" + (toast.leaving ? " is-leaving" : "")} style={{
         background: "var(--surface-translucent)",
-        backdropFilter: "blur(20px) saturate(180%)", WebkitBackdropFilter: "blur(20px) saturate(180%)",
         border: "1px solid var(--glass-edge)",
-        color: "var(--ink)", borderRadius: 999, padding: toast.action ? "6px 6px 6px 16px" : "10px 16px", fontSize: 13,
+        color: "var(--ink)", borderRadius: 14, padding: toast.action ? "6px 6px 6px 16px" : "12px 16px", fontSize: 13.5,
         boxShadow: "var(--shadow-float)", maxWidth: 420,
         display: "flex", alignItems: "center", gap: 12,
         pointerEvents: toast.action && !toast.leaving ? "auto" : "none",
@@ -612,7 +614,7 @@ function ToastHost() {
         <span>{toast.message}</span>
         {toast.action && (
           <button onClick={act} style={{
-            border: "none", borderRadius: 999, padding: "8px 14px", minHeight: 36,
+            border: "none", borderRadius: 10, padding: "8px 14px", minHeight: 36,
             background: "var(--accent)", color: "var(--accent-ink)",
             fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
           }}>{toast.action.label}</button>
@@ -828,10 +830,10 @@ function ModalHead({ eyebrow, title, onClose, children }) {
     <div style={{ display: "flex", alignItems: eyebrow || children ? "flex-start" : "center", justifyContent: "space-between", gap: 12, marginBottom: 14 }}>
       <div style={{ minWidth: 0 }}>
         {eyebrow && <div className="label">{eyebrow}</div>}
-        <div style={{ fontSize: eyebrow ? 17 : 18, fontWeight: 600, marginTop: eyebrow ? 2 : 0 }}>{title}</div>
+        <div style={{ fontSize: 19, fontWeight: 650, letterSpacing: "-0.015em", lineHeight: 1.25, marginTop: eyebrow ? 2 : 0 }}>{title}</div>
         {children}
       </div>
-      <button onClick={onClose} style={{ ...iconBtn(), flexShrink: 0, color: "var(--ink-dim)" }} aria-label="Close"><XIcon /></button>
+      <button onClick={onClose} style={{ ...iconBtn(), flexShrink: 0, margin: "-8px -12px -8px 0" }} aria-label="Close"><XIcon /></button>
     </div>
   );
 }
@@ -898,13 +900,13 @@ function stepDay(key, delta, period, open) {
 /* PeriodNav — the pay period with previous / next buttons (Home and Watch). */
 function PeriodNav({ period, onShift, style }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6, ...style }}>
+    <div style={{ display: "flex", alignItems: "center", ...style }}>
       <div style={{ flex: 1, minWidth: 0 }}>
         <div className="label">Pay period</div>
-        <div style={{ fontSize: 16, fontWeight: 600, marginTop: 2 }}>{periodLabel(period)}</div>
+        <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: "-0.01em", marginTop: 1 }}>{periodLabel(period)}</div>
       </div>
       <button onClick={() => onShift(-1)} style={iconBtn()} aria-label="Previous period"><ChevronIcon dir="left" /></button>
-      <button onClick={() => onShift(1)} style={iconBtn()} aria-label="Next period"><ChevronIcon /></button>
+      <button onClick={() => onShift(1)} style={{ ...iconBtn(), marginRight: -12 }} aria-label="Next period"><ChevronIcon /></button>
     </div>
   );
 }
@@ -914,9 +916,9 @@ function PeriodNav({ period, onShift, style }) {
 function ChoiceCard({ active, onClick, title, detail, color }) {
   return (
     <button onClick={onClick} aria-pressed={active} style={{
-      padding: "12px 14px", borderRadius: 12, textAlign: "left", cursor: "pointer", fontFamily: "inherit",
-      background: active ? "color-mix(in oklab, var(--accent) 12%, var(--bg-2))" : "var(--bg-2)",
-      border: `1.5px solid ${active ? "var(--accent)" : "transparent"}`,
+      padding: "14px", borderRadius: 12, textAlign: "left", cursor: "pointer", fontFamily: "inherit",
+      background: "transparent",
+      border: `1.5px solid ${active ? "var(--accent)" : "var(--line)"}`,
       color: "var(--ink)", display: "flex", flexDirection: "column", gap: 4,
       transition: "background 0.15s, border-color 0.15s, var(--press)",
     }}>
@@ -930,7 +932,7 @@ function ChoiceCard({ active, onClick, title, detail, color }) {
 }
 
 /* DutySummary — leave, orderly and exchange shifts for a period's totals, as
-   one row of chips plus a line on what each kind did to pay. Nothing when
+   a line for each kind plus what it did to pay. Nothing when
    there are none (or for a legacy snapshot). bare: no box or heading, for
    inside a fold-out row that already names it (Home). */
 function DutySummary({ totals, style, bare }) {
@@ -950,7 +952,7 @@ function DutySummary({ totals, style, bare }) {
     Number(d.exchangeFor) > 0 && "Exchange for shifts (covering someone else) are paid in full.",
   ].filter(Boolean);
   return (
-    <div style={bare ? { padding: "4px 0 2px", ...style } : { padding: "10px 12px", borderRadius: 12, background: "var(--bg-2)", border: "1px solid var(--line-soft)", ...style }}>
+    <div style={bare ? { padding: "4px 0 2px", ...style } : { paddingTop: 14, borderTop: "1px solid var(--line-soft)", ...style }}>
       {(!bare || hoursNote.length > 0) && (
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
           {!bare && <span className="label">Leave & duties</span>}
@@ -961,21 +963,9 @@ function DutySummary({ totals, style, bare }) {
           )}
         </div>
       )}
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
-        {kinds.map((k) => {
-          const pay = DUTY_TYPES[k].pay;
-          return (
-            <span key={k} style={{
-              fontSize: 12, padding: "3px 9px", borderRadius: 999,
-              color: pay === "none" ? "var(--ink-dim)" : "var(--ink)",
-              border: `1px ${pay === "hours" ? "dashed" : pay === "none" ? "dotted" : "solid"} ${pay === "none" ? "var(--ink-faint)" : "var(--line)"}`,
-              background: bare ? "var(--bg-2)" : "var(--bg-1)",
-            }}>
-              {DUTY_TYPES[k].label} <span className="mono" style={{ fontWeight: 700 }}>× {d[k]}</span>
-            </span>
-          );
-        })}
-      </div>
+      {kinds.map((k) => (
+        <Row key={k} label={DUTY_TYPES[k].label} value={`× ${d[k]}`} />
+      ))}
       {notes.map((n) => (
         <div key={n} style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.45 }}>{n}</div>
       ))}
@@ -1061,28 +1051,25 @@ function JfbLogo({ size = 16, style }) {
   );
 }
 
-/* AppFooter — the one footnote every screen ends with, so the disclaimer,
-   credit and contact read the same everywhere. The rates line shows when
-   Settings can be opened from it; About is left out on the About screen. */
+/* AppFooter — the one footnote every screen ends with, so the disclaimer
+   and contact read the same everywhere. The rates line shows when Settings
+   can be opened from it; About is left out on the About screen, which has
+   the credit and the full disclaimers. */
 function AppFooter({ ratesEffective, onOpenSettings, onAbout }) {
   const link = linkBtn();
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Night Shift Calculator")}`;
   return (
-    <footer className="nsc-footer" style={{ maxWidth: 560, margin: "0 auto", padding: "6px 20px 0", textAlign: "center", fontSize: 12, color: "var(--ink-faint)", lineHeight: 1.7 }}>
-      {ratesEffective && onOpenSettings && (
-        <div>{ratesEffective} · <button onClick={onOpenSettings} style={link}>Edit rates</button></div>
-      )}
-      <div>Estimate only. Check against your pay slip.</div>
+    <footer className="nsc-footer" style={{ maxWidth: 560, margin: "0 auto", padding: "10px 20px 0", textAlign: "center", fontSize: 12.5, color: "var(--ink-faint)", lineHeight: 1.6 }}>
+      <div>Estimate only. Check it against your pay slip.</div>
       <div>
-        <JfbLogo size={16} style={{ marginRight: 6, verticalAlign: "-3px" }} />
-        Unofficial app, not endorsed by the Jamaica Fire Brigade.
+        <JfbLogo size={14} style={{ marginRight: 6, verticalAlign: "-2px" }} />
+        Unofficial. Not endorsed by the Jamaica Fire Brigade.
       </div>
-      <div>Questions or issues? <a href={mailto} style={link}>{CONTACT_EMAIL}</a></div>
-      <div>{APP_CREDIT}</div>
-      <div>
-        v{APP_VERSION}
-        {onAbout && <> · <button onClick={onAbout} style={link}>About</button></>}
-        {" · "}<a href={GUIDE_URL} style={link}>Welcome guide</a>
+      <div style={{ marginTop: 8, display: "flex", justifyContent: "center", flexWrap: "wrap", gap: "2px 16px" }}>
+        {ratesEffective && onOpenSettings && <button onClick={onOpenSettings} title={ratesEffective} style={link}>Rates</button>}
+        <button onClick={onAbout} style={link}>How to use</button>
+        <a href={mailto} style={link}>Contact</a>
+        <span className="mono">v{APP_VERSION}</span>
       </div>
     </footer>
   );

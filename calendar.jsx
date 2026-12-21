@@ -28,6 +28,7 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
   // Legend entries only for what this period actually shows.
   const anyHoliday = days.some((d) => { const e = entries[ymd(d)]; return e?.holiday == null ? isJamaicaHoliday(d) : e.holiday; });
   const leaveCount = totals.leaveShifts || 0;
+  const leaveCodes = LEAVE_KEYS.filter((k) => totals.duties?.[k] > 0).map((k) => DUTY_TYPES[k].code);
   const orderlyCount = totals.duties?.orderly || 0;
   const exchForCount = totals.duties?.exchangeFor || 0;
   const exchLeaveCount = totals.exchangedShifts || 0;
@@ -90,18 +91,18 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
               style={{
                 "--i": leadBlanks + di,
                 position: "relative",
-                minHeight: 54,
-                borderRadius: 11,
+                minHeight: 58,
+                borderRadius: 10,
+                // No box round a day: the chips are the calendar. An outline
+                // only while copying, or when the roster check points here.
                 border: `1px solid ${
                   isClipboardSource ? "var(--accent)"
-                  : isPasteTarget ? "color-mix(in oklab, var(--accent) 50%, var(--line-soft))"
-                  : isHighlighted ? "var(--warn)"
-                  : has ? "var(--line)" : "var(--line-soft)"
+                  : isPasteTarget ? "var(--line)"
+                  : isHighlighted ? "var(--warn)" : "transparent"
                 }`,
-                background: isClipboardSource ? "color-mix(in oklab, var(--accent) 18%, transparent)"
-                  : has ? "var(--bg-2)" : "transparent",
+                background: isClipboardSource ? "var(--fill)" : "transparent",
                 color: "var(--ink)",
-                padding: "4px 3px 4px",
+                padding: "4px 1px",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "stretch",
@@ -115,18 +116,18 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
                 userSelect: "none",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", padding: "0 2px" }}>
-                <TodayDate date={d} today={isToday} />
-                {isHol && <span title={holidayName(d) || "Holiday"} style={{ width: 6, height: 6, borderRadius: "50%", background: "var(--holiday)" }} />}
+              <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", minHeight: 20 }}>
+                <TodayDate date={d} today={isToday} size={12.5} />
+                {isHol && <span title={holidayName(d) || "Holiday"} style={{ position: "absolute", left: "calc(50% + 11px)", top: 2, width: 5, height: 5, borderRadius: "50%", background: "var(--holiday)" }} />}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1, justifyContent: "center" }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
                 {SHIFTS.filter((s) => e?.[s.k]).map((s) => (
                   <ShiftChip key={s.k} label={s.label} color={s.color} extra={extras.includes(s.k)} duty={shiftDuty(e, s.k)} long={mode === "advanced" && e.dist?.[s.k] === "L"} />
                 ))}
-                {isOff && <span style={{ fontSize: 10.5, color: "var(--ink-faint)", textAlign: "center" }}>Off</span>}
+                {isOff && <span style={{ fontSize: 11, lineHeight: "18px", color: "var(--ink-faint)", textAlign: "center" }}>Off</span>}
               </div>
               {(partial || holidayHrs > 0) && (
-                <div className="mono" style={{ fontSize: 9, color: "var(--ink-faint)", textAlign: "right", paddingRight: 2, whiteSpace: "nowrap" }}>
+                <div className="mono" style={{ fontSize: 10, color: "var(--ink-faint)", textAlign: "center", whiteSpace: "nowrap" }}>
                   {/* Compact (13h40) so a cell never wraps it on a narrow phone. */}
                   {inMinutes(totals.rates) ? fmtHMc(hours) : `${fmtH0(hours)}h`}{holidayHrs > 0 ? "*" : ""}
                 </div>
@@ -136,49 +137,39 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
         })}
       </div>
 
-      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 14px", padding: compact ? "10px 0 0" : "10px 16px 14px", borderTop: "1px solid var(--line-soft)", alignItems: "center" }}>
-        <Legend color="var(--am)" label="7AM" />
-        <Legend color="var(--sp1)" label="3PM" />
-        <Legend color="var(--sp2)" label="10PM" />
-        {anyStraightDay && <Legend color="var(--sd)" label="Straight Day (SD)" />}
-        {stats.extra > 0 && <Legend color="var(--extra)" label="Extra" />}
-        {anyHoliday && <Legend color="var(--holiday)" label="Holiday" dot />}
-        {leaveCount > 0 && <Legend outline label="Leave" />}
+      <div style={{ display: "flex", flexWrap: "wrap", gap: "8px 14px", padding: compact ? "4px 0 0" : "4px 20px 18px", alignItems: "center" }}>
+        {/* The chips name their own shift, so only what isn't written out
+            needs a key. */}
+        {stats.extra > 0 && <Legend code="+" extra label="Extra shift" />}
+        {anyHoliday && <Legend color="var(--holiday)" label="Public holiday" />}
+        {totals.holidayHours > 0 && <Legend code="*" label="Holiday hours, paid ×2" />}
+        {anyStraightDay && <Legend code="SD" label="Straight Day" />}
+        {leaveCodes.length > 0 && <Legend code={leaveCodes.join(" ")} label="Leave" />}
         {orderlyCount > 0 && <Legend code="ORD" label="Orderly" />}
         {exchForCount > 0 && <Legend code="EXF" label="Exchange for" />}
-        {exchLeaveCount > 0 && <Legend dotted label="Exchange leave" />}
+        {exchLeaveCount > 0 && <Legend code="EXL" label="Exchange leave" />}
         {/* The counts are in the card's header (and Home's pay card). */}
-        {!compact && shiftCount > 0 && <div style={{ fontSize: 12, color: "var(--ink-faint)", marginLeft: "auto" }}>Hold a day to copy it</div>}
+        {!compact && shiftCount > 0 && <div style={{ fontSize: 12, color: "var(--ink-faint)" }}>Hold a day to copy it</div>}
       </div>
-
-      {(totals.holidayHours > 0 || anyStraightDay || leaveCount > 0 || exchForCount > 0 || exchLeaveCount > 0) && (
-        <div style={{ fontSize: 11.5, color: "var(--ink-faint)", padding: compact ? "6px 0 0" : "0 16px 12px", lineHeight: 1.5 }}>
-          {totals.holidayHours > 0 && <div>* includes holiday hours (paid ×2)</div>}
-          {anyStraightDay && <div>SD Straight Day: 8:30AM to 4:30PM, hours only (no SP1, SP2, meal or taxi). Overtime after it counts in the day's hours.</div>}
-          {leaveCount > 0 && <div>Leave (VL vacation · DL departmental · SL sick · TO time off): hours count, no allowances.</div>}
-          {exchForCount > 0 && <div>EXF exchange for: covering someone's shift, paid as normal.</div>}
-          {exchLeaveCount > 0 && <div>EXL exchange leave: someone covers your shift, no hours or allowances.</div>}
-        </div>
-      )}
     </>
   );
 
   if (compact) return grid;
 
-  const tool = { ...ghostBtn(), padding: "8px 6px", fontSize: 12.5, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 6, whiteSpace: "nowrap", minWidth: 0 };
+  const tool = { ...ghostBtn(), padding: "10px 6px", fontSize: 13, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, whiteSpace: "nowrap", minWidth: 0 };
   const extra = stats.extra;
   return (
     // Scrolled to from "Show me the calendar": lands below the sticky header.
     <Card id="calendar-section" style={{ padding: 0, overflow: "hidden", scrollMarginTop: "calc(var(--safe-top) + 80px)" }}>
       <button onClick={onToggle} aria-expanded={open} className="nsc-fold-btn" style={{
-        display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "16px 16px 12px",
+        display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "18px 20px 14px",
         background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
         textAlign: "left", fontFamily: "inherit",
       }}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 16, fontWeight: 600, letterSpacing: "-0.01em" }}>Your shifts</span>
+          <span style={{ display: "block", fontSize: 17, fontWeight: 600, letterSpacing: "-0.015em" }}>Your shifts</span>
           {/* What the grid holds, so a folded calendar still says it. */}
-          <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>
+          <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>
             {shiftCount > 0 ? <>
               <span className="mono">{shiftCount}</span> shift{shiftCount === 1 ? "" : "s"} · <span className="mono">{fmtDur(totals.totalHours, totals.rates)}</span>
               {extra > 0 && <> · <span className="mono" style={{ color: "var(--extra)" }}>{extra} extra</span></>}
@@ -190,7 +181,7 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
       </button>
 
       <Collapse open={open}>
-      <div style={{ padding: "0 16px 12px", display: "grid", gridTemplateColumns: onSetup ? "repeat(3, minmax(0, 1fr))" : "repeat(2, minmax(0, 1fr))", gap: 8 }}>
+      <div style={{ padding: "0 20px 12px", display: "grid", gridTemplateColumns: onSetup ? "repeat(3, minmax(0, 1fr))" : "repeat(2, minmax(0, 1fr))", gap: 8 }}>
         <button onClick={onAutofill} style={tool}>
           <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>
@@ -216,9 +207,8 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
       {clipboard && (
         <div style={{
           margin: "0 16px 10px", padding: "8px 12px",
-          background: "color-mix(in oklab, var(--accent) 14%, transparent)",
-          border: "1px solid color-mix(in oklab, var(--accent) 40%, transparent)",
-          borderRadius: 10,
+          background: "var(--fill)",
+          borderRadius: 12,
           display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap",
         }}>
           <span style={{ fontSize: 13, color: "var(--ink)", flex: 1 }}>
@@ -234,31 +224,22 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
       <div key={opens}>{grid}</div>
 
       {hasRotationIn(rotationAnchor, period) && (
-        <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 16px 12px", borderTop: "1px solid var(--line-soft)", fontSize: 12.5, color: "var(--ink-dim)" }}>
-          <span style={{ flex: 1 }}>Rotation saved: 7AM → 3PM → 10PM → Off.{rotationChangesIn(rotationAnchor, period).map((r) => (
+        <div style={{ display: "flex", alignItems: "baseline", gap: 12, margin: "0 20px", padding: "14px 0", borderTop: "1px solid var(--line-soft)", fontSize: 13, lineHeight: 1.5, color: "var(--ink-dim)" }}>
+          <span style={{ flex: 1 }}>Rotation 7AM → 3PM → 10PM → Off.{rotationChangesIn(rotationAnchor, period).map((r) => (
             <React.Fragment key={r.from}> {r.anchor ? "Changes" : "Stops"} on {fmtDate(fromYmd(r.from), { weekday: "short", month: "short", day: "numeric" })}.</React.Fragment>
-          ))} Shifts outside it show as <span style={{ color: "var(--extra)", fontWeight: 600 }}>extra</span> (overtime) unless you switch that off in the day.</span>
+          ))} Shifts outside it count as <span style={{ color: "var(--extra)", fontWeight: 600 }}>extra</span>.</span>
           <button onClick={onClearRotation} style={{ ...linkBtn(), whiteSpace: "nowrap" }}>Stop</button>
         </div>
       )}
 
       {periodHolidays.length > 0 && (
-        <div style={{ padding: "10px 16px 14px", borderTop: "1px solid var(--line-soft)" }}>
-          <div className="label" style={{ marginBottom: 8 }}>Public holidays this period</div>
-          <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-            {periodHolidays.map((h) => (
-              <span key={h.date.toISOString()} style={{
-                fontSize: 12,
-                padding: "3px 8px",
-                background: "color-mix(in oklab, var(--holiday) 14%, transparent)",
-                border: "1px solid color-mix(in oklab, var(--holiday) 40%, transparent)",
-                color: "var(--holiday)",
-                borderRadius: 999,
-              }}>
-                {monthName(h.date.getMonth())} {h.date.getDate()} · {h.name}
-              </span>
-            ))}
-          </div>
+        <div style={{ margin: "0 20px", padding: "14px 0 18px", borderTop: "1px solid var(--line-soft)", display: "grid", gap: 4, fontSize: 13 }}>
+          {periodHolidays.map((h) => (
+            <div key={h.date.toISOString()} style={{ display: "flex", justifyContent: "space-between", gap: 12 }}>
+              <span style={{ color: "var(--ink-dim)" }}>{h.name}</span>
+              <span className="mono" style={{ color: "var(--holiday)" }}>{monthName(h.date.getMonth())} {h.date.getDate()}</span>
+            </div>
+          ))}
         </div>
       )}
       </Collapse>
@@ -266,16 +247,15 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
   );
 }
 
-/* One shift on a calendar day: a labelled chip, so colour is never the only
-   cue. Extra (overtime) shifts use the extra colour and a "+".
-   Leave shows as a dashed outline with its code (VL, DL, SL, TO), since it
-   earns no allowance; exchange leave (EXL) as a faint dotted outline, since
-   it isn't worked at all. Orderly (ORD) and exchange for (EXF) are worked
-   shifts: solid chips with their code. */
+/* One shift on a calendar day: its name on a tint of its colour, so colour
+   is never the only cue. Extra (overtime) shifts are the one solid chip, in
+   amber with a "+". Leave is its code (VL, DL, SL, TO) on plain gray, since
+   it earns no allowance; exchange leave (EXL) is struck out, since it isn't
+   worked at all. Orderly (ORD) and exchange for (EXF) are worked shifts:
+   their code in the shift's colour. */
 function ShiftChip({ label, color, extra, long, duty }) {
-  const bg = extra ? "var(--extra)" : color;
   const pay = duty ? DUTY_TYPES[duty].pay : "full";
-  const outline = pay !== "full";
+  const off = pay !== "full";
   const text = duty ? DUTY_TYPES[duty].code : (extra ? "+" : "") + label;
   // "+10PM" is a character wider than any other chip, so it gets a touch
   // smaller and tighter, or it clips to "+10P" on phones under ~360px.
@@ -285,27 +265,27 @@ function ShiftChip({ label, color, extra, long, duty }) {
       position: "relative", display: "block", textAlign: "center",
       // Shrinks a little on 320px phones so "10PM" fits a seventh of the width.
       fontSize: wide ? "clamp(8px, 2.5vw, 10.5px)" : "clamp(9px, 2.9vw, 10.5px)",
-      fontWeight: 700, lineHeight: outline ? "14px" : "16px", letterSpacing: wide ? "-0.06em" : "-0.03em",
-      borderRadius: 4,
-      background: pay === "hours" ? `color-mix(in oklab, ${bg} 16%, transparent)` : pay === "none" ? "transparent" : bg,
-      border: pay === "hours" ? `1px dashed ${bg}` : pay === "none" ? "1px dotted var(--ink-faint)" : "none",
-      color: pay === "hours" ? "var(--ink)" : pay === "none" ? "var(--ink-faint)" : "var(--chip-ink)",
+      fontWeight: 650, lineHeight: "18px", letterSpacing: wide ? "-0.05em" : "-0.02em",
+      borderRadius: 5,
+      background: off ? "var(--fill)" : extra ? "var(--extra-fill)" : `color-mix(in oklab, ${color} var(--tint), transparent)`,
+      color: pay === "hours" ? "var(--ink-dim)" : pay === "none" ? "var(--ink-faint)" : extra ? "var(--extra-fill-ink)" : color,
+      textDecoration: pay === "none" ? "line-through" : "none",
       overflow: "hidden", whiteSpace: "nowrap",
     }}>
-      {long && !outline && <span aria-hidden style={{ position: "absolute", inset: 0, background: "repeating-linear-gradient(45deg, transparent 0 3px, rgba(0,0,0,0.22) 3px 4.5px)" }} />}
+      {long && !off && <span aria-hidden style={{ position: "absolute", inset: 0, opacity: 0.22, background: "repeating-linear-gradient(45deg, transparent 0 3px, currentColor 3px 4px)" }} />}
       <span style={{ position: "relative" }}>{text}</span>
     </span>
   );
 }
 
-/* The day number; today's gets an accent pill so "where am I in the period"
+/* The day number; today's gets a solid pill so "where am I in the period"
    is answered at a glance. */
 function TodayDate({ date, today, size = 11 }) {
   return (
     <span className="mono" style={today ? {
-      fontSize: size, fontWeight: 700, lineHeight: 1.3, padding: "0 5px", borderRadius: 999,
-      background: "var(--accent)", color: "var(--accent-ink)", alignSelf: "flex-start",
-    } : { fontSize: size, fontWeight: 500, opacity: 0.85 }}>{date.getDate()}</span>
+      fontSize: size, fontWeight: 700, lineHeight: 1.55, padding: "0 5px", borderRadius: 999,
+      background: "var(--accent)", color: "var(--accent-ink)",
+    } : { fontSize: size, fontWeight: 500, color: "var(--ink-dim)" }}>{date.getDate()}</span>
   );
 }
 
@@ -377,18 +357,14 @@ function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive
   );
 }
 
-function Legend({ color, label, dot, outline, dotted, code }) {
-  const mark = dot
-    ? { width: 8, height: 8, borderRadius: "50%", background: color }
-    : outline || dotted
-      ? { width: 14, height: 8, borderRadius: 2, border: `1px ${dotted ? "dotted" : "dashed"} var(--ink-dim)` }
-      : { width: 14, height: 4, borderRadius: 2, background: color };
+/* One entry in the key: a dot, or the mark as it appears on the calendar. */
+function Legend({ color, label, code, extra }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--ink-faint)" }}>
       {code
-        ? <span className="mono" style={{ fontSize: 9.5, fontWeight: 700, padding: "0 4px", borderRadius: 3, background: "var(--ink-dim)", color: "var(--bg)" }}>{code}</span>
-        : <span style={mark} />}
-      <span style={{ fontSize: 12, color: "var(--ink-dim)" }}>{label}</span>
+        ? <span className="mono" style={{ fontSize: 11, fontWeight: 700, color: extra ? "var(--extra)" : "var(--ink-dim)" }}>{code}</span>
+        : <span style={{ width: 6, height: 6, borderRadius: "50%", background: color }} />}
+      <span>{label}</span>
     </div>
   );
 }

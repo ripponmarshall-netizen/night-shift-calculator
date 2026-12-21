@@ -31,11 +31,11 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
           <div className="mono" style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 2 }}>{snapshot.period}</div>
         </ModalHead>
 
-        <div style={{ fontSize: 12.5, color: "var(--ink-dim)", marginBottom: 12, lineHeight: 1.5 }}>
-          Enter what you were <span style={{ color: "var(--ink)" }}>actually paid</span> per line. Empty rows are skipped. Variance is shown vs the estimated amount.
+        <div style={{ fontSize: 14, color: "var(--ink-dim)", marginBottom: 14, lineHeight: 1.5 }}>
+          Copy the amounts from your pay slip, before tax and deductions. Leave out any line you don't have. With no total, only the lines you enter are compared.
         </div>
 
-        <div style={{ borderTop: "1px solid var(--line-soft)", marginBottom: 4 }} />
+        <div style={{ borderTop: "1px solid var(--line-soft)" }} />
 
         {lines.map((l) => {
           const a = Number(actual[l.k]);
@@ -47,12 +47,12 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
             : "var(--holiday)";
           return (
             <div key={l.k} className="recon-row" style={{
-              padding: "10px 0", borderBottom: "1px dashed var(--line-soft)",
+              padding: "10px 0", borderBottom: "1px solid var(--line-soft)",
               gap: 8, alignItems: "center",
             }}>
               <div>
-                <div style={{ fontSize: 13.5, color: "var(--ink)" }}>{l.label}</div>
-                <div className="mono" style={{ fontSize: 10.5, color: "var(--ink-faint)", marginTop: 2 }}>est. {fmt(l.expected)}</div>
+                <div style={{ fontSize: 14.5, color: "var(--ink)" }}>{l.label}</div>
+                <div className="mono" style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 2 }}>Estimate {fmt(l.expected)}</div>
               </div>
               <div style={{ position: "relative" }}>
                 <span style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", color: "var(--ink-faint)", fontSize: 12 }}>$</span>
@@ -62,8 +62,8 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
                   onChange={(e) => set(l.k, e.target.value)}
                   placeholder="0.00"
                   style={{
-                    width: "100%", background: "var(--bg-2)", border: "1px solid var(--line)",
-                    borderRadius: 8, padding: "8px 8px 8px 18px", color: "var(--ink)",
+                    width: "100%", background: "var(--fill)", border: "1px solid transparent",
+                    borderRadius: 10, padding: "8px 8px 8px 18px", color: "var(--ink)",
                     fontSize: 16, fontFamily: "inherit",
                   }}
                 />
@@ -77,13 +77,15 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
           );
         })}
 
-        <div style={{ borderTop: "1px solid var(--line)", marginTop: 8, paddingTop: 12 }}>
+        <div>
           <div className="recon-row" style={{
-            padding: "10px 12px", marginBottom: 10,
-            background: "var(--bg-2)", borderRadius: 10,
+            padding: "14px 0", marginBottom: 6,
             gap: 8, alignItems: "center",
           }}>
-            <div style={{ fontSize: 13.5, fontWeight: 600 }}>Pay slip total</div>
+            <div>
+              <div style={{ fontSize: 14.5, fontWeight: 600 }}>Total before deductions</div>
+              <div className="mono" style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 2 }}>Estimate {fmt(Number(t.grand) || 0)}</div>
+            </div>
             <div style={{ position: "relative" }}>
               <span style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", color: "var(--ink-faint)", fontSize: 12 }}>$</span>
               <input
@@ -92,8 +94,8 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
                 onChange={(e) => set("grand", e.target.value)}
                 placeholder="0.00"
                 style={{
-                  width: "100%", background: "var(--bg-1)", border: "1px solid var(--line)",
-                  borderRadius: 8, padding: "8px 8px 8px 18px", color: "var(--ink)",
+                  width: "100%", background: "var(--fill)", border: "1px solid transparent",
+                  borderRadius: 10, padding: "8px 8px 8px 18px", color: "var(--ink)",
                   fontSize: 16, fontFamily: "inherit",
                 }}
               />
@@ -114,11 +116,11 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
           <textarea
             value={actual.notes}
             onChange={(e) => set("notes", e.target.value)}
-            placeholder="Anything to remember about this period..."
+            placeholder="Anything to remember about this period"
             rows={2}
             style={{
-              width: "100%", background: "var(--bg-2)", border: "1px solid var(--line)",
-              borderRadius: 10, padding: "10px 12px", color: "var(--ink)",
+              width: "100%", background: "var(--fill)", border: "1px solid transparent",
+              borderRadius: 12, padding: "10px 12px", color: "var(--ink)",
               fontSize: 16, fontFamily: "inherit",
               resize: "vertical", minHeight: 60,
             }}

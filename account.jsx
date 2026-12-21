@@ -310,14 +310,14 @@ function CloudCard({ cloud, onOpen }) {
   const { text, tone } = cloudStatusLine(cloud);
   return (
     <button onClick={onOpen} style={{
-      display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "12px 14px", marginBottom: 14,
-      background: "color-mix(in oklab, var(--accent) 8%, var(--bg-2))", border: "1px solid color-mix(in oklab, var(--accent) 30%, var(--line))", borderRadius: 12,
+      display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "13px 0",
+      background: "transparent", border: "none", borderTop: "1px solid var(--line-soft)", borderBottom: "1px solid var(--line-soft)",
       color: "var(--ink)", cursor: "pointer", fontFamily: "inherit",
     }}>
-      <span style={{ color: "var(--accent)", display: "inline-flex", flexShrink: 0 }}><CloudGlyph size={22} /></span>
+      <span style={{ color: "var(--ink-dim)", display: "inline-flex", flexShrink: 0 }}><CloudGlyph size={22} /></span>
       <span style={{ minWidth: 0, flex: 1 }}>
-        <span style={{ display: "block", fontSize: 14, fontWeight: 600 }}>{user ? "Saved online" : "Save online"}</span>
-        <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2, overflowWrap: "anywhere" }}>
+        <span style={{ display: "block", fontSize: 15, fontWeight: 500 }}>{user ? "Saved online" : "Save online"}</span>
+        <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4, overflowWrap: "anywhere" }}>
           {user ? <>{user.email} · <span style={{ color: tone === "warn" ? CLOUD_TONE.warn : undefined }}>{text}</span></>
             : "Optional. Sign in to keep a copy of your data online and on your other phones."}
         </span>
@@ -332,7 +332,7 @@ function CloudInput({ label, hint, ...props }) {
     <label style={{ display: "block", marginBottom: 12 }}>
       <div className="label" style={{ marginBottom: 6 }}>{label}</div>
       <input {...props} spellCheck={false}
-        style={{ width: "100%", background: "var(--bg-2)", border: "1px solid var(--line)", borderRadius: 10, padding: "11px 12px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit" }} />
+        style={{ width: "100%", background: "var(--fill)", border: "1px solid transparent", borderRadius: 12, padding: "12px 12px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit" }} />
       {hint && <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 5 }}>{hint}</div>}
     </label>
   );
@@ -342,9 +342,8 @@ function CloudNote({ tone = "faint", children }) {
   const c = CLOUD_TONE[tone] || CLOUD_TONE.faint;
   return (
     <div role={tone === "warn" ? "alert" : undefined} style={{
-      marginBottom: 12, padding: "10px 12px", borderRadius: 10, fontSize: 13, lineHeight: 1.5,
+      marginBottom: 14, padding: "1px 0 1px 12px", borderLeft: `2px solid ${c}`, fontSize: 13.5, lineHeight: 1.5,
       color: tone === "faint" ? "var(--ink-dim)" : "var(--ink)",
-      background: `color-mix(in oklab, ${c} 10%, transparent)`, border: `1px solid color-mix(in oklab, ${c} 35%, transparent)`,
     }}>{children}</div>
   );
 }

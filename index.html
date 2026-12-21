@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>Night Shift Calculator</title>
-    <meta name="theme-color" content="#000000" id="theme-color-meta" />
+    <meta name="theme-color" content="#0b0d10" id="theme-color-meta" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
@@ -75,7 +75,7 @@
           document.documentElement.setAttribute("data-theme", t);
           var m = document.getElementById("theme-color-meta");
           if (m)
-            m.setAttribute("content", t === "light" ? "#f2f2f7" : "#000000");
+            m.setAttribute("content", t === "light" ? "#f2f3f5" : "#0b0d10");
         } catch (e) {}
       })();
       // Loading screen. While the code loads, the app icon floats in depth:
@@ -323,22 +323,20 @@
             ),
           );
           startNow(dim.animate([{ opacity: 0 }, { opacity: 1 }], away));
-          [".nsc-splash-text", ".nsc-glow", ".nsc-tunnel"].forEach(
-            function (s) {
-              var n = el.querySelector(s);
-              // From wherever it is: the rings have already faded.
-              var o = n ? parseFloat(getComputedStyle(n).opacity) : 0;
-              if (o > 0 && n.animate) {
-                startNow(
-                  n.animate([{ opacity: o }, { opacity: 0 }], {
-                    duration: MS * 0.35,
-                    easing: "ease-out",
-                    fill: "forwards",
-                  }),
-                );
-              }
-            },
-          );
+          [".nsc-splash-text", ".nsc-glow"].forEach(function (s) {
+            var n = el.querySelector(s);
+            // From wherever it is: the rings have already faded.
+            var o = n ? parseFloat(getComputedStyle(n).opacity) : 0;
+            if (o > 0 && n.animate) {
+              startNow(
+                n.animate([{ opacity: o }, { opacity: 0 }], {
+                  duration: MS * 0.35,
+                  easing: "ease-out",
+                  fill: "forwards",
+                }),
+              );
+            }
+          });
           var done = false;
           var end = function () {
             if (done) return;
@@ -378,9 +376,6 @@
          can open into the app after React mounts. See nscSplashDone. -->
     <div id="nsc-splash" class="nsc-splash" role="status" aria-busy="true">
       <div class="nsc-glow" aria-hidden="true"><i></i></div>
-      <div class="nsc-tunnel" aria-hidden="true">
-        <i></i><i></i><i></i><i></i>
-      </div>
       <!-- The app icon (icon-192.svg) taken apart into layers: a tile with
            a little thickness to it, then the ring, the hands and the dot,
            each hanging further in front. Every layer is its own element,
@@ -435,27 +430,8 @@
         </div>
       </div>
       <div class="nsc-splash-text">
-        <div class="nsc-splash-title">
-          <span class="sr-only">Night Shift Calculator</span
-          ><span aria-hidden="true" class="nsc-letters"
-            ><span style="--d: 0">N</span><span style="--d: 1">i</span
-            ><span style="--d: 2">g</span><span style="--d: 3">h</span
-            ><span style="--d: 4">t</span><span style="--d: 5"> </span
-            ><span style="--d: 6">S</span><span style="--d: 7">h</span
-            ><span style="--d: 8">i</span><span style="--d: 9">f</span
-            ><span style="--d: 10">t</span><span style="--d: 11"> </span
-            ><span style="--d: 12">C</span><span style="--d: 13">a</span
-            ><span style="--d: 14">l</span><span style="--d: 15">c</span
-            ><span style="--d: 16">u</span><span style="--d: 17">l</span
-            ><span style="--d: 18">a</span><span style="--d: 19">t</span
-            ><span style="--d: 20">o</span><span style="--d: 21">r</span></span
-          >
-        </div>
-        <div class="nsc-splash-sub" id="nsc-splash-sub">
-          Loading<span class="nsc-dots" aria-hidden="true"
-            ><i></i><i></i><i></i
-          ></span>
-        </div>
+        <div class="nsc-splash-title">Night Shift Calculator</div>
+        <div class="nsc-splash-sub" id="nsc-splash-sub">Loading</div>
       </div>
     </div>
     <!-- The app. The wrapper is what the loading screen opens: it's drawn

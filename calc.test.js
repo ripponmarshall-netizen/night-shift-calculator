@@ -3589,6 +3589,23 @@ swChecks.then(
   await C.cloudSignOut();
   assert.deepStrictEqual(order, ["fetch sign-out"]);
   global.fetch = was;
+  // The welcome page's worked example uses the app's default rates.
+  {
+    const page = require("fs").readFileSync("welcome.html", "utf8");
+    const d = DEFAULT_RATES;
+    const taxi = d.taxiShort;
+    for (const sum of [d.sp1, d.sp2, d.meal, taxi]) {
+      assert.ok(page.includes(`<td>${fmt(sum)}</td>`), `welcome: ${fmt(sum)}`);
+    }
+    for (const sum of [d.sp1 + d.meal + taxi, d.sp2 + d.meal + taxi]) {
+      assert.ok(page.includes(`<td>${fmt(sum)}</td>`), `welcome: ${fmt(sum)}`);
+    }
+    const text = page.replace(/\s+/g, " ");
+    assert.ok(text.includes(`${fmt(taxi).replace(".00", "")} short`));
+    assert.ok(text.includes(`${fmt(d.taxiLong).replace(".00", "")} long`));
+    assert.ok(text.includes(`${d.threshold} hours`));
+  }
+
   console.log("sign-out hook tests passed");
 })().catch((e) => {
   console.error(e);

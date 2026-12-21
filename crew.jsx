@@ -263,34 +263,33 @@ function CrewPeople({ crew, rows, period, onSort, onAdd, onOpen }) {
         const diff = memberDiffKeys(m, period).length;
         const dupe = m.empNo && counts[m.empNo.toLowerCase()] > 1;
         return (
-          <AnimatedRow key={m.id} index={i} gap={6}>
+          <AnimatedRow key={m.id} index={i}>
             <button onClick={() => onOpen(m.id)} style={{
-              display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "10px 12px",
-              background: "var(--bg-2)", border: "1px solid var(--line-soft)", borderRadius: 12,
+              display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "12px 0",
+              background: "transparent", border: "none", borderTop: "1px solid var(--line-soft)",
               color: "var(--ink)", cursor: "pointer", textAlign: "left", fontFamily: "inherit",
               transition: "background 0.18s, var(--press)",
             }}>
-              <CrewAvatar name={m.name} />
               <div style={{ flex: 1, minWidth: 0 }}>
-                <div style={{ fontSize: 14.5, fontWeight: 600, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.name || "Unnamed"}</div>
+                <div style={{ fontSize: 15, fontWeight: 500, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.name || "Unnamed"}</div>
                 <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>
                   {m.rank && <>{m.rank} · </>}
                   {m.empNo ? <span className="mono" style={{ color: dupe ? "var(--warn)" : undefined }}>#{m.empNo}{dupe ? " (used twice)" : ""}</span> : "No emp. no."}
                   {" · "}{m.dist === "L" ? "Long" : "Short"} taxi
-                  {diff > 0 && <> · <span style={{ color: "var(--extra)" }}>{diff} day{diff === 1 ? "" : "s"} different</span></>}
+                  {diff > 0 && <> · {diff} day{diff === 1 ? "" : "s"} different</>}
                 </div>
               </div>
               <div style={{ textAlign: "right", flexShrink: 0 }}>
-                <div className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{fmt(t.grand)}</div>
-                <div style={{ fontSize: 11, color: "var(--ink-faint)", marginTop: 2 }}>{totalLabel(t, true)}</div>
+                <div className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{fmt(t.grand)}</div>
+                <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 2 }}>{totalLabel(t, true)}</div>
               </div>
             </button>
           </AnimatedRow>
         );
       })}
 
-      <form onSubmit={submit} style={{ marginTop: rows.length ? 10 : 0, padding: 12, borderRadius: 12, border: "1px dashed var(--line)" }}>
-        <div className="label" style={{ marginBottom: 8 }}>Add a person</div>
+      <form onSubmit={submit} style={{ marginTop: rows.length ? 0 : 4, paddingTop: 16, borderTop: "1px solid var(--line-soft)" }}>
+        <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 12 }}>Add a person</div>
         <CrewField inputRef={nameRef} label="Name" value={name} onChange={setName} placeholder="e.g. R. Marshall" capitalize="words" />
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginTop: 8 }}>
           <CrewField label="Employee no." value={empNo} onChange={setEmpNo} placeholder="e.g. 10234" capitalize="characters" maxLength={30} />
@@ -303,25 +302,13 @@ function CrewPeople({ crew, rows, period, onSort, onAdd, onOpen }) {
   );
 }
 
-function CrewAvatar({ name }) {
-  const initials = String(name || "?").split(/[\s.]+/).filter(Boolean).slice(0, 2).map((w) => w[0].toUpperCase()).join("") || "?";
-  return (
-    <span aria-hidden className="mono" style={{
-      width: 36, height: 36, borderRadius: 10, flexShrink: 0,
-      display: "inline-flex", alignItems: "center", justifyContent: "center",
-      background: "color-mix(in oklab, var(--accent) 16%, var(--bg-1))", color: "var(--accent)",
-      fontSize: 13, fontWeight: 700,
-    }}>{initials}</span>
-  );
-}
-
 function CrewField({ label, value, onChange, placeholder, capitalize, inputRef, maxLength = 60 }) {
   return (
     <label style={{ display: "block", minWidth: 0 }}>
       <div className="label" style={{ marginBottom: 6 }}>{label}</div>
       <input ref={inputRef} value={value} onChange={(e) => onChange(e.target.value)} placeholder={placeholder}
         autoComplete="off" autoCapitalize={capitalize} spellCheck={false} maxLength={maxLength}
-        style={{ width: "100%", background: "var(--bg-2)", border: "1px solid var(--line)", borderRadius: 10, padding: "9px 12px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit" }} />
+        style={{ width: "100%", background: "var(--fill)", border: "1px solid transparent", borderRadius: 12, padding: "11px 12px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit" }} />
     </label>
   );
 }
@@ -353,8 +340,8 @@ function CrewTotals({ snap, crew, period, saveStatus, onDetails, onSave }) {
       <SaveRow status={saveStatus} onSave={onSave} onCopy={out.text} />
 
       <div style={{ marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--line-soft)" }}>
-        <div style={{ fontSize: 14.5, fontWeight: 600 }}>Record sheets</div>
-        <div style={{ fontSize: 12.5, color: "var(--ink-dim)", marginTop: 2, marginBottom: 10, lineHeight: 1.45 }}>
+        <div style={{ fontSize: 16, fontWeight: 600 }}>Record sheets</div>
+        <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 2, marginBottom: 10, lineHeight: 1.45 }}>
           One JFB Regular and Overtime Record Sheet per person, as a Word document on legal paper.
         </div>
         <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(130px, 1fr))", gap: 8 }}>
@@ -367,9 +354,8 @@ function CrewTotals({ snap, crew, period, saveStatus, onDetails, onSave }) {
         </div>
         <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.45 }}>
           {hasRotationIn(crew.rotations, period)
-            ? "Shifts on the watch rotation go under Regular Time, each 4-day cycle in its own column; shifts outside it, or marked overtime in the day, go under Overtime."
-            : "No watch rotation is saved, so shifts go under Regular Time unless marked overtime in the day. Use Fill rotation to split out overtime."}
-          {" "}The CSV has one row per person and opens in Excel, Numbers or Google Sheets.
+            ? "Shifts on the watch rotation go under Regular Time. Shifts outside it, or marked extra in the day, go under Overtime."
+            : "No watch rotation is saved, so only shifts marked extra in the day go under Overtime. Use Fill rotation to split the rest."}
         </div>
       </div>
     </Card>
@@ -390,13 +376,13 @@ function CrewHistory({ list, onDelete }) {
         const out = crewExports(s);
         return (
           <AnimatedRow key={s.at} index={i} leaving={isLeaving(s.at)}>
-            <div style={{ background: "var(--bg-2)", border: "1px solid var(--line-soft)", borderRadius: 12 }}>
+            <div style={{ borderTop: "1px solid var(--line-soft)" }}>
               <button onClick={() => setOpenAt(open ? null : s.at)} aria-expanded={open} className="nsc-fold-btn" style={{
-                display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "12px 14px",
+                display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "13px 0",
                 background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer", textAlign: "left", fontFamily: "inherit",
               }}>
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div style={{ fontSize: 14.5, fontWeight: 600 }}>{s.period}</div>
+                  <div style={{ fontSize: 15, fontWeight: 500 }}>{s.period}</div>
                   <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 2 }}>
                     {s.watch ? `${s.watch} · ` : ""}{s.rows.length} {s.rows.length === 1 ? "person" : "people"}
                   </div>
@@ -405,9 +391,9 @@ function CrewHistory({ list, onDelete }) {
                 <FoldChevron open={open} />
               </button>
               <Collapse open={open}>
-                <div style={{ padding: "0 14px 14px" }}>
+                <div style={{ padding: "0 0 16px" }}>
                   {s.rows.map((r, j) => (
-                    <div key={r.member.id || j} style={{ display: "flex", gap: 8, padding: "6px 0", borderBottom: "1px dashed var(--line-soft)", fontSize: 13 }}>
+                    <div key={r.member.id || j} style={{ display: "flex", gap: 8, padding: "7px 0", fontSize: 14 }}>
                       <span style={{ flex: 1, minWidth: 0 }}>
                         {r.member.name || "Unnamed"}
                         <span style={{ color: "var(--ink-faint)" }}>{r.member.rank ? ` · ${r.member.rank}` : ""}{r.member.empNo ? ` · #${r.member.empNo}` : ""}</span>
@@ -456,7 +442,7 @@ function CrewPersonPage({ period, crew, member: m, dupe, rates, tax, onShiftPeri
   return (
     <main className="nsc-view nsc-page is-split" style={{ padding: "16px 20px 0" }}>
       <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 14 }}>
-        {/* An iOS back button: the tint colour, a chevron and where it goes. */}
+        {/* Back: a chevron and where it goes. */}
         <button onClick={onBack} style={{
           display: "inline-flex", alignItems: "center", gap: 4, minHeight: 44, padding: "0 8px 0 0",
           background: "transparent", border: "none", color: "var(--accent)", fontSize: 16, fontWeight: 500, cursor: "pointer",
@@ -505,7 +491,7 @@ function CrewPersonPage({ period, crew, member: m, dupe, rates, tax, onShiftPeri
                   {diffs.length > 1 && <button onClick={matchAll} style={linkBtn(12.5)}>Match all</button>}
                 </div>
                 {diffs.map((k) => (
-                  <div key={k} style={{ display: "flex", alignItems: "center", gap: 8, padding: "6px 0", borderBottom: "1px dashed var(--line-soft)", fontSize: 13 }}>
+                  <div key={k} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", fontSize: 14 }}>
                     <span style={{ width: 92, flexShrink: 0, color: "var(--ink-dim)" }}>{fmtDate(fromYmd(k), { weekday: "short", month: "short", day: "numeric" })}</span>
                     <span style={{ flex: 1, minWidth: 0 }}>
                       {crewDayText(crew.entries[k])} <span style={{ color: "var(--ink-faint)" }}>→</span> <strong style={{ fontWeight: 600 }}>{crewDayText(m.days[k])}</strong>
@@ -520,9 +506,9 @@ function CrewPersonPage({ period, crew, member: m, dupe, rates, tax, onShiftPeri
 
         <div className="is-right">
           <Card>
-            <div style={{ fontSize: 13, fontWeight: 500, color: "var(--accent)" }}>{totalLabel(t)}</div>
-            <div style={{ fontSize: "clamp(24px, 7.6vw, 30px)", fontWeight: 700, letterSpacing: "-0.02em", marginTop: 4 }}>
-              <AnimatedNumber value={t.grand} format={fmt} from={0} durationMs={700} />
+            <div style={{ fontSize: 14, color: "var(--ink-dim)" }}>{totalLabel(t)}</div>
+            <div className="nsc-total" style={{ fontSize: "clamp(28px, 9vw, 36px)", marginTop: 4 }}>
+              <AnimatedNumber value={t.grand} format={fmt} from={0} durationMs={700} cents />
             </div>
             {t.grand > 0 && <div style={{ marginTop: 12 }}><SplitBar totals={t} /></div>}
             <div style={{ marginTop: 12 }}>

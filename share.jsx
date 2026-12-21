@@ -14,36 +14,36 @@ function renderSnapshotCanvas(snap, theme = "dark") {
   }
   const isDark = theme !== "light";
   const colors = isDark ? {
-    bg: "#000000",
-    card: "#1c1c1e",
-    section: "#2c2c2e",
-    line: "#38383a",
-    ink: "#f5f5f7",
-    dim: "#aeaeb2",
-    faint: "#98989d",
-    accent: "#ff9f0a",
-    accentInk: "#000000",
-    sp1: "#0a84ff",
-    sp2: "#bf5af2",
-    am: "#30d158",
+    bg: "#0b0d10",
+    card: "#14171b",
+    line: "#282d34",
+    ink: "#f2f4f6",
+    dim: "#a9b0b9",
+    faint: "#8a929c",
+    sp1: "#72aeea",
+    sp2: "#ae9bea",
+    am: "#74c391",
+    partBase: "#d5dae0",
+    partAllow: "#75808d",
+    partExtra: "#f2ab4c",
   } : {
-    bg: "#f2f2f7",
+    bg: "#f2f3f5",
     card: "#ffffff",
-    section: "#f2f2f7",
-    line: "#d1d1d6",
-    ink: "#1d1d1f",
-    dim: "#6e6e73",
-    faint: "#76767b",
-    accent: "#b84f00",
-    accentInk: "#ffffff",
-    sp1: "#0071e3",
-    sp2: "#8944ab",
-    am: "#248a3d",
+    line: "#e1e5ea",
+    ink: "#12171d",
+    dim: "#535c67",
+    faint: "#68717c",
+    sp1: "#1c63b3",
+    sp2: "#6446b4",
+    am: "#1d7543",
+    partBase: "#16243d",
+    partAllow: "#93a1b5",
+    partExtra: "#e0912f",
   };
   // The shift colours, as on the calendar.
   colors.shift = isDark
-    ? { am7: colors.am, pm3: colors.sp1, pm10: colors.sp2, sd: "#40c8e0", extra: "#ff375f" }
-    : { am7: colors.am, pm3: colors.sp1, pm10: colors.sp2, sd: "#00809a", extra: "#d30f45" };
+    ? { am7: colors.am, pm3: colors.sp1, pm10: colors.sp2, sd: "#62bcc6", extra: "#f2ab4c" }
+    : { am7: colors.am, pm3: colors.sp1, pm10: colors.sp2, sd: "#0b6f80", extra: "#a35600" };
 
   // Laid out twice: once on a scratch canvas to see how tall it runs (a
   // period with extra shifts and leave has more lines), then for real at
@@ -52,16 +52,16 @@ function renderSnapshotCanvas(snap, theme = "dark") {
   const scratch = document.createElement("canvas");
   scratch.width = 1;
   scratch.height = 1;
-  const H = Math.max(1350, paintSnapshot(scratch.getContext("2d"), snap, colors, isDark, W, 1350));
+  const H = Math.max(1350, paintSnapshot(scratch.getContext("2d"), snap, colors, W, 1350));
   const canvas = document.createElement("canvas");
   canvas.width = W;
   canvas.height = H;
-  paintSnapshot(canvas.getContext("2d"), snap, colors, isDark, W, H);
+  paintSnapshot(canvas.getContext("2d"), snap, colors, W, H);
   return canvas;
 }
 
 /* Draw the saved result at W × H. Returns the height it needs. */
-function paintSnapshot(ctx, snap, colors, isDark, W, H) {
+function paintSnapshot(ctx, snap, colors, W, H) {
   // bg
   ctx.fillStyle = colors.bg;
   ctx.fillRect(0, 0, W, H);
@@ -76,57 +76,42 @@ function paintSnapshot(ctx, snap, colors, isDark, W, H) {
   ctx.stroke();
 
   // header
-  ctx.fillStyle = colors.faint;
-  ctx.font = `600 22px ${FIG}`;
   ctx.textBaseline = "top";
+  ctx.fillStyle = colors.ink;
+  ctx.font = `600 34px ${SANS}`;
+  ctx.fillText(snap.period, pad + 50, pad + 54);
   // Same taxi wording as the app (Short / Long / Varies).
-  const taxi = snap.mode === "advanced" ? "TAXI VARIES" : snap.basicDistance === "L" ? "LONG TAXI" : "SHORT TAXI";
-  ctx.fillText("NIGHT SHIFT · " + taxi, pad + 50, pad + 50);
+  const taxi = snap.mode === "advanced" ? "Taxi varies" : snap.basicDistance === "L" ? "Long taxi" : "Short taxi";
+  ctx.fillStyle = colors.faint;
+  ctx.font = `400 26px ${SANS}`;
+  ctx.fillText("Night Shift Calculator · " + taxi, pad + 50, pad + 102);
 
-  ctx.fillStyle = colors.ink;
-  ctx.font = `700 56px ${SANS}`;
-  ctx.fillText("Pay Summary", pad + 50, pad + 88);
-
+  // the total
+  const chipY = pad + 190;
   ctx.fillStyle = colors.dim;
-  ctx.font = `500 28px ${SANS}`;
-  ctx.fillText(snap.period, pad + 50, pad + 168);
-
-  // big total chip
-  const chipY = pad + 240;
-  drawRoundedRect(ctx, pad + 50, chipY, W - 2 * pad - 100, 150, 24);
-  const grad = ctx.createLinearGradient(0, chipY, 0, chipY + 150);
-  grad.addColorStop(0, hexA(colors.accent, isDark ? 0.18 : 0.14));
-  grad.addColorStop(1, hexA(colors.accent, isDark ? 0.06 : 0.04));
-  ctx.fillStyle = grad;
-  ctx.fill();
-  ctx.strokeStyle = hexA(colors.accent, 0.35);
-  ctx.stroke();
-
-  ctx.fillStyle = colors.accent;
-  ctx.font = `700 22px ${FIG}`;
+  ctx.font = `400 28px ${SANS}`;
   // What the number actually is: gross only when a monthly basic was set.
-  ctx.fillText(totalLabel(snap.totals).toUpperCase(), pad + 80, chipY + 26);
-
+  ctx.fillText(totalLabel(snap.totals), pad + 50, chipY);
   ctx.fillStyle = colors.ink;
-  ctx.font = `700 68px ${FIG}`;
-  ctx.fillText(fmt(snap.totals.grand), pad + 80, chipY + 62);
+  ctx.font = `600 96px ${FIG}`;
+  ctx.fillText(fmt(snap.totals.grand), pad + 46, chipY + 42);
 
   // breakdown sections
-  let y = chipY + 200;
-  y = drawSection(ctx, "Allowance", snap.totals.allowanceSubtotal, pad + 50, y, W - 2 * pad - 100, colors.sp1, colors);
-  drawLine(ctx, "SP1 — 3PM", fmt(snap.totals.sp1), pad + 70, y, W - 2 * pad - 140, colors); y += 38;
-  drawLine(ctx, "SP2 — 10PM", fmt(snap.totals.sp2), pad + 70, y, W - 2 * pad - 140, colors); y += 38;
-  drawLine(ctx, "Meal", fmt(snap.totals.meal), pad + 70, y, W - 2 * pad - 140, colors); y += 38;
-  drawLine(ctx, "Taxi", fmt(snap.totals.taxi), pad + 70, y, W - 2 * pad - 140, colors); y += 50;
+  let y = chipY + 196;
+  y = drawSection(ctx, "Base pay", snap.totals.baseSubtotal, pad + 50, y, W - 2 * pad - 100, colors.partBase, colors);
+  drawLine(ctx, "Monthly basic", fmt(snap.totals.monthlyBasic), pad + 70, y, W - 2 * pad - 120, colors); y += 38;
+  drawLine(ctx, "Compulsory assignment", fmt(snap.totals.compulsory), pad + 70, y, W - 2 * pad - 120, colors); y += 54;
 
-  y = drawSection(ctx, "Base Pay", snap.totals.baseSubtotal, pad + 50, y, W - 2 * pad - 100, colors.am, colors);
-  drawLine(ctx, "Monthly Basic", fmt(snap.totals.monthlyBasic), pad + 70, y, W - 2 * pad - 140, colors); y += 38;
-  drawLine(ctx, "Compulsory assignment", fmt(snap.totals.compulsory), pad + 70, y, W - 2 * pad - 140, colors); y += 50;
+  y = drawSection(ctx, "Allowances", snap.totals.allowanceSubtotal, pad + 50, y, W - 2 * pad - 100, colors.partAllow, colors);
+  drawLine(ctx, "SP1, 3PM", fmt(snap.totals.sp1), pad + 70, y, W - 2 * pad - 120, colors); y += 38;
+  drawLine(ctx, "SP2, 10PM", fmt(snap.totals.sp2), pad + 70, y, W - 2 * pad - 120, colors); y += 38;
+  drawLine(ctx, "Meal", fmt(snap.totals.meal), pad + 70, y, W - 2 * pad - 120, colors); y += 38;
+  drawLine(ctx, "Taxi", fmt(snap.totals.taxi), pad + 70, y, W - 2 * pad - 120, colors); y += 54;
 
-  y = drawSection(ctx, "Extra Hours", snap.totals.extraSubtotal, pad + 50, y, W - 2 * pad - 100, colors.sp2, colors);
+  y = drawSection(ctx, "Extra hours", snap.totals.extraSubtotal, pad + 50, y, W - 2 * pad - 100, colors.partExtra, colors);
   const hrs = (n) => (inMinutes(snap.totals.rates) ? fmtHM(n) : `${fmtH(n)}h`);
-  drawLine(ctx, `Holiday hours · ${hrs(snap.totals.holidayHours)}`, fmt(snap.totals.holidayPay), pad + 70, y, W - 2 * pad - 140, colors); y += 38;
-  drawLine(ctx, `OT hours · ${hrs(snap.totals.otHours)}`, fmt(snap.totals.overtimePay), pad + 70, y, W - 2 * pad - 140, colors); y += 50;
+  drawLine(ctx, `Holiday hours · ${hrs(snap.totals.holidayHours)}`, fmt(snap.totals.holidayPay), pad + 70, y, W - 2 * pad - 120, colors); y += 38;
+  drawLine(ctx, `Overtime hours · ${hrs(snap.totals.otHours)}`, fmt(snap.totals.overtimePay), pad + 70, y, W - 2 * pad - 120, colors); y += 54;
 
   // Leave and exchanges: a record only (their effect is already in the
   // totals above). One line each; the image grows to fit them.
@@ -144,7 +129,7 @@ function paintSnapshot(ctx, snap, colors, isDark, W, H) {
     coverN > 0 && [`Exchange for · ${plural(coverN)}`, "paid as normal"],
   ].filter(Boolean);
   for (const [label, value] of notes) {
-    drawLine(ctx, label, value, pad + 70, y, W - 2 * pad - 140, colors);
+    drawLine(ctx, label, value, pad + 70, y, W - 2 * pad - 120, colors);
     y += 38;
   }
 
@@ -160,11 +145,11 @@ function paintSnapshot(ctx, snap, colors, isDark, W, H) {
       if (!r.n) continue;
       drawSwatch(ctx, pad + 70, y, colors.shift[r.k]);
       const bits = [`${SHIFT_LABEL[r.k]} × ${r.n}`, r.extra && `${r.extra} extra`, r.hol > 0 && `${dur(r.hol)} holiday`].filter(Boolean);
-      drawLine(ctx, bits.join(" · "), dur(r.hours), pad + 92, y, W - 2 * pad - 162, colors);
+      drawLine(ctx, bits.join(" · "), dur(r.hours), pad + 92, y, W - 2 * pad - 142, colors);
       y += 38;
     }
     if (b.after.days) {
-      drawLine(ctx, `OT after Straight Day · ${b.after.days} day${b.after.days === 1 ? "" : "s"}`, dur(b.after.hours), pad + 92, y, W - 2 * pad - 162, colors);
+      drawLine(ctx, `OT after Straight Day · ${b.after.days} day${b.after.days === 1 ? "" : "s"}`, dur(b.after.hours), pad + 92, y, W - 2 * pad - 142, colors);
       y += 38;
     }
     const extras = log.filter((s) => s.extra);
@@ -172,18 +157,18 @@ function paintSnapshot(ctx, snap, colors, isDark, W, H) {
       y += 8;
       ctx.fillStyle = colors.faint;
       ctx.font = `600 20px ${FIG}`;
-      ctx.fillText("EXTRA SHIFTS", pad + 70, y);
+      ctx.fillText("Extra shifts", pad + 70, y);
       y += 34;
       const MAX = 10;
       for (const s of extras.slice(0, extras.length > MAX ? MAX - 1 : MAX)) {
         const d = fromYmd(s.date);
         drawSwatch(ctx, pad + 70, y, colors.shift.extra);
         const day = fmtDate(d, { weekday: "short", month: "short", day: "numeric" });
-        drawLine(ctx, `${day} · ${SHIFT_LABEL[s.k]} · ${shiftSpan(s)}`, dur(s.hours), pad + 92, y, W - 2 * pad - 162, colors);
+        drawLine(ctx, `${day} · ${SHIFT_LABEL[s.k]} · ${shiftSpan(s)}`, dur(s.hours), pad + 92, y, W - 2 * pad - 142, colors);
         y += 38;
       }
       if (extras.length > MAX) {
-        drawLine(ctx, `and ${extras.length - (MAX - 1)} more`, "", pad + 92, y, W - 2 * pad - 162, colors);
+        drawLine(ctx, `and ${extras.length - (MAX - 1)} more`, "", pad + 92, y, W - 2 * pad - 142, colors);
         y += 38;
       }
     }
@@ -207,33 +192,32 @@ function drawSwatch(ctx, x, y, color) {
   ctx.fill();
 }
 
+/* A part of the pay: a rule across, its colour mark and name, its subtotal. */
 function drawSection(ctx, label, subtotal, x, y, w, accent, colors) {
-  drawRoundedRect(ctx, x, y, w, 56, 12);
-  // Its own palette entry: the old check compared against a stale dark card
-  // colour, so dark images got a light bar under white text (unreadable).
-  ctx.fillStyle = colors.section;
-  ctx.fill();
+  ctx.fillStyle = colors.line;
+  ctx.fillRect(x, y, w, 2);
+  drawRoundedRect(ctx, x, y + 27, 14, 14, 4);
   ctx.fillStyle = accent;
-  ctx.fillRect(x + 12, y + 16, 8, 24);
+  ctx.fill();
   ctx.fillStyle = colors.ink;
-  ctx.font = `600 26px ${SANS}`;
+  ctx.font = `600 28px ${SANS}`;
   ctx.textBaseline = "middle";
-  ctx.fillText(label, x + 32, y + 28);
-  ctx.font = `700 28px ${FIG}`;
+  ctx.fillText(label, x + 28, y + 35);
+  ctx.font = `600 28px ${FIG}`;
   ctx.textAlign = "right";
   // A money subtotal, or a figure already in words ("24 · 191h").
-  ctx.fillText(typeof subtotal === "string" ? subtotal : fmt(subtotal), x + w - 16, y + 28);
+  ctx.fillText(typeof subtotal === "string" ? subtotal : fmt(subtotal), x + w, y + 35);
   ctx.textAlign = "left";
   ctx.textBaseline = "top";
-  return y + 76;
+  return y + 68;
 }
 
 function drawLine(ctx, label, value, x, y, w, colors) {
   ctx.fillStyle = colors.dim;
-  ctx.font = `500 22px ${SANS}`;
+  ctx.font = `400 24px ${SANS}`;
   ctx.fillText(label, x, y);
   ctx.fillStyle = colors.ink;
-  ctx.font = `500 22px ${FIG}`;
+  ctx.font = `400 24px ${FIG}`;
   ctx.textAlign = "right";
   ctx.fillText(value, x + w, y);
   ctx.textAlign = "left";
@@ -247,14 +231,6 @@ function drawRoundedRect(ctx, x, y, w, h, r) {
   ctx.arcTo(x, y + h, x, y, r);
   ctx.arcTo(x, y, x + w, y, r);
   ctx.closePath();
-}
-
-function hexA(hex, a) {
-  // hex like "#rrggbb"
-  const r = parseInt(hex.slice(1, 3), 16);
-  const g = parseInt(hex.slice(3, 5), 16);
-  const b = parseInt(hex.slice(5, 7), 16);
-  return `rgba(${r},${g},${b},${a})`;
 }
 
 function downloadSnapshotImage(snap, theme) {
