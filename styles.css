@@ -179,8 +179,8 @@
   --sd-on: #8fdacf;
   --extra-on: #f3c061;
   --accent-faint: #b9b7bd;
-  --wash-1: rgba(168, 146, 240, 0.42);
-  --wash-2: rgba(212, 143, 174, 0.34);
+  --wash-1: rgba(168, 146, 240, 0.36);
+  --wash-2: rgba(212, 143, 174, 0.28);
   --cell-line: #bdb9b1;
   --holiday: #ad3127;
   --danger: #ad3127;
@@ -833,7 +833,7 @@ pre.mono {
 }
 .nsc-up-row {
   display: grid;
-  grid-template-columns: 50px minmax(0, 1fr);
+  grid-template-columns: 53px minmax(0, 1fr);
   align-items: start;
   animation: nscRise 0.3s var(--ease-snappy) backwards;
 }
@@ -847,14 +847,14 @@ pre.mono {
   animation-delay: 0.09s;
 }
 .nsc-up-time {
-  padding: 13px 0 0 4px;
+  padding: 13px 0 0 3px;
   font-size: 12.5px;
   line-height: 1.25;
   color: var(--ink-dim);
 }
 .nsc-up-time > b {
   display: block;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 500;
   color: var(--ink);
 }
@@ -992,6 +992,33 @@ pre.mono {
 .nsc-up-card:not(:disabled):active,
 .nsc-up-open:not(:disabled):active {
   scale: 0.985;
+}
+
+/* A small phone (320px): the title and the month share one line, and a
+   shift's tags one row. */
+@media (max-width: 359px) {
+  .nsc-up-title {
+    font-size: 25px;
+  }
+  .nsc-up-month {
+    padding: 0 13px;
+  }
+  .nsc-up-month > svg {
+    display: none;
+  }
+  .nsc-up-foot > .nsc-up-tags {
+    flex-wrap: nowrap;
+  }
+  .nsc-up-tag {
+    padding-inline: 8px;
+    font-size: 11.5px;
+  }
+  .nsc-up-left {
+    font-size: 12.5px;
+  }
+  .nsc-up-left > svg {
+    display: none;
+  }
 }
 
 /* The weekday names over a calendar, in an outlined capsule. */
