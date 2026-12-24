@@ -30,7 +30,7 @@ function useNow() {
 }
 
 /* onDay(day): a day or its card was tapped (Home decides what opens).
-   onCalendar: the month button. onRotation: fill a rotation, offered when
+   onCalendar(day): the month button. onRotation: fill a rotation, offered when
    nothing is coming up. */
 function UpcomingShifts({ entries, plan, onDay, onCalendar, onRotation }) {
   const now = useNow();
@@ -53,7 +53,7 @@ function UpcomingShifts({ entries, plan, onDay, onCalendar, onRotation }) {
     <section aria-label="Upcoming shifts" className="nsc-up">
       <div className="nsc-up-head">
         <h2 className="nsc-up-title">Upcoming</h2>
-        <button type="button" className="nsc-up-month" onClick={onCalendar} aria-label={`${fmtDate(day.date, { month: "long", year: "numeric" })}. Show the calendar`}>
+        <button type="button" className="nsc-up-month" onClick={() => onCalendar(day)} aria-label={`${fmtDate(day.date, { month: "long", year: "numeric" })}. Show the calendar`}>
           <LineIcon name="calendar" size={18} />{fmtDate(day.date, { month: "short", year: "numeric" })}
         </button>
         <button type="button" className="nsc-up-add" onClick={() => onDay(day)} aria-label={`${day.logged ? "Edit" : "Add a shift on"} ${fmtDate(day.date, { weekday: "long", month: "long", day: "numeric" })}`}>

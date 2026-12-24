@@ -3540,6 +3540,13 @@ swChecks.then(
     ),
     [["12-30", "pm10"]],
   );
+  // Weeks out, past the end of the pay period, it's still listed and next.
+  const far = { "2027-02-10": day("am7") };
+  assert.deepStrictEqual(
+    lines(H.upcomingRows(far, [], "2026-12-24", at(24, 5))),
+    [["02-10", "am7"]],
+  );
+  assert.strictEqual(H.nextShift(far, [], at(24, 5)).key, "2027-02-10");
   // A day holding only a holiday setting still follows the rotation.
   const only = { "2026-12-25": { ...H.blankDay(), holiday: false } };
   const hol = H.dayAhead(only, plan, "2026-12-25", at(24, 5));

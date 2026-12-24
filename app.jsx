@@ -738,8 +738,9 @@ function App() {
       {openDay && (
         <DayModal
           dayKey={openDay}
-          onPrev={stepDay(openDay, -1, period, setOpenDay)}
-          onNext={stepDay(openDay, 1, period, setOpenDay)}
+          // Its own period: Upcoming can open a day outside the one on screen.
+          onPrev={stepDay(openDay, -1, periodFor(fromYmd(openDay)), setOpenDay)}
+          onNext={stepDay(openDay, 1, periodFor(fromYmd(openDay)), setOpenDay)}
           entry={entries[openDay] || blankDay()}
           mode={mode}
           slot={rotationSlot(openDay, rotations)}

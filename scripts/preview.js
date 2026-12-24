@@ -333,166 +333,69 @@ async function open(browser, o) {
 }
 (async () => {
   const browser = await chromium.launch();
-  for (const theme of ["light", "dark"]) {
-    const a = await open(browser, {
-      theme,
-      name: theme,
-      at: "2026-12-24T16:40:00-05:00",
-    });
-    await a.shot("home-" + theme);
-    await a.shot("home-full-" + theme, true);
-    const box = await a.page.locator(".nsc-up").boundingBox();
-    console.log(
-      theme,
-      "upcoming",
-      JSON.stringify(box),
-      "scrollW",
-      await a.page.evaluate(() => document.documentElement.scrollWidth),
-    );
-    if (theme === "light") {
-      const step = async (n, f) => {
-        try {
-          await f();
-          console.log("ok  ", n);
-        } catch (e) {
-          console.log("FAIL", n, e.message.split("\n")[0]);
-        }
-      };
-      const dialog = () => a.page.getByRole("dialog");
-      await step("day pill moves the list", async () => {
-        await a.page.locator(".nsc-up-day").nth(3).click();
-        await a.page.waitForTimeout(700);
-        if (
-          !(
-            await a.page
-              .locator(".nsc-up-day")
-              .nth(3)
-              .getAttribute("aria-pressed")
-          ).includes("true")
-        )
-          throw new Error("not pressed");
-        await a.shot("picked");
-      });
-      await step("card opens the day", async () => {
-        await a.page.locator(".nsc-up-card").first().click();
-        await dialog().waitFor();
-        await a.page.waitForTimeout(600);
-        console.log("     ", await dialog().getAttribute("aria-label"));
-        await a.shot("card");
-        await a.page.keyboard.press("Escape");
-        await a.page.waitForTimeout(500);
-      });
-      await step("day off opens Add a shift", async () => {
-        await a.page.locator(".nsc-up-row .nsc-up-open").first().click();
-        await dialog().waitFor();
-        console.log("     ", await dialog().getAttribute("aria-label"));
-        await a.page.waitForTimeout(500);
-        await a.page.getByRole("button", { name: /Add an extra 3PM/ }).click();
-        await a.page.waitForTimeout(900);
-        await a.shot("extra");
-      });
-      await step("month button shows the calendar", async () => {
-        await a.page.locator(".nsc-up-month").click();
-        await a.page.waitForTimeout(1200);
-        await a.shot("calendar");
-      });
-      await step("floating total goes to the pay card", async () => {
-        await a.page.setViewportSize({ width: 393, height: 640 });
-        await a.page.evaluate(() => window.scrollTo(0, 0));
-        await a.page.waitForTimeout(900);
-        await a.page.locator(".total-chip").click();
-        await a.page.waitForTimeout(1200);
-        const y = await a.page.evaluate(
-          () =>
-            document.getElementById("pay-section").getBoundingClientRect().top,
-        );
-        if (Math.abs(y - 72) > 12) throw new Error("pay card at " + y);
-        await a.page.setViewportSize({ width: 393, height: 852 });
-      });
+  const step = async (n, f) => {
+    try {
+      console.log("ok  ", n, await f());
+    } catch (e) {
+      console.log("FAIL", n, e.message.split("\n")[0]);
     }
-    await a.page.getByRole("tab", { name: /Watch/ }).click();
-    await settle(a.page, 1800);
-    await a.shot("watch-" + theme, true);
-    await a.page.getByRole("tab", { name: /History/ }).click();
-    await settle(a.page, 1800);
-    await a.shot("history-" + theme, true);
-    await a.ctx.close();
-  }
+  };
+  // A shift logged in the next pay period, seen from this one.
   let b = await open(browser, {
-    theme: "dark",
-    name: "night",
-    at: "2026-12-27T02:10:00-05:00",
-  });
-  await b.shot("night");
-  await b.ctx.close();
-  b = await open(browser, {
     theme: "light",
-    name: "small",
-    w: 320,
-    h: 640,
-    at: "2026-12-24T16:40:00-05:00",
-  });
-  await b.shot("small", true);
-  console.log(
-    "320 scrollW",
-    await b.page.evaluate(() => document.documentElement.scrollWidth),
-  );
-  await b.ctx.close();
-  b = await open(browser, {
-    theme: "light",
-    name: "wide",
-    w: 1180,
-    h: 820,
-    dpr: 1,
-    at: "2026-12-24T16:40:00-05:00",
-  });
-  await b.shot("wide");
-  await b.ctx.close();
-  // The end of a period, with the next one still empty; and its first day.
-  b = await open(browser, {
-    theme: "light",
-    name: "edge",
+    name: "next period",
     at: "2027-01-13T09:00:00-05:00",
+    tweak: () => {
+      const s = JSON.parse(localStorage.getItem("nsc:v3"));
+      s.entries["2027-01-17"] = { ...blankDay(), am7: true };
+      s.entries["2027-01-18"] = { ...blankDay(), pm3: true };
+      localStorage.setItem("nsc:v3", JSON.stringify(s));
+    },
   });
-  await b.shot("edge");
-  try {
-    await b.page.locator(".nsc-up-day").nth(4).click();
-    await b.page.waitForTimeout(400);
-    await b.shot("edge-planned");
-    await b.page.locator(".nsc-up-card").first().click();
-    await b.page.waitForTimeout(1500);
-    await b.shot("edge-next");
-    await b.page.getByRole("button", { name: "Fill my rotation" }).click();
-    await b.page.waitForTimeout(900);
-    await b.page.evaluate(() => window.scrollTo(0, 0));
-    await b.page.waitForTimeout(500);
-    console.log(
-      "ok   fill from Upcoming, planned left:",
-      await b.page.getByText("Planned").count(),
-    );
-  } catch (e) {
-    console.log("FAIL edge", e.message.split("\n")[0]);
-  }
+  const p = b.page;
+  await p.locator(".nsc-up-day").nth(4).click();
+  await p.waitForTimeout(500);
+  await step("editor arrows work in another period", async () => {
+    await p.locator(".nsc-up-card").first().click();
+    const d = p.getByRole("dialog");
+    await d.waitFor();
+    await p.waitForTimeout(500);
+    const a = await d.getAttribute("aria-label");
+    await d.getByRole("button", { name: /next day/i }).click();
+    await p.waitForTimeout(500);
+    const c = await d.getAttribute("aria-label");
+    if (a === c) throw new Error("did not move from " + a);
+    await p.keyboard.press("Escape");
+    await p.waitForTimeout(500);
+    return a + " -> " + c;
+  });
+  await step("month button opens the picked day's month", async () => {
+    await p.locator(".nsc-up-month").click();
+    await p.waitForTimeout(1300);
+    const t = await p.locator(".nsc-month").innerText();
+    if (!t.startsWith("Jan – Feb")) throw new Error(t);
+    return t.replace(/\s+/g, " ");
+  });
   await b.ctx.close();
   b = await open(browser, {
     theme: "light",
-    name: "none",
+    name: "far",
     at: "2026-12-24T16:40:00-05:00",
     tweak: () => {
       const s = JSON.parse(localStorage.getItem("nsc:v3"));
       s.rotations = [];
-      const t = new Date();
       for (const k of Object.keys(s.entries))
         if (k >= "2026-12-24") delete s.entries[k];
+      s.entries["2027-01-20"] = { ...blankDay(), pm10: true };
       localStorage.setItem("nsc:v3", JSON.stringify(s));
     },
   });
-  await b.shot("none");
-  await b.ctx.close();
-  b = await open(browser, { theme: "light", name: "bare", bare: true });
-  await b.page.waitForTimeout(1500);
-  await b.shot("bare");
-  await b.ctx.close();
+  await step("a shift four weeks out is listed", async () =>
+    (await b.page.locator(".nsc-up-card").first().innerText()).replace(
+      /\s+/g,
+      " ",
+    ),
+  );
   await browser.close();
   console.log("done");
 })().catch((e) => {

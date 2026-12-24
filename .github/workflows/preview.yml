@@ -22,10 +22,6 @@ jobs:
         env:
           NSC_LIBS: /tmp/libs
           TZ: America/Jamaica
-      - run: node scripts/screenshots.js >> preview/log.txt 2>&1 || echo "SCREENS FAILED" >> preview/log.txt
-        env:
-          NSC_LIBS: /tmp/libs
-          TZ: America/Jamaica
       - run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
