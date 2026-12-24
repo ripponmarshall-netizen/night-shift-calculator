@@ -44,7 +44,7 @@ const OG_HTML = `<!doctype html><html><head><meta charset="utf-8">
 <style>
   @font-face { font-family: Figtree; src: url(/vendor/figtree.woff2) format("woff2"); font-weight: 300 900; }
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1200px; height: 630px; overflow: hidden; background: #f4f3f1; color: #1b1b1d;
+  body { width: 1200px; height: 630px; overflow: hidden; background: #e9e7e0; color: #1b1b1d;
     font-family: Figtree, system-ui, sans-serif; position: relative; }
   .txt { position: absolute; left: 72px; top: 68px; bottom: 68px; width: 610px;
     display: flex; flex-direction: column; justify-content: space-between; }

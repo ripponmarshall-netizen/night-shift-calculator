@@ -48,7 +48,8 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
   const swipeRef = useSwipePeriod(onShiftPeriod);
 
   return (
-    <Card tone="sage">
+    // Scrolled to from the floating total: lands below the sticky header.
+    <Card id="pay-section" tone="sage" style={{ scrollMarginTop: "calc(var(--safe-top) + 72px)" }}>
       <div ref={swipeRef} className="nsc-swipe">
       <PeriodNav period={period} onShift={onShiftPeriod} />
 

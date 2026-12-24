@@ -15,7 +15,7 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
   }
   const days = periodDays(period);
   const leadBlanks = period.start.getDay();
-  const headWeek = ["S","M","T","W","T","F","S"];
+  const headWeek = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
   const periodHolidays = holidaysInPeriod(period);
   const stats = rotationStats(entries, period, rotationAnchor);
   // Shifts worked (leave is counted on its own beside it). The cal counts
@@ -36,13 +36,13 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
 
   const grid = (
     <>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, padding: compact ? "0 0 4px" : "0 12px 4px" }}>
-        {headWeek.map((d, i) => (
-          <div key={i} style={{ fontSize: 12, fontWeight: 400, color: "var(--ink-faint)", textAlign: "center", padding: "6px 0" }}>{d}</div>
-        ))}
+      <div style={{ padding: compact ? "0 0 8px" : "0 12px 8px" }}>
+        <div className="nsc-cal-week">
+          {headWeek.map((d) => <span key={d}>{d}</span>)}
+        </div>
       </div>
 
-      <div className="nsc-cascade" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, padding: compact ? "0 0 12px" : "0 12px 14px" }}>
+      <div className="nsc-cascade" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4, padding: compact ? "0 0 12px" : "0 12px 14px" }}>
         {Array.from({ length: leadBlanks }).map((_, i) => <div key={"b" + i} />)}
         {days.map((d, di) => {
           const key = ymd(d);
@@ -92,17 +92,19 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
                 "--i": leadBlanks + di,
                 position: "relative",
                 minHeight: 60,
-                borderRadius: 10,
-                // No box round a day: the chips are the calendar. An outline
-                // only while copying, or when the roster check points here.
+                borderRadius: 14,
+                // Each day in its own outlined square, today's in ink. The
+                // outline also marks the day being copied, the days it can
+                // go on, and those the roster check points to.
                 border: `1px solid ${
                   isClipboardSource ? "var(--accent)"
-                  : isPasteTarget ? "var(--line)"
-                  : isHighlighted ? "var(--warn)" : "transparent"
+                  : isPasteTarget ? "var(--ink-faint)"
+                  : isHighlighted ? "var(--warn)"
+                  : isToday ? "var(--accent)" : "var(--cell-line)"
                 }`,
                 background: isClipboardSource ? "var(--fill)" : "transparent",
                 color: "var(--ink)",
-                padding: "3px 0",
+                padding: "2px 2px 4px",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "stretch",
@@ -167,7 +169,11 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
         textAlign: "left", fontFamily: "inherit",
       }}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span className="nsc-h" style={{ display: "block" }}>Your shifts</span>
+          <span className="label" style={{ display: "block" }}>Your shifts</span>
+          <span className="nsc-month">
+            {monthName(period.start.getMonth())} – {monthName(period.end.getMonth())}
+            <span>{period.start.getFullYear() === period.end.getFullYear() ? period.end.getFullYear() : `${period.start.getFullYear()}–${String(period.end.getFullYear()).slice(2)}`}</span>
+          </span>
           {/* What the grid holds, so a folded calendar still says it. */}
           <span style={{ display: "block", fontSize: 13.5, color: "var(--ink-faint)", marginTop: 3 }}>
             {shiftCount > 0 ? <>
