@@ -1,1 +1,45 @@
-pending
+console light Failed to load resource: the server responded with a status of 404 (Not Found)
+console light Failed to load resource: the server responded with a status of 404 (Not Found)
+shot home-light
+shot home-full-light
+light upcoming {"x":16,"y":65,"width":361,"height":464.25} scrollW 393
+shot picked
+ok   day pill moves the list
+      Edit Monday, December 28
+shot card
+ok   card opens the day
+      Add a shift on Sunday, December 27
+shot extra
+ok   day off opens Add a shift
+shot calendar
+ok   month button shows the calendar
+FAIL floating total goes to the pay card locator.click: Timeout 8000ms exceeded.
+shot watch-light
+shot history-light
+console dark Failed to load resource: the server responded with a status of 404 (Not Found)
+console dark Failed to load resource: the server responded with a status of 404 (Not Found)
+shot home-dark
+shot home-full-dark
+dark upcoming {"x":16,"y":65,"width":361,"height":464.25} scrollW 393
+shot watch-dark
+shot history-dark
+console night Failed to load resource: the server responded with a status of 404 (Not Found)
+console night Failed to load resource: the server responded with a status of 404 (Not Found)
+shot night
+console small Failed to load resource: the server responded with a status of 404 (Not Found)
+console small Failed to load resource: the server responded with a status of 404 (Not Found)
+shot small
+320 scrollW 320
+console wide Failed to load resource: the server responded with a status of 404 (Not Found)
+console wide Failed to load resource: the server responded with a status of 404 (Not Found)
+shot wide
+console edge Failed to load resource: the server responded with a status of 404 (Not Found)
+console edge Failed to load resource: the server responded with a status of 404 (Not Found)
+shot edge
+shot edge-next
+console none Failed to load resource: the server responded with a status of 404 (Not Found)
+console none Failed to load resource: the server responded with a status of 404 (Not Found)
+shot none
+console bare Failed to load resource: the server responded with a status of 404 (Not Found)
+shot bare
+done
