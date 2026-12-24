@@ -1,66 +1,8 @@
-console light Failed to load resource: the server responded with a status of 404 (Not Found)
-console light Failed to load resource: the server responded with a status of 404 (Not Found)
-shot home-light
-shot home-full-light
-light upcoming {"x":16,"y":65,"width":361,"height":464.25} scrollW 393
-shot picked
-ok   day pill moves the list
-      Edit Monday, December 28
-shot card
-ok   card opens the day
-      Add a shift on Sunday, December 27
-shot extra
-ok   day off opens Add a shift
-shot calendar
-ok   month button shows the calendar
-ok   floating total goes to the pay card
-shot watch-light
-shot history-light
-console dark Failed to load resource: the server responded with a status of 404 (Not Found)
-console dark Failed to load resource: the server responded with a status of 404 (Not Found)
-shot home-dark
-shot home-full-dark
-dark upcoming {"x":16,"y":65,"width":361,"height":464.25} scrollW 393
-shot watch-dark
-shot history-dark
-console night Failed to load resource: the server responded with a status of 404 (Not Found)
-console night Failed to load resource: the server responded with a status of 404 (Not Found)
-shot night
-console small Failed to load resource: the server responded with a status of 404 (Not Found)
-console small Failed to load resource: the server responded with a status of 404 (Not Found)
-shot small
-320 scrollW 320
-console wide Failed to load resource: the server responded with a status of 404 (Not Found)
-console wide Failed to load resource: the server responded with a status of 404 (Not Found)
-shot wide
-console edge Failed to load resource: the server responded with a status of 404 (Not Found)
-console edge Failed to load resource: the server responded with a status of 404 (Not Found)
-shot edge
-shot edge-planned
-shot edge-next
-ok   fill from Upcoming, planned left: 0
-console none Failed to load resource: the server responded with a status of 404 (Not Found)
-console none Failed to load resource: the server responded with a status of 404 (Not Found)
-shot none
-console bare Failed to load resource: the server responded with a status of 404 (Not Found)
-shot bare
+console next period Failed to load resource: the server responded with a status of 404 (Not Found)
+console next period Failed to load resource: the server responded with a status of 404 (Not Found)
+ok   editor arrows work in another period Edit Sunday, January 17 -> Edit Monday, January 18
+ok   month button opens the picked day's month Jan – Feb 2027
+console far Failed to load resource: the server responded with a status of 404 (Not Found)
+console far Failed to load resource: the server responded with a status of 404 (Not Found)
+ok   a shift four weeks out is listed Wednesday 20 10PM to 7AM · 9h Next in 27 days
 done
-light/home.webp
-dark/home.webp
-light/calendar.webp
-dark/calendar.webp
-light/day.webp
-dark/day.webp
-light/breakdown.webp
-dark/breakdown.webp
-light/setup.webp
-dark/setup.webp
-light/history.webp
-dark/history.webp
-light/payslip.webp
-dark/payslip.webp
-light/watch.webp
-dark/watch.webp
-light/wide.webp
-dark/wide.webp
-og.jpg
