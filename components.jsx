@@ -922,8 +922,7 @@ function FoldChevron({ open, size = 12 }) {
 }
 
 /* The day editor's previous / next day: a handler that opens the day
-   `delta` away, or null when that day is outside the pay period on screen
-   (the calendar behind the sheet only shows that period). */
+   `delta` away, or null when that day is outside `period`. */
 function stepDay(key, delta, period, open) {
   const k = ymd(addDays(fromYmd(key), delta));
   const inPeriod = periodDays(period).some((d) => ymd(d) === k);

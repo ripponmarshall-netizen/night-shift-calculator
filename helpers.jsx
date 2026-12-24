@@ -252,11 +252,15 @@ function dayAhead(entries, plan, key, now = new Date()) {
   };
 }
 
+/* How far ahead Home looks. Only a shift logged weeks out with no rotation
+   needs more than a few days of it: the list stops once it's full. */
+const UPCOMING_DAYS = 62;
+
 /* The next `count` lines of Home's list, from the day `fromKey` on: a line
    for each shift not finished, and one for each day off in between. From
    today, it starts with last night's 10PM while that's still running. Days
    with nothing logged and no rotation have no line. Looks `days` ahead. */
-function upcomingRows(entries, plan, fromKey, now = new Date(), count = 4, days = 14) {
+function upcomingRows(entries, plan, fromKey, now = new Date(), count = 4, days = UPCOMING_DAYS) {
   const rows = [];
   const from = fromYmd(fromKey);
   const today = ymd(now);
@@ -274,7 +278,7 @@ function upcomingRows(entries, plan, fromKey, now = new Date(), count = 4, days 
 
 /* The next shift to go to: the first one still to start that isn't leave or
    given away. null when none is logged or planned in the next `days`. */
-function nextShift(entries, plan, now = new Date(), days = 28) {
+function nextShift(entries, plan, now = new Date(), days = UPCOMING_DAYS) {
   const from = fromYmd(ymd(now));
   for (let i = 0; i <= days; i++) {
     const s = dayAhead(entries, plan, ymd(addDays(from, i)), now).shifts.find((x) => x.state === "ahead");

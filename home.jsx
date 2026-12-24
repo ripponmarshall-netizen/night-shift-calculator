@@ -155,6 +155,12 @@ function HomeView(props) {
     showCalendar();
   };
 
+  // Upcoming's month button: the calendar holding the day it's on.
+  const showCalendarOf = (day) => {
+    if (periodKey(periodFor(day.date)) !== periodKey(period)) onShowPeriod(day.key);
+    showCalendar();
+  };
+
   // A day tapped in Upcoming. What's logged opens in the day editor and an
   // empty day takes a shift, both as on the calendar. But where the rotation
   // runs into a period with nothing logged yet, that period comes up on its
@@ -197,7 +203,7 @@ function HomeView(props) {
           <div>
             {/* A new period started: filling it comes before anything else. */}
             {thisPeriod && fillCard}
-            <UpcomingShifts entries={entries} plan={rotationAnchor} onDay={openUpcoming} onCalendar={showCalendar} onRotation={onAutofill} />
+            <UpcomingShifts entries={entries} plan={rotationAnchor} onDay={openUpcoming} onCalendar={showCalendarOf} onRotation={onAutofill} />
             {!thisPeriod && fillCard}
           </div>
           <PaySummary
