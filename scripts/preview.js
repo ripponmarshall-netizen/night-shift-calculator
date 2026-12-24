@@ -397,16 +397,17 @@ async function open(browser, o) {
         await a.shot("calendar");
       });
       await step("floating total goes to the pay card", async () => {
+        await a.page.setViewportSize({ width: 393, height: 640 });
         await a.page.evaluate(() => window.scrollTo(0, 0));
-        await a.page.waitForTimeout(700);
+        await a.page.waitForTimeout(900);
         await a.page.locator(".total-chip").click();
         await a.page.waitForTimeout(1200);
         const y = await a.page.evaluate(
           () =>
             document.getElementById("pay-section").getBoundingClientRect().top,
         );
-        console.log("      pay top", y);
-        await a.shot("pay");
+        if (Math.abs(y - 72) > 12) throw new Error("pay card at " + y);
+        await a.page.setViewportSize({ width: 393, height: 852 });
       });
     }
     await a.page.getByRole("tab", { name: /Watch/ }).click();
@@ -460,6 +461,14 @@ async function open(browser, o) {
     await b.page.locator(".nsc-up-card").first().click();
     await b.page.waitForTimeout(1500);
     await b.shot("edge-next");
+    await b.page.getByRole("button", { name: "Fill my rotation" }).click();
+    await b.page.waitForTimeout(900);
+    await b.page.evaluate(() => window.scrollTo(0, 0));
+    await b.page.waitForTimeout(500);
+    console.log(
+      "ok   fill from Upcoming, planned left:",
+      await b.page.getByText("Planned").count(),
+    );
   } catch (e) {
     console.log("FAIL edge", e.message.split("\n")[0]);
   }
