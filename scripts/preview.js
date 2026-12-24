@@ -279,52 +279,213 @@ async function tap(page, locator) {
   await locator.click();
 }
 
-
 const SHOT = path.join(ROOT, "preview");
 const DAY = 86400000;
 async function open(browser, o) {
-  const ctx = await browser.newContext({ viewport: { width: o.w || 393, height: o.h || 852 }, deviceScaleFactor: o.dpr || 2, colorScheme: o.theme, timezoneId: "America/Jamaica", hasTouch: true });
+  const ctx = await browser.newContext({
+    viewport: { width: o.w || 393, height: o.h || 852 },
+    deviceScaleFactor: o.dpr || 2,
+    colorScheme: o.theme,
+    timezoneId: "America/Jamaica",
+    hasTouch: true,
+  });
   const page = await ctx.newPage();
   page.setDefaultTimeout(8000);
-  page.on("console", (m) => { if (["error", "warning"].includes(m.type())) console.log("console", o.name, m.text()); });
+  page.on("console", (m) => {
+    if (["error", "warning"].includes(m.type()))
+      console.log("console", o.name, m.text());
+  });
   page.on("pageerror", (e) => console.log("PAGEERROR", o.name, e.message));
-  if (o.at) await page.addInitScript((shift) => { const D = Date; const off = new D(shift).getTime() - D.now(); window.Date = class extends D { constructor(...a) { if (a.length) super(...a); else super(D.now() + off); } static now() { return D.now() + off; } }; }, o.at);
+  if (o.at)
+    await page.addInitScript((shift) => {
+      const D = Date;
+      const off = new D(shift).getTime() - D.now();
+      window.Date = class extends D {
+        constructor(...a) {
+          if (a.length) super(...a);
+          else super(D.now() + off);
+        }
+        static now() {
+          return D.now() + off;
+        }
+      };
+    }, o.at);
   await serve(page);
   await page.goto("http://app.local/");
   await settle(page, 300);
-  if (!o.bare) { await page.evaluate(seedData, o.theme); if (o.tweak) await page.evaluate(o.tweak); await page.reload(); await settle(page); }
-  return { ctx, page, shot: async (n, full) => { await page.screenshot({ path: path.join(SHOT, n + ".png"), fullPage: !!full }); console.log("shot", n); } };
+  if (!o.bare) {
+    await page.evaluate(seedData, o.theme);
+    if (o.tweak) await page.evaluate(o.tweak);
+    await page.reload();
+    await settle(page);
+  }
+  return {
+    ctx,
+    page,
+    shot: async (n, full) => {
+      await page.screenshot({
+        path: path.join(SHOT, n + ".png"),
+        fullPage: !!full,
+      });
+      console.log("shot", n);
+    },
+  };
 }
 (async () => {
   const browser = await chromium.launch();
   for (const theme of ["light", "dark"]) {
-    const a = await open(browser, { theme, name: theme, at: "2026-12-24T16:40:00-05:00" });
+    const a = await open(browser, {
+      theme,
+      name: theme,
+      at: "2026-12-24T16:40:00-05:00",
+    });
     await a.shot("home-" + theme);
     await a.shot("home-full-" + theme, true);
     const box = await a.page.locator(".nsc-up").boundingBox();
-    console.log(theme, "upcoming", JSON.stringify(box), "scrollW", await a.page.evaluate(() => document.documentElement.scrollWidth));
+    console.log(
+      theme,
+      "upcoming",
+      JSON.stringify(box),
+      "scrollW",
+      await a.page.evaluate(() => document.documentElement.scrollWidth),
+    );
     if (theme === "light") {
-      const step = async (n, f) => { try { await f(); console.log("ok  ", n); } catch (e) { console.log("FAIL", n, e.message.split("\n")[0]); } };
+      const step = async (n, f) => {
+        try {
+          await f();
+          console.log("ok  ", n);
+        } catch (e) {
+          console.log("FAIL", n, e.message.split("\n")[0]);
+        }
+      };
       const dialog = () => a.page.getByRole("dialog");
-      await step("day pill moves the list", async () => { await a.page.locator(".nsc-up-day").nth(3).click(); await a.page.waitForTimeout(700); if (!(await a.page.locator(".nsc-up-day").nth(3).getAttribute("aria-pressed")).includes("true")) throw new Error("not pressed"); await a.shot("picked"); });
-      await step("card opens the day", async () => { await a.page.locator(".nsc-up-card").first().click(); await dialog().waitFor(); await a.page.waitForTimeout(600); console.log("     ", (await dialog().getAttribute("aria-label"))); await a.shot("card"); await a.page.keyboard.press("Escape"); await a.page.waitForTimeout(500); });
-      await step("day off opens Add a shift", async () => { await a.page.locator(".nsc-up-row .nsc-up-open").first().click(); await dialog().waitFor(); console.log("     ", (await dialog().getAttribute("aria-label"))); await a.page.waitForTimeout(500); await a.page.getByRole("button", { name: /Add an extra 3PM/ }).click(); await a.page.waitForTimeout(900); await a.shot("extra"); });
-      await step("month button shows the calendar", async () => { await a.page.locator(".nsc-up-month").click(); await a.page.waitForTimeout(1200); await a.shot("calendar"); });
-      await step("floating total goes to the pay card", async () => { await a.page.evaluate(() => window.scrollTo(0, 0)); await a.page.waitForTimeout(700); await a.page.locator(".total-chip").click(); await a.page.waitForTimeout(1200); const y = await a.page.evaluate(() => document.getElementById("pay-section").getBoundingClientRect().top); console.log("      pay top", y); await a.shot("pay"); });
+      await step("day pill moves the list", async () => {
+        await a.page.locator(".nsc-up-day").nth(3).click();
+        await a.page.waitForTimeout(700);
+        if (
+          !(
+            await a.page
+              .locator(".nsc-up-day")
+              .nth(3)
+              .getAttribute("aria-pressed")
+          ).includes("true")
+        )
+          throw new Error("not pressed");
+        await a.shot("picked");
+      });
+      await step("card opens the day", async () => {
+        await a.page.locator(".nsc-up-card").first().click();
+        await dialog().waitFor();
+        await a.page.waitForTimeout(600);
+        console.log("     ", await dialog().getAttribute("aria-label"));
+        await a.shot("card");
+        await a.page.keyboard.press("Escape");
+        await a.page.waitForTimeout(500);
+      });
+      await step("day off opens Add a shift", async () => {
+        await a.page.locator(".nsc-up-row .nsc-up-open").first().click();
+        await dialog().waitFor();
+        console.log("     ", await dialog().getAttribute("aria-label"));
+        await a.page.waitForTimeout(500);
+        await a.page.getByRole("button", { name: /Add an extra 3PM/ }).click();
+        await a.page.waitForTimeout(900);
+        await a.shot("extra");
+      });
+      await step("month button shows the calendar", async () => {
+        await a.page.locator(".nsc-up-month").click();
+        await a.page.waitForTimeout(1200);
+        await a.shot("calendar");
+      });
+      await step("floating total goes to the pay card", async () => {
+        await a.page.evaluate(() => window.scrollTo(0, 0));
+        await a.page.waitForTimeout(700);
+        await a.page.locator(".total-chip").click();
+        await a.page.waitForTimeout(1200);
+        const y = await a.page.evaluate(
+          () =>
+            document.getElementById("pay-section").getBoundingClientRect().top,
+        );
+        console.log("      pay top", y);
+        await a.shot("pay");
+      });
     }
-    await a.page.getByRole("tab", { name: /Watch/ }).click(); await settle(a.page, 1800); await a.shot("watch-" + theme, true);
-    await a.page.getByRole("tab", { name: /History/ }).click(); await settle(a.page, 1800); await a.shot("history-" + theme, true);
+    await a.page.getByRole("tab", { name: /Watch/ }).click();
+    await settle(a.page, 1800);
+    await a.shot("watch-" + theme, true);
+    await a.page.getByRole("tab", { name: /History/ }).click();
+    await settle(a.page, 1800);
+    await a.shot("history-" + theme, true);
     await a.ctx.close();
   }
-  let b = await open(browser, { theme: "dark", name: "night", at: "2026-12-27T02:10:00-05:00" }); await b.shot("night"); await b.ctx.close();
-  b = await open(browser, { theme: "light", name: "small", w: 320, h: 640, at: "2026-12-24T16:40:00-05:00" }); await b.shot("small", true); console.log("320 scrollW", await b.page.evaluate(() => document.documentElement.scrollWidth)); await b.ctx.close();
-  b = await open(browser, { theme: "light", name: "wide", w: 1180, h: 820, dpr: 1, at: "2026-12-24T16:40:00-05:00" }); await b.shot("wide"); await b.ctx.close();
-  // The end of a period, with the next one still empty; and its first day.
-  b = await open(browser, { theme: "light", name: "edge", at: "2027-01-13T09:00:00-05:00" }); await b.shot("edge");
-  try { await b.page.locator(".nsc-up-day").nth(4).click(); await b.page.waitForTimeout(400); await b.page.locator(".nsc-up-card").first().click(); await b.page.waitForTimeout(1500); await b.shot("edge-next"); } catch (e) { console.log("FAIL edge", e.message.split("\n")[0]); }
+  let b = await open(browser, {
+    theme: "dark",
+    name: "night",
+    at: "2026-12-27T02:10:00-05:00",
+  });
+  await b.shot("night");
   await b.ctx.close();
-  b = await open(browser, { theme: "light", name: "none", at: "2026-12-24T16:40:00-05:00", tweak: () => { const s = JSON.parse(localStorage.getItem("nsc:v3")); s.rotations = []; const t = new Date(); for (const k of Object.keys(s.entries)) if (k >= "2026-12-24") delete s.entries[k]; localStorage.setItem("nsc:v3", JSON.stringify(s)); } }); await b.shot("none"); await b.ctx.close();
-  b = await open(browser, { theme: "light", name: "bare", bare: true }); await b.page.waitForTimeout(1500); await b.shot("bare"); await b.ctx.close();
+  b = await open(browser, {
+    theme: "light",
+    name: "small",
+    w: 320,
+    h: 640,
+    at: "2026-12-24T16:40:00-05:00",
+  });
+  await b.shot("small", true);
+  console.log(
+    "320 scrollW",
+    await b.page.evaluate(() => document.documentElement.scrollWidth),
+  );
+  await b.ctx.close();
+  b = await open(browser, {
+    theme: "light",
+    name: "wide",
+    w: 1180,
+    h: 820,
+    dpr: 1,
+    at: "2026-12-24T16:40:00-05:00",
+  });
+  await b.shot("wide");
+  await b.ctx.close();
+  // The end of a period, with the next one still empty; and its first day.
+  b = await open(browser, {
+    theme: "light",
+    name: "edge",
+    at: "2027-01-13T09:00:00-05:00",
+  });
+  await b.shot("edge");
+  try {
+    await b.page.locator(".nsc-up-day").nth(4).click();
+    await b.page.waitForTimeout(400);
+    await b.page.locator(".nsc-up-card").first().click();
+    await b.page.waitForTimeout(1500);
+    await b.shot("edge-next");
+  } catch (e) {
+    console.log("FAIL edge", e.message.split("\n")[0]);
+  }
+  await b.ctx.close();
+  b = await open(browser, {
+    theme: "light",
+    name: "none",
+    at: "2026-12-24T16:40:00-05:00",
+    tweak: () => {
+      const s = JSON.parse(localStorage.getItem("nsc:v3"));
+      s.rotations = [];
+      const t = new Date();
+      for (const k of Object.keys(s.entries))
+        if (k >= "2026-12-24") delete s.entries[k];
+      localStorage.setItem("nsc:v3", JSON.stringify(s));
+    },
+  });
+  await b.shot("none");
+  await b.ctx.close();
+  b = await open(browser, { theme: "light", name: "bare", bare: true });
+  await b.page.waitForTimeout(1500);
+  await b.shot("bare");
+  await b.ctx.close();
   await browser.close();
   console.log("done");
-})().catch((e) => { console.error(e); process.exit(1); });
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
