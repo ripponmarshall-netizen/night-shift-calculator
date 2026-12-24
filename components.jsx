@@ -889,6 +889,11 @@ function CopyIcon({ size = 17 }) {
 const LINE_ICONS = {
   moon: <path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z" />,
   wallet: <><path d="M4 8.2V17a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 17v-6.3a2.5 2.5 0 0 0-2.5-2.5z" /><path d="M4 8.2A2.7 2.7 0 0 1 6.7 5.5H16" /><path d="M16.2 13.8h.01" strokeWidth="2.6" /></>,
+  sun: <><circle cx="12" cy="12" r="3.7" /><path d="M12 4v1.8M12 18.2V20M4 12h1.8M18.2 12H20M6.3 6.3l1.3 1.3M16.4 16.4l1.3 1.3M17.7 6.3l-1.3 1.3M7.6 16.4l-1.3 1.3" /></>,
+  dusk: <><path d="M7.8 15.5a4.2 4.2 0 0 1 8.4 0" /><path d="M4 15.5h16M7.5 19h9M12 6v2M5.4 9.1l1.4 1.4M18.6 9.1l-1.4 1.4" /></>,
+  day: <><rect x="4.5" y="8" width="15" height="11" rx="2.5" /><path d="M9 8V6.5A1.5 1.5 0 0 1 10.5 5h3A1.5 1.5 0 0 1 15 6.5V8M4.5 12.8h15" /></>,
+  calendarAdd: <><path d="M19.5 11.5V8.5a3 3 0 0 0-3-3h-9a3 3 0 0 0-3 3v8a3 3 0 0 0 3 3h4" /><path d="M4.5 10h15M8.5 3.5v3.6M15.5 3.5v3.6M17 14.5v6M14 17.5h6" /></>,
+  plus: <path d="M12 6v12M6 12h12" />,
   clock: <><circle cx="12" cy="12" r="7.8" /><path d="M12 7.8V12l2.8 1.8" /></>,
   calendar: <><rect x="4.5" y="5.5" width="15" height="14" rx="3" /><path d="M4.5 10h15M8.5 3.5v3.6M15.5 3.5v3.6" /></>,
   car: <><path d="M4.5 16.5v-3.7l1.8-4.9a2 2 0 0 1 1.9-1.4h7.6a2 2 0 0 1 1.9 1.4l1.8 4.9v3.7z" /><path d="M4.8 12h14.4M6.5 16.5v2M17.5 16.5v2" /></>,
@@ -917,8 +922,7 @@ function FoldChevron({ open, size = 12 }) {
 }
 
 /* The day editor's previous / next day: a handler that opens the day
-   `delta` away, or null when that day is outside the pay period on screen
-   (the calendar behind the sheet only shows that period). */
+   `delta` away, or null when that day is outside `period`. */
 function stepDay(key, delta, period, open) {
   const k = ymd(addDays(fromYmd(key), delta));
   const inPeriod = periodDays(period).some((d) => ymd(d) === k);

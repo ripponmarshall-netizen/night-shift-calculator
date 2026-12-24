@@ -1,4 +1,5 @@
-/* home.jsx — the Home page, the one place your own pay lives: the result
+/* home.jsx — the Home page: the shifts coming up (upcoming.jsx), then the
+   one place your own pay lives: the result
    (each part folds open to its lines and maths), the calendar you log shifts
    on, and the pay settings behind it, plus the plain-language setup (pay →
    commute → shifts). Setup never computes pay itself: answers become
@@ -55,7 +56,7 @@ function scrollToSection(get, block = "start") {
 function HomeView(props) {
   const {
     period, entries, mode, basePay, setBasePay, basicDistance, defaultDist, counts, setCounts, totals, tax, onboarded,
-    rotationAnchor, saveStatus, clipboard, onShiftPeriod, onApply, onWizardChange, onHeroVisible, onDistance,
+    rotationAnchor, saveStatus, clipboard, onShiftPeriod, onShowPeriod, onApply, onWizardChange, onHeroVisible, onDistance,
     onOpenDay, onQuickAdd, onAutofill, onTemplates, onClearRotation, onSaveSnapshot, onCopyShare, copyDay, pasteDay, cancelCopy,
   } = props;
   const [wizard, setWizard] = useStateH(false);
@@ -115,6 +116,19 @@ function HomeView(props) {
   const canQuickFill = !wizard && shiftDays === 0 && hasRotationIn(rotationAnchor, period);
   const welcome = shiftDays === 0 && !(Number(basePay.monthly) > 0) && !latestAnchor(rotationAnchor);
 
+  const thisPeriod = periodKey(periodFor(new Date())) === periodKey(period);
+  const fillCard = canQuickFill && (
+    <Card id="fill-section" tone="cream" style={{ scrollMarginTop: "calc(var(--safe-top) + 72px)" }}>
+      <h3 className="nsc-h">New pay period</h3>
+      <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 4 }}>
+        Your rotation carries on into this period. Fill it in, then fix any days that were different.
+      </div>
+      <button onClick={fillRotation} style={{ ...accentBtn(), width: "100%", marginTop: 16 }}>
+        Fill my rotation
+      </button>
+    </Card>
+  );
+
   // The calendar folds shut to one line; the choice sticks on this device.
   const [calOpen, setCalOpen] = useUiPref("calendarOpen", true);
   // One pay setting open at a time, so the card stays short. A roster that
@@ -141,6 +155,25 @@ function HomeView(props) {
     showCalendar();
   };
 
+  // Upcoming's month button: the calendar holding the day it's on.
+  const showCalendarOf = (day) => {
+    if (periodKey(periodFor(day.date)) !== periodKey(period)) onShowPeriod(day.key);
+    showCalendar();
+  };
+
+  // A day tapped in Upcoming. What's logged opens in the day editor and an
+  // empty day takes a shift, both as on the calendar. But where the rotation
+  // runs into a period with nothing logged yet, that period comes up on its
+  // offer to fill it: one shift logged by itself would hide the offer and
+  // count as the whole period's pay.
+  const openUpcoming = (day) => {
+    if (day.logged) { onOpenDay(day.date); return; }
+    const its = periodFor(day.date);
+    if (periodShiftDays(entries, its) > 0 || !hasRotationIn(rotationAnchor, its)) { onQuickAdd(day.date); return; }
+    if (periodKey(its) !== periodKey(period)) onShowPeriod(day.key);
+    scrollToSection(() => document.getElementById("fill-section"));
+  };
+
   const calendar = (
     <div className="is-side is-pinned">
       <Calendar
@@ -158,18 +191,6 @@ function HomeView(props) {
     // Setup stays one phone-width column; otherwise the calendar goes beside
     // the result on an iPad.
     <main className={"nsc-view nsc-page " + (wizard ? "is-narrow" : "is-split")} style={{ padding: "4px 16px 0" }}>
-      {!wizard && !welcome && <ScreenTitle>Your night<br />shift pay</ScreenTitle>}
-      {canQuickFill && (
-        <Card tone="cream">
-          <h3 className="nsc-h">New pay period</h3>
-          <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 4 }}>
-            Your rotation carries on into this period. Fill it in, then fix any days that were different.
-          </div>
-          <button onClick={fillRotation} style={{ ...accentBtn(), width: "100%", marginTop: 16 }}>
-            Fill my rotation
-          </button>
-        </Card>
-      )}
       {wizard ? (
         <SetupWizard {...props} shiftDays={shiftDays} onDone={closeWizard} onLogByDay={() => closeWizard(showCalendar)} />
       ) : welcome ? (
@@ -178,7 +199,13 @@ function HomeView(props) {
           {calendar}
         </div>
       ) : (
-        <div className="nsc-split has-side">
+        <div className="nsc-split has-side is-home">
+          <div>
+            {/* A new period started: filling it comes before anything else. */}
+            {thisPeriod && fillCard}
+            <UpcomingShifts entries={entries} plan={rotationAnchor} onDay={openUpcoming} onCalendar={showCalendarOf} onRotation={onAutofill} />
+            {!thisPeriod && fillCard}
+          </div>
           <PaySummary
             period={period} totals={totals} mode={mode} basicDistance={basicDistance} tax={tax}
             shiftDays={shiftDays} saveStatus={saveStatus} onShiftPeriod={onShiftPeriod}

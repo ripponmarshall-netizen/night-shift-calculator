@@ -180,12 +180,12 @@ function App() {
       // wrong theme); keep the two in step.
       document.documentElement.setAttribute("data-theme", resolved);
       const meta = document.getElementById("theme-color-meta");
-      if (meta) meta.setAttribute("content", resolved === "light" ? "#f4f3f1" : "#121214");
+      if (meta) meta.setAttribute("content", resolved === "light" ? "#e9e7e0" : "#121214");
       // iOS colours the status bar from this strip (index.html, styles.css)
       // and can hold on to its old colour when only a CSS variable changes,
       // so set the colour on the strip itself.
       const strip = document.querySelector(".nsc-statusbar");
-      if (strip) strip.style.backgroundColor = resolved === "light" ? "#f4f3f1" : "#121214";
+      if (strip) strip.style.backgroundColor = resolved === "light" ? "#e9e7e0" : "#121214";
     };
     apply();
     if (theme === "auto" && mq) {
@@ -621,6 +621,10 @@ function App() {
       () => { setPeriodAnchor(ymd(shiftPeriod(period, d).start)); if (typeof then === "function") then(); },
       settleEntrances,
     ),
+    // Upcoming's days can be in the next pay period: put it on screen.
+    showPeriod: (key) => setPeriodAnchor(key),
+    // The floating total, back to the pay card it stands in for.
+    pay: () => scrollToSection(() => document.getElementById("pay-section")),
     // An empty day on Home's calendar: add a shift in one more tap.
     quickAdd: (d) => setQuickDay(ymd(d)),
     apply: applySimpleSetup,
@@ -646,7 +650,8 @@ function App() {
 
   return (
     <div data-screen-label={view === "history" ? "History" : view === "about" ? "About" : view === "crew" ? "Watch" : "Home"}
-         style={{ paddingBottom: "calc(var(--dock-h) + var(--dock-gap) + 68px)" }}>
+         style={{ position: "relative", paddingBottom: "calc(var(--dock-h) + var(--dock-gap) + 68px)" }}>
+      <div className="nsc-wash" aria-hidden />
       <Header onSettings={() => setSettingsOpen(true)} cloud={cloud} onCloud={openCloud} />
 
       {view === "home" && (
@@ -667,6 +672,7 @@ function App() {
           onOpenDay={h.openDay}
           onQuickAdd={h.quickAdd}
           onShiftPeriod={h.shiftPeriod}
+          onShowPeriod={h.showPeriod}
           onApply={h.apply}
           onAutofill={h.autofill}
           onTemplates={h.templates}
@@ -725,15 +731,16 @@ function App() {
         totalShort={totalLabel(totals, true)}
         totalSlot={view === "home"}
         showTotal={view === "home" && heroVisible === false}
-        onTotal={h.home}
+        onTotal={h.pay}
         totalChipRef={totalChipRef}
       />}
 
       {openDay && (
         <DayModal
           dayKey={openDay}
-          onPrev={stepDay(openDay, -1, period, setOpenDay)}
-          onNext={stepDay(openDay, 1, period, setOpenDay)}
+          // Its own period: Upcoming can open a day outside the one on screen.
+          onPrev={stepDay(openDay, -1, periodFor(fromYmd(openDay)), setOpenDay)}
+          onNext={stepDay(openDay, 1, periodFor(fromYmd(openDay)), setOpenDay)}
           entry={entries[openDay] || blankDay()}
           mode={mode}
           slot={rotationSlot(openDay, rotations)}
@@ -888,6 +895,7 @@ function AboutView({ onBack, rates }) {
         </GuideSection>
 
         <GuideSection {...fold("calendar")} title="Calendar shortcuts">
+          <GuideRule label="Upcoming" value="Tap a day to list what follows it, or a shift to change it. Days not logged yet follow your rotation and say Planned." />
           <GuideRule label="Auto-fill" value="Fills a rotation or one shift type. Use Partway through if your rotation changed mid-period." />
           <GuideRule label="Templates" value="Keeps a week's pattern to use again." />
           <GuideRule label="Hold a day" value="Copies it. Then tap empty days to paste." />
@@ -1027,13 +1035,13 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
   return (
     <nav aria-label="Main" className={"nsc-tabbar" + (keyboard ? " is-away" : "")} aria-hidden={keyboard || undefined}>
       {/* Live total: floats above the tabs once Home's own total has
-          scrolled away (logging shifts on the calendar). Tap it to go back
-          up to the full result. */}
+          is off screen (reading what's coming up, or logging shifts on the
+          calendar). Tap it to go to the full result. */}
       {totalSlot && (
         <div className={"total-chip-slot" + (showTotal ? "" : " is-hidden")} aria-hidden={showTotal ? undefined : "true"}
           style={{ display: "flex", justifyContent: "center", padding: "0 0 10px", pointerEvents: "none" }}>
           <button ref={totalChipRef} type="button" className="total-chip" onClick={onTotal} tabIndex={showTotal ? undefined : -1}
-            aria-label={`${totalShort} ${fmt(total)}. Back to your pay`} style={{
+            aria-label={`${totalShort} ${fmt(total)}. Show your pay`} style={{
             color: "var(--ink)", cursor: "pointer", fontFamily: "inherit",
             background: "var(--float)",
             border: "none",
@@ -1047,12 +1055,12 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
             <span style={{ fontSize: 17, fontWeight: 500, color: "var(--ink)", letterSpacing: "-0.005em" }}>
               <AnimatedNumber value={total} format={fmt} />
             </span>
-            <span aria-hidden style={{ display: "inline-flex", color: "var(--ink-faint)", marginLeft: -2, transform: "rotate(180deg)" }}><ChevronIcon dir="down" size={11} /></span>
+            <span aria-hidden style={{ display: "inline-flex", color: "var(--ink-faint)", marginLeft: -2 }}><ChevronIcon size={11} /></span>
           </button>
         </div>
       )}
 
-      <div className={"nsc-dock" + (activeTab === "crew" ? " is-sky" : "")}>
+      <div className="nsc-dock">
         <div role="tablist">
           {/* The black pill behind the open tab. None on About, which isn't
               a tab. */}

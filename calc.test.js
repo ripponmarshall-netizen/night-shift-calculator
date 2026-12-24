@@ -3443,6 +3443,126 @@ swChecks.then(
   console.log("save online tests passed");
 }
 
+// ----- What's coming up (Home's Upcoming) -----
+{
+  const H = require("./helpers.jsx");
+  const day = (k, extra) => ({ ...H.blankDay(), [k]: true, ...extra });
+  const plan = [{ from: "", anchor: "2026-12-16" }];
+  // 24 Dec 2026: 7AM on this rotation, then 3PM, 10PM, off, 7AM.
+  const at = (d, h, m = 0) => new Date(2026, 11, d, h, m);
+  const lines = (rows) =>
+    rows.map((r) => [r.day.key.slice(5), r.shift ? r.shift.k : "off"]);
+
+  // The rotation alone, before today's shift: all planned, none logged.
+  let rows = H.upcomingRows({}, plan, "2026-12-24", at(24, 5));
+  assert.deepStrictEqual(lines(rows), [
+    ["12-24", "am7"],
+    ["12-25", "pm3"],
+    ["12-26", "pm10"],
+    ["12-27", "off"],
+  ]);
+  assert.ok(rows.slice(0, 3).every((r) => r.shift.planned && !r.shift.extra));
+  assert.deepStrictEqual(
+    rows.map((r) => r.day.holiday),
+    [false, true, true, false],
+    "Christmas Day and Boxing Day",
+  );
+
+  // On now, then over: it drops off the list the minute it ends.
+  assert.strictEqual(
+    H.upcomingRows({}, plan, "2026-12-24", at(24, 14, 59))[0].shift.state,
+    "on",
+  );
+  assert.deepStrictEqual(
+    lines(H.upcomingRows({}, plan, "2026-12-24", at(24, 15)))[0],
+    ["12-25", "pm3"],
+  );
+  // Last night's 10PM leads until 7AM, ahead of today's own lines.
+  assert.deepStrictEqual(
+    lines(H.upcomingRows({}, plan, "2026-12-27", at(27, 6, 59))),
+    [
+      ["12-26", "pm10"],
+      ["12-27", "off"],
+      ["12-28", "am7"],
+      ["12-29", "pm3"],
+    ],
+  );
+  assert.deepStrictEqual(
+    lines(H.upcomingRows({}, plan, "2026-12-27", at(27, 7)))[0],
+    ["12-27", "off"],
+  );
+
+  // What's logged stands in for the rotation: an extra shift on the off day,
+  // leave (still listed, but not the next shift), two shifts in one day in
+  // the order they start, and a short 10PM's own end.
+  const entries = {
+    "2026-12-24": day("am7", { duty: { am7: "vacation" } }),
+    "2026-12-25": { ...day("pm3"), pm10: true, hours: { pm10: "5" } },
+    "2026-12-27": day("sd", { sdOt: "2.5" }),
+  };
+  rows = H.upcomingRows(entries, plan, "2026-12-24", at(24, 5), 6);
+  assert.deepStrictEqual(lines(rows), [
+    ["12-24", "am7"],
+    ["12-25", "pm3"],
+    ["12-25", "pm10"],
+    ["12-26", "pm10"],
+    ["12-27", "sd"],
+    ["12-28", "am7"],
+  ]);
+  assert.deepStrictEqual(
+    rows.map((r) => r.shift.state + (r.shift.extra ? " extra" : "")),
+    ["away", "ahead", "ahead extra", "ahead", "ahead extra", "ahead"],
+  );
+  assert.strictEqual(rows[2].shift.end.getTime(), at(26, 3).getTime());
+  assert.strictEqual(rows[4].shift.end.getTime(), at(27, 19).getTime());
+  assert.strictEqual(H.nextShift(entries, plan, at(24, 5)).key, "2026-12-25");
+
+  // The next shift is the one the reminders would send for next.
+  for (let h = 0; h < 24 * 12; h++) {
+    const now = new Date(2026, 11, 20, h, 30);
+    const n = H.nextShift(entries, plan, now);
+    const jm = Date.UTC(2026, 11, 20, h + 5, 30) - 3600000;
+    const r = H.shiftReminders(entries, plan, jm, 28)[0];
+    assert.deepStrictEqual([n.key, n.k], [r.day, r.shift], String(now));
+  }
+
+  // No rotation: only what's logged, however far off, and no days off.
+  assert.deepStrictEqual(H.upcomingRows({}, [], "2026-12-24", at(24, 5)), []);
+  assert.strictEqual(H.nextShift({}, null, at(24, 5)), null);
+  assert.deepStrictEqual(
+    lines(
+      H.upcomingRows(
+        { "2026-12-30": day("pm10") },
+        [],
+        "2026-12-24",
+        at(24, 5),
+      ),
+    ),
+    [["12-30", "pm10"]],
+  );
+  // Weeks out, past the end of the pay period, it's still listed and next.
+  const far = { "2027-02-10": day("am7") };
+  assert.deepStrictEqual(
+    lines(H.upcomingRows(far, [], "2026-12-24", at(24, 5))),
+    [["02-10", "am7"]],
+  );
+  assert.strictEqual(H.nextShift(far, [], at(24, 5)).key, "2027-02-10");
+  // A day holding only a holiday setting still follows the rotation.
+  const only = { "2026-12-25": { ...H.blankDay(), holiday: false } };
+  const hol = H.dayAhead(only, plan, "2026-12-25", at(24, 5));
+  assert.strictEqual(hol.shifts[0].k, "pm3");
+  assert.strictEqual(hol.holiday, false);
+
+  assert.strictEqual(H.untilLabel(at(24, 15), at(24, 14, 59)), "in 1m");
+  assert.strictEqual(
+    H.untilLabel(at(24, 22), at(24, 16, 40)),
+    "in 5h\u00a020m",
+  );
+  assert.strictEqual(H.untilLabel(at(27, 7), at(24, 6)), "in 3 days");
+
+  console.log("upcoming shifts tests passed");
+}
+
 // ----- Shift reminders -----
 {
   const H = require("./helpers.jsx");

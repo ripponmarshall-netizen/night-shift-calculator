@@ -133,13 +133,14 @@ function isOvertimeShift(e, k, slot) {
 }
 
 /* Every shift, with the label and colours every screen uses for it: color
-   for text, bg for the chip it sits on, mark for bars and swatches. label is
+   for text, bg for the chip it sits on, mark for bars and swatches, on for
+   text on an ink pill. label is
    the short one for calendar chips; SHIFT_LABEL is the name in words. */
 const SHIFTS = [
-  { k: "am7", label: "7AM", color: "var(--am)", bg: "var(--am-bg)", mark: "var(--am-mark)" },
-  { k: "pm3", label: "3PM", color: "var(--sp1)", bg: "var(--sp1-bg)", mark: "var(--sp1-mark)" },
-  { k: "pm10", label: "10PM", color: "var(--sp2)", bg: "var(--sp2-bg)", mark: "var(--sp2-mark)" },
-  { k: "sd", label: "SD", color: "var(--sd)", bg: "var(--sd-bg)", mark: "var(--sd-mark)" },
+  { k: "am7", label: "7AM", color: "var(--am)", bg: "var(--am-bg)", mark: "var(--am-mark)", on: "var(--am-on)" },
+  { k: "pm3", label: "3PM", color: "var(--sp1)", bg: "var(--sp1-bg)", mark: "var(--sp1-mark)", on: "var(--sp1-on)" },
+  { k: "pm10", label: "10PM", color: "var(--sp2)", bg: "var(--sp2-bg)", mark: "var(--sp2-mark)", on: "var(--sp2-on)" },
+  { k: "sd", label: "SD", color: "var(--sd)", bg: "var(--sd-bg)", mark: "var(--sd-mark)", on: "var(--sd-on)" },
 ];
 const SHIFT_LABEL = { am7: "7AM", pm3: "3PM", pm10: "10PM", sd: "Straight Day" };
 /* The shifts of one day in the order they start (7AM, Straight Day at
@@ -217,6 +218,82 @@ function shiftReminders(entries, plan, now = Date.now(), days = 28, max = 64) {
   return out.slice(0, max);
 }
 
+/* ----- what's coming up (Home's Upcoming, upcoming.jsx) -----
+   One day as Home lists it: the shifts logged on it, or, with nothing
+   logged, the one the saved rotation (plan) puts there, the same rule the
+   reminders follow. Each shift says when it starts and ends on this phone's
+   clock, as the calendar does, and state: "done", "on" or "ahead" at `now`,
+   or "away" for leave and a shift given away. off: the rotation's day off
+   with nothing logged. planned: from the rotation, not logged yet. */
+function dayAhead(entries, plan, key, now = new Date()) {
+  const e = entries ? entries[key] : null;
+  const date = fromYmd(key);
+  const slot = rotationSlot(key, plan);
+  const logged = hasShifts(e);
+  const keys = logged ? SHIFT_ORDER.filter((k) => e[k]) : slot && slot !== "off" ? [slot] : [];
+  const at = (min) => new Date(date.getFullYear(), date.getMonth(), date.getDate(), 0, min);
+  const shifts = keys.map((k) => {
+    const duty = logged ? shiftDuty(e, k) : null;
+    const hours = logged ? effHours(e, k) + (k === "sd" ? sdOtHours(e) : 0) : stdHours(k);
+    const start = at(SHIFT_START[k]);
+    const end = at(SHIFT_START[k] + Math.round(hours * 60));
+    const away = isLeave(duty) || isGivenAway(duty);
+    return {
+      k, key, duty, hours, start, end,
+      planned: !logged,
+      extra: logged && isOvertimeShift(e, k, slot),
+      state: away ? "away" : now < start ? "ahead" : now < end ? "on" : "done",
+    };
+  });
+  return {
+    key, date, shifts, logged,
+    off: !logged && slot === "off",
+    holiday: !e || e.holiday == null ? isJamaicaHoliday(date) : !!e.holiday,
+  };
+}
+
+/* How far ahead Home looks. Only a shift logged weeks out with no rotation
+   needs more than a few days of it: the list stops once it's full. */
+const UPCOMING_DAYS = 62;
+
+/* The next `count` lines of Home's list, from the day `fromKey` on: a line
+   for each shift not finished, and one for each day off in between. From
+   today, it starts with last night's 10PM while that's still running. Days
+   with nothing logged and no rotation have no line. Looks `days` ahead. */
+function upcomingRows(entries, plan, fromKey, now = new Date(), count = 4, days = UPCOMING_DAYS) {
+  const rows = [];
+  const from = fromYmd(fromKey);
+  const today = ymd(now);
+  if (fromKey === today) {
+    const last = dayAhead(entries, plan, ymd(addDays(from, -1)), now);
+    for (const s of last.shifts) if (s.state === "on") rows.push({ day: last, shift: s });
+  }
+  for (let i = 0; i < days && rows.length < count; i++) {
+    const day = dayAhead(entries, plan, ymd(addDays(from, i)), now);
+    if (day.off) rows.push({ day, shift: null });
+    for (const s of day.shifts) if (s.state !== "done" && (s.state !== "away" || s.end > now)) rows.push({ day, shift: s });
+  }
+  return rows.slice(0, count);
+}
+
+/* The next shift to go to: the first one still to start that isn't leave or
+   given away. null when none is logged or planned in the next `days`. */
+function nextShift(entries, plan, now = new Date(), days = UPCOMING_DAYS) {
+  const from = fromYmd(ymd(now));
+  for (let i = 0; i <= days; i++) {
+    const s = dayAhead(entries, plan, ymd(addDays(from, i)), now).shifts.find((x) => x.state === "ahead");
+    if (s) return s;
+  }
+  return null;
+}
+
+/* How long until a time: "in 45m", "in 5h 20m", then "in 3 days" from two
+   days out. Rounded up to the minute, so it never says "in 0m". */
+function untilLabel(when, now = new Date()) {
+  const min = Math.max(1, Math.ceil((when - now) / 60000));
+  return min < 48 * 60 ? `in ${fmtHM(min / 60)}` : `in ${Math.floor(min / 1440)} days`;
+}
+
 const DEFAULT_RATES = {
   sp1: 66.6,        // 4 hrs × $16.65/hr per 3PM shift
   sp2: 200,         // 8 hrs × $25/hr per 10PM shift
@@ -227,7 +304,7 @@ const DEFAULT_RATES = {
 };
 const STORAGE = "nsc:v3";
 // Shown in the footer on every screen. Bump with each release (see README).
-const APP_VERSION = "5.0";
+const APP_VERSION = "5.1";
 // One credit line and contact address, shared by every footer and About.
 const APP_CREDIT = "Workflow Coaching and Optimisation · Portland Division";
 const CONTACT_EMAIL = "ripponmarshall@yahoo.com";
@@ -1903,7 +1980,7 @@ const _exports = {
   SD_OT_SAME_DAY, MAX_SD_OT, sdOtHours, SHIFT_CLASHES, SD_OT_BEFORE_PM10, sdOtMax, clashingShifts, withoutShift, toggleShift, otSet, autoOvertime, isOvertimeShift,
   LEAVE_TYPES, DUTY_TYPES, DUTY_KEYS, LEAVE_KEYS, shiftDuty, isLeave, isGivenAway, worksShift, hasShifts,
   SHIFTS, SHIFT_LABEL, SHIFT_ORDER, SHIFT_START, clockLabel, shiftSpan, afterSpan,
-  JAMAICA_UTC_MIN, REMIND_BEFORE_MIN, shiftReminders,
+  JAMAICA_UTC_MIN, REMIND_BEFORE_MIN, dayAhead, upcomingRows, nextShift, untilLabel, shiftReminders,
   shiftBreakdown, shiftLogSig, sanitizeShiftLog,
   DEFAULT_RATES, DEFAULT_TAX, STORAGE, APP_VERSION,
   APP_CREDIT, CONTACT_EMAIL, JFB_LOGO,

@@ -29,7 +29,7 @@ function renderSnapshotCanvas(snap, theme = "dark") {
     // The shift colours, as in the shift breakdown.
     shift: { am7: "#72a54f", pm3: "#6c9de8", pm10: "#9a5fc4", sd: "#2fa598", extra: "#f3c061" },
   } : {
-    bg: "#f4f3f1",
+    bg: "#e9e7e0",
     card: "#ffffff",
     tone: "#dfe8cb",
     line: "#ece9e4",
