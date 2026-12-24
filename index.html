@@ -7,7 +7,7 @@
       content="width=device-width, initial-scale=1.0, viewport-fit=cover"
     />
     <title>Night Shift Calculator</title>
-    <meta name="theme-color" content="#0b0d10" id="theme-color-meta" />
+    <meta name="theme-color" content="#121214" id="theme-color-meta" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta
       name="apple-mobile-web-app-status-bar-style"
@@ -45,16 +45,13 @@
     <!-- iOS only takes a PNG here; with an SVG, Add to Home Screen falls
          back to a snapshot of the page. -->
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <!-- Geist is the fallback face (Apple devices use San Francisco), so it
-         mustn't hold up the first paint: the stylesheet loads as "print"
-         (which doesn't block rendering) and switches itself on. -->
+    <!-- The app's typeface, from here so it works offline too. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&family=Geist+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media = 'all'"
+      rel="preload"
+      href="vendor/figtree.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <link rel="stylesheet" href="styles.css" />
     <script>
@@ -75,7 +72,7 @@
           document.documentElement.setAttribute("data-theme", t);
           var m = document.getElementById("theme-color-meta");
           if (m)
-            m.setAttribute("content", t === "light" ? "#f2f3f5" : "#0b0d10");
+            m.setAttribute("content", t === "light" ? "#f4f3f1" : "#121214");
         } catch (e) {}
       })();
       // Loading screen. While the code loads, the app icon floats in depth:

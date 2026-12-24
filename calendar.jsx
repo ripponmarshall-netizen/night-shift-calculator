@@ -36,13 +36,13 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
 
   const grid = (
     <>
-      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, padding: compact ? "0 0 4px" : "0 12px 4px" }}>
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, padding: compact ? "0 0 4px" : "0 12px 4px" }}>
         {headWeek.map((d, i) => (
-          <div key={i} style={{ fontSize: 11, fontWeight: 500, color: "var(--ink-faint)", textAlign: "center", padding: "6px 0" }}>{d}</div>
+          <div key={i} style={{ fontSize: 12, fontWeight: 400, color: "var(--ink-faint)", textAlign: "center", padding: "6px 0" }}>{d}</div>
         ))}
       </div>
 
-      <div className="nsc-cascade" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 4, padding: compact ? "0 0 12px" : "0 12px 14px" }}>
+      <div className="nsc-cascade" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3, padding: compact ? "0 0 12px" : "0 12px 14px" }}>
         {Array.from({ length: leadBlanks }).map((_, i) => <div key={"b" + i} />)}
         {days.map((d, di) => {
           const key = ymd(d);
@@ -91,7 +91,7 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
               style={{
                 "--i": leadBlanks + di,
                 position: "relative",
-                minHeight: 58,
+                minHeight: 60,
                 borderRadius: 10,
                 // No box round a day: the chips are the calendar. An outline
                 // only while copying, or when the roster check points here.
@@ -102,7 +102,7 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
                 }`,
                 background: isClipboardSource ? "var(--fill)" : "transparent",
                 color: "var(--ink)",
-                padding: "4px 1px",
+                padding: "3px 0",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "stretch",
@@ -116,15 +116,15 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
                 userSelect: "none",
               }}
             >
-              <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", minHeight: 20 }}>
-                <TodayDate date={d} today={isToday} size={12.5} />
-                {isHol && <span title={holidayName(d) || "Holiday"} style={{ position: "absolute", left: "calc(50% + 11px)", top: 2, width: 5, height: 5, borderRadius: "50%", background: "var(--holiday)" }} />}
+              <div style={{ position: "relative", display: "flex", justifyContent: "center", alignItems: "center", minHeight: 26 }}>
+                <TodayDate date={d} today={isToday} size={13.5} />
+                {isHol && <span title={holidayName(d) || "Holiday"} style={{ position: "absolute", left: "min(calc(50% + 11px), calc(100% - 8px))", top: 5, width: 6, height: 6, borderRadius: "50%", background: "var(--holiday)" }} />}
               </div>
               <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
                 {SHIFTS.filter((s) => e?.[s.k]).map((s) => (
-                  <ShiftChip key={s.k} label={s.label} color={s.color} extra={extras.includes(s.k)} duty={shiftDuty(e, s.k)} long={mode === "advanced" && e.dist?.[s.k] === "L"} />
+                  <ShiftChip key={s.k} k={s.k} extra={extras.includes(s.k)} duty={shiftDuty(e, s.k)} long={mode === "advanced" && e.dist?.[s.k] === "L"} />
                 ))}
-                {isOff && <span style={{ fontSize: 11, lineHeight: "18px", color: "var(--ink-faint)", textAlign: "center" }}>Off</span>}
+                {isOff && <span style={{ fontSize: 11, lineHeight: "20px", color: "var(--ink-faint)", textAlign: "center" }}>Off</span>}
               </div>
               {(partial || holidayHrs > 0) && (
                 <div className="mono" style={{ fontSize: 10, color: "var(--ink-faint)", textAlign: "center", whiteSpace: "nowrap" }}>
@@ -156,20 +156,20 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
 
   if (compact) return grid;
 
-  const tool = { ...ghostBtn(), padding: "10px 6px", fontSize: 13, display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, whiteSpace: "nowrap", minWidth: 0 };
+  const tool = { ...ghostBtn(), padding: "12px 6px", fontSize: "clamp(12.5px, 3.5vw, 14px)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, whiteSpace: "nowrap", minWidth: 0 };
   const extra = stats.extra;
   return (
     // Scrolled to from "Show me the calendar": lands below the sticky header.
     <Card id="calendar-section" style={{ padding: 0, overflow: "hidden", scrollMarginTop: "calc(var(--safe-top) + 80px)" }}>
       <button onClick={onToggle} aria-expanded={open} className="nsc-fold-btn" style={{
-        display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "18px 20px 14px",
+        display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "20px 20px 14px",
         background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
         textAlign: "left", fontFamily: "inherit",
       }}>
         <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 17, fontWeight: 600, letterSpacing: "-0.015em" }}>Your shifts</span>
+          <span className="nsc-h" style={{ display: "block" }}>Your shifts</span>
           {/* What the grid holds, so a folded calendar still says it. */}
-          <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>
+          <span style={{ display: "block", fontSize: 13.5, color: "var(--ink-faint)", marginTop: 3 }}>
             {shiftCount > 0 ? <>
               <span className="mono">{shiftCount}</span> shift{shiftCount === 1 ? "" : "s"} · <span className="mono">{fmtDur(totals.totalHours, totals.rates)}</span>
               {extra > 0 && <> · <span className="mono" style={{ color: "var(--extra)" }}>{extra} extra</span></>}
@@ -177,26 +177,26 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
             </> : open ? "Tap a day to add a shift" : "No shifts logged yet"}
           </span>
         </span>
-        <FoldChevron open={open} size={13} />
+        <span className="nsc-go"><FoldChevron open={open} size={13} /></span>
       </button>
 
       <Collapse open={open}>
-      <div style={{ padding: "0 20px 12px", display: "grid", gridTemplateColumns: onSetup ? "repeat(3, minmax(0, 1fr))" : "repeat(2, minmax(0, 1fr))", gap: 8 }}>
+      <div className="nsc-tools" style={{ padding: "0 16px 12px", display: "grid", gridTemplateColumns: onSetup ? "repeat(3, minmax(0, 1fr))" : "repeat(2, minmax(0, 1fr))", gap: 6 }}>
         <button onClick={onAutofill} style={tool}>
-          <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <path d="M21 12a9 9 0 1 1-3-6.7"/><path d="M21 4v5h-5"/>
           </svg>
           Auto-fill
         </button>
         <button onClick={onTemplates} style={tool}>
-          <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+          <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
             <rect x="4" y="4" width="16" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h4"/>
           </svg>
           Templates
         </button>
         {onSetup && (
           <button onClick={onSetup} style={tool}>
-            <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+            <svg aria-hidden width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
               <path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>
             </svg>
             Setup
@@ -206,16 +206,16 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
 
       {clipboard && (
         <div style={{
-          margin: "0 16px 10px", padding: "8px 12px",
-          background: "var(--fill)",
-          borderRadius: 12,
+          margin: "0 16px 10px", padding: "8px 8px 8px 16px",
+          background: "var(--mint)",
+          borderRadius: 22,
           display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap",
         }}>
           <span style={{ fontSize: 13, color: "var(--ink)", flex: 1 }}>
             Copied. Tap empty days to paste
             <span style={{ color: "var(--ink-faint)" }}> ({SHIFTS.filter((s) => clipboard.entry[s.k]).map((s) => s.label).join(" + ")})</span>
           </span>
-          <button onClick={cancelCopy} style={{ ...ghostBtn(), padding: "4px 10px", fontSize: 12 }}>Done</button>
+          <button onClick={cancelCopy} style={{ ...primaryBtn(), padding: "8px 16px", fontSize: 13 }}>Done</button>
         </div>
       )}
 
@@ -247,13 +247,14 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
   );
 }
 
-/* One shift on a calendar day: its name on a tint of its colour, so colour
-   is never the only cue. Extra (overtime) shifts are the one solid chip, in
+/* One shift (k, as in SHIFTS) on a calendar day: its name on a pastel of its
+   colour, so colour is never the only cue. Extra (overtime) shifts are the one solid chip, in
    amber with a "+". Leave is its code (VL, DL, SL, TO) on plain gray, since
    it earns no allowance; exchange leave (EXL) is struck out, since it isn't
    worked at all. Orderly (ORD) and exchange for (EXF) are worked shifts:
    their code in the shift's colour. */
-function ShiftChip({ label, color, extra, long, duty }) {
+function ShiftChip({ k, extra, long, duty }) {
+  const { label, color, bg } = SHIFTS.find((s) => s.k === k);
   const pay = duty ? DUTY_TYPES[duty].pay : "full";
   const off = pay !== "full";
   const text = duty ? DUTY_TYPES[duty].code : (extra ? "+" : "") + label;
@@ -264,28 +265,30 @@ function ShiftChip({ label, color, extra, long, duty }) {
     <span className="mono nsc-chip-in" style={{
       position: "relative", display: "block", textAlign: "center",
       // Shrinks a little on 320px phones so "10PM" fits a seventh of the width.
-      fontSize: wide ? "clamp(8px, 2.5vw, 10.5px)" : "clamp(9px, 2.9vw, 10.5px)",
-      fontWeight: 650, lineHeight: "18px", letterSpacing: wide ? "-0.05em" : "-0.02em",
-      borderRadius: 5,
-      background: off ? "var(--fill)" : extra ? "var(--extra-fill)" : `color-mix(in oklab, ${color} var(--tint), transparent)`,
+      fontSize: wide ? "clamp(8px, 2.6vw, 11px)" : "clamp(9px, 2.95vw, 11.5px)",
+      fontWeight: 600, lineHeight: "20px", letterSpacing: wide ? "-0.05em" : "-0.02em",
+      borderRadius: 999,
+      background: off ? "var(--fill)" : extra ? "var(--extra-fill)" : bg,
       color: pay === "hours" ? "var(--ink-dim)" : pay === "none" ? "var(--ink-faint)" : extra ? "var(--extra-fill-ink)" : color,
       textDecoration: pay === "none" ? "line-through" : "none",
       overflow: "hidden", whiteSpace: "nowrap",
     }}>
-      {long && !off && <span aria-hidden style={{ position: "absolute", inset: 0, opacity: 0.22, background: "repeating-linear-gradient(45deg, transparent 0 3px, currentColor 3px 4px)" }} />}
+      {long && !off && <span aria-hidden style={{ position: "absolute", inset: 0, opacity: 0.2, background: "repeating-linear-gradient(45deg, transparent 0 3px, currentColor 3px 4px)" }} />}
       <span style={{ position: "relative" }}>{text}</span>
     </span>
   );
 }
 
-/* The day number; today's gets a solid pill so "where am I in the period"
+/* The day number; today's gets a solid disc so "where am I in the period"
    is answered at a glance. */
 function TodayDate({ date, today, size = 11 }) {
   return (
-    <span className="mono" style={today ? {
-      fontSize: size, fontWeight: 700, lineHeight: 1.55, padding: "0 5px", borderRadius: 999,
-      background: "var(--accent)", color: "var(--accent-ink)",
-    } : { fontSize: size, fontWeight: 500, color: "var(--ink-dim)" }}>{date.getDate()}</span>
+    <span className="mono" style={{
+      display: "inline-flex", alignItems: "center", justifyContent: "center",
+      minWidth: "1.85em", height: "1.85em", borderRadius: 999,
+      fontSize: size, fontWeight: today ? 600 : 400,
+      ...(today ? { background: "var(--accent)", color: "var(--accent-ink)" } : { color: "var(--ink)" }),
+    }}>{date.getDate()}</span>
   );
 }
 
@@ -360,10 +363,10 @@ function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive
 /* One entry in the key: a dot, or the mark as it appears on the calendar. */
 function Legend({ color, label, code, extra }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12, color: "var(--ink-faint)" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--ink-faint)" }}>
       {code
-        ? <span className="mono" style={{ fontSize: 11, fontWeight: 700, color: extra ? "var(--extra)" : "var(--ink-dim)" }}>{code}</span>
-        : <span style={{ width: 6, height: 6, borderRadius: "50%", background: color }} />}
+        ? <span className="mono" style={{ fontSize: 11.5, fontWeight: 600, color: extra ? "var(--extra)" : "var(--ink-dim)" }}>{code}</span>
+        : <span style={{ width: 7, height: 7, borderRadius: "50%", background: color }} />}
       <span>{label}</span>
     </div>
   );

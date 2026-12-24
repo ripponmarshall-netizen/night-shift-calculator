@@ -36,17 +36,17 @@
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0b0d10" id="theme-color-meta" />
+    <meta name="theme-color" content="#121214" id="theme-color-meta" />
     <link rel="icon" type="image/svg+xml" href="icon-192.svg" />
     <link rel="apple-touch-icon" href="apple-touch-icon.png" />
     <link rel="manifest" href="manifest.json" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <!-- The app's typeface, from here so it works offline too. -->
     <link
-      href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
-      media="print"
-      onload="this.media = 'all'"
+      rel="preload"
+      href="vendor/figtree.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
     />
     <!-- The app's own theme tokens, type and springs, so this page looks
          like the app it describes. -->
@@ -64,15 +64,15 @@
           root.setAttribute("data-theme", t);
           var m = document.getElementById("theme-color-meta");
           if (m)
-            m.setAttribute("content", t === "light" ? "#f2f3f5" : "#0b0d10");
+            m.setAttribute("content", t === "light" ? "#f4f3f1" : "#121214");
         };
         apply();
         if (mq && mq.addEventListener) mq.addEventListener("change", apply);
       })();
     </script>
     <style>
-      /* One column of quiet text, hairlines between things, and the pay
-         figures and screenshots as the only things with weight. */
+      /* The app's look: light type set large, and one pastel panel to a
+         section (sage for pay, sky, lavender and cream for the steps). */
       body {
         font-size: 17px;
         line-height: 1.5;
@@ -88,7 +88,7 @@
         padding: 0 20px;
       }
       section {
-        padding-top: 88px;
+        padding-top: 80px;
         scroll-margin-top: 0;
       }
       h1,
@@ -98,16 +98,16 @@
         margin: 0;
       }
       h2 {
-        font-size: clamp(26px, 7vw, 34px);
-        font-weight: 650;
-        letter-spacing: -0.03em;
-        line-height: 1.12;
+        font-size: clamp(34px, 9.4vw, 46px);
+        font-weight: 400;
+        letter-spacing: -0.04em;
+        line-height: 1.06;
         text-wrap: balance;
       }
       h3 {
-        font-size: 18px;
-        font-weight: 600;
-        letter-spacing: -0.015em;
+        font-size: 21px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
       }
       strong {
         color: var(--ink);
@@ -123,15 +123,15 @@
         display: inline-flex;
         align-items: center;
         justify-content: center;
-        min-height: 50px;
-        padding: 12px 22px;
+        min-height: 56px;
+        padding: 14px 28px;
         border: none;
-        border-radius: 14px;
+        border-radius: 999px;
         background: var(--accent);
         color: var(--accent-ink);
         font: inherit;
-        font-size: 16px;
-        font-weight: 600;
+        font-size: 17px;
+        font-weight: 500;
         text-decoration: none;
         cursor: pointer;
         transition: var(--press);
@@ -162,22 +162,24 @@
         padding-bottom: 10px;
       }
       .top img {
-        border-radius: 7px;
+        border-radius: 50%;
       }
       .brand {
         flex: 1;
         min-width: 0;
-        font-size: 16px;
-        font-weight: 600;
-        letter-spacing: -0.01em;
+        font-size: 17px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
       }
       .top a {
-        padding: 10px 0;
+        padding: 10px 17px;
+        border-radius: 999px;
+        background: var(--disc);
         font-size: 15px;
-        font-weight: 600;
+        font-weight: 500;
         white-space: nowrap;
         text-decoration: none;
       }
@@ -186,9 +188,8 @@
          .is-crop shows only its top. */
       .shot {
         overflow: hidden;
-        border-radius: 22px;
-        box-shadow: 0 0 0 1px var(--line);
-        background: var(--bg-1);
+        border-radius: 24px;
+        background: var(--bg);
       }
       .shot img {
         display: block;
@@ -201,14 +202,20 @@
         object-position: 0 var(--y, 0%);
       }
 
+      /* A dialog's screenshot, brought in past the dimmed page round it. */
+      .shot.is-dialog img {
+        --y: 5%;
+        transform: scale(1.11);
+      }
+
       .hero {
-        padding-top: 44px;
+        padding-top: 36px;
       }
       .hero h1 {
-        font-size: clamp(42px, 12.6vw, 68px);
-        font-weight: 680;
-        letter-spacing: -0.045em;
-        line-height: 1;
+        font-size: clamp(48px, 14vw, 84px);
+        font-weight: 350;
+        letter-spacing: -0.05em;
+        line-height: 0.98;
         text-wrap: balance;
       }
       .hero .sub {
@@ -225,27 +232,49 @@
         font-size: 14px;
         color: var(--ink-faint);
       }
+      /* The Home screen standing in a sage panel, cut off at its foot. */
+      .stage {
+        margin-top: 40px;
+        padding: 32px 32px 0;
+        border-radius: 36px;
+        background: var(--sage);
+        overflow: hidden;
+      }
       .hero .shot {
-        max-width: 330px;
-        margin-top: 44px;
-        border-radius: 34px;
+        max-width: 310px;
+        margin: 0 auto;
+        border-radius: 34px 34px 0 0;
+        box-shadow: var(--shadow-float);
+      }
+      .hero .shot img {
+        aspect-ratio: 6 / 9.6;
+        object-fit: cover;
+        object-position: 0 0;
       }
 
       /* What one shift pays, set out as the slip would. */
+      .panel {
+        padding: 24px 22px;
+        border-radius: 32px;
+        background: var(--bg-1);
+      }
+      .split .panel {
+        margin-top: 28px;
+      }
       .slip {
         width: 100%;
-        margin-top: 28px;
         border-collapse: collapse;
         font-variant-numeric: tabular-nums;
       }
       .slip th,
       .slip td {
-        padding: 13px 0;
+        padding: 13px 0 13px 10px;
         border-bottom: 1px solid var(--line-soft);
         text-align: right;
         font-weight: 400;
       }
       .slip th[scope="row"] {
+        padding-left: 0;
         text-align: left;
         color: var(--ink-dim);
       }
@@ -253,30 +282,35 @@
       .slip thead td {
         padding-top: 0;
         font-size: 15px;
-        font-weight: 600;
+        font-weight: 500;
         border-bottom-color: var(--line);
       }
       .slip tfoot th,
       .slip tfoot td {
         padding-top: 16px;
         border-bottom: none;
-        font-size: 21px;
-        font-weight: 650;
-        letter-spacing: -0.02em;
+        font-size: clamp(16px, 4.7vw, 23px);
+        font-weight: 500;
+        letter-spacing: -0.03em;
       }
       .slip tfoot th[scope="row"] {
         color: var(--ink);
       }
 
       .rows {
+        display: grid;
+        gap: 10px;
         margin: 28px 0 0;
       }
       .rows > div {
-        padding: 14px 0;
-        border-top: 1px solid var(--line-soft);
+        padding: 18px 22px 20px;
+        border-radius: 28px;
+        background: var(--bg-1);
       }
       .rows dt {
-        font-weight: 600;
+        font-size: 19px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
       }
       .rows dd {
         margin: 2px 0 0;
@@ -285,35 +319,60 @@
 
       .steps {
         display: grid;
-        gap: 44px;
+        gap: 12px;
         margin: 32px 0 0;
         padding: 0;
         list-style: none;
       }
+      .steps li {
+        padding: 22px 22px 0;
+        border-radius: 32px;
+        background: var(--step);
+        overflow: hidden;
+      }
       .steps p {
-        margin: 6px 0 18px;
+        margin: 6px 0 22px;
         color: var(--ink-dim);
       }
+      .steps .shot {
+        border-radius: 24px 24px 0 0;
+      }
+      .steps h3 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
       .steps .n {
-        color: var(--ink-faint);
-        margin-right: 8px;
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 16px;
       }
 
       /* Questions */
       .folds {
         margin-top: 24px;
-        border-bottom: 1px solid var(--line-soft);
+        padding: 6px 22px;
+        border-radius: 32px;
+        background: var(--bg-1);
       }
       details {
+        scroll-margin-top: 80px;
+      }
+      details + details {
         border-top: 1px solid var(--line-soft);
-        scroll-margin-top: 72px;
       }
       summary {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 16px;
-        padding: 15px 0;
+        padding: 18px 0;
         font-weight: 500;
         cursor: pointer;
         list-style: none;
@@ -359,14 +418,14 @@
       /* The labels as the calendar draws them. */
       .chip {
         display: inline-block;
-        min-width: 48px;
-        padding: 0 6px;
-        border-radius: 6px;
-        background: color-mix(in oklab, var(--c) var(--tint), transparent);
+        min-width: 52px;
+        padding: 0 9px;
+        border-radius: 999px;
+        background: var(--b);
         color: var(--c);
         font-size: 13px;
-        font-weight: 650;
-        line-height: 22px;
+        font-weight: 600;
+        line-height: 24px;
         text-align: center;
       }
       .chip.is-extra {
@@ -404,7 +463,7 @@
         cursor: pointer;
       }
       footer {
-        margin-top: 88px;
+        margin-top: 80px;
         padding: 32px 0 calc(var(--safe-bottom) + 40px);
         border-top: 1px solid var(--line-soft);
         font-size: 14px;
@@ -449,7 +508,7 @@
           gap: 64px;
           align-items: start;
         }
-        .split .slip,
+        .split .panel,
         .split .rows,
         .split .folds {
           margin-top: 0;
@@ -458,15 +517,15 @@
           padding-top: 72px;
         }
         .hero .split {
-          grid-template-columns: 7fr 4fr;
+          grid-template-columns: 6fr 5fr;
           align-items: center;
         }
-        .hero .shot {
-          margin: 0 0 0 auto;
+        .stage {
+          margin-top: 0;
         }
         .steps {
           grid-template-columns: repeat(3, minmax(0, 1fr));
-          gap: 32px;
+          gap: 16px;
           margin-top: 44px;
         }
         .steps li {
@@ -488,7 +547,7 @@
     <div class="nsc-statusbar" aria-hidden="true"></div>
     <header class="top" id="top">
       <div class="wrap">
-        <img src="icon-192.svg" alt="" width="28" height="28" />
+        <img src="icon-192.svg" alt="" width="36" height="36" />
         <div class="brand">Night Shift Calculator</div>
         <a href="./">Open the app</a>
       </div>
@@ -509,19 +568,21 @@
               unofficial.
             </p>
           </div>
-          <div class="shot">
-            <picture>
-              <source
-                srcset="screens/light/home.webp"
-                media="(prefers-color-scheme: light)"
-              />
-              <img
-                src="screens/dark/home.webp"
-                width="600"
-                height="1301"
-                alt="The app's Home screen: the estimated gross pay for the period, and what it's made up of."
-              />
-            </picture>
+          <div class="stage">
+            <div class="shot">
+              <picture>
+                <source
+                  srcset="screens/light/home.webp"
+                  media="(prefers-color-scheme: light)"
+                />
+                <img
+                  src="screens/dark/home.webp"
+                  width="600"
+                  height="1301"
+                  alt="The app's Home screen: the estimated gross pay for the period, and what it's made up of."
+                />
+              </picture>
+            </div>
           </div>
         </div>
       </section>
@@ -538,39 +599,41 @@
             </p>
           </div>
           <div>
-            <table class="slip">
-              <thead>
-                <tr>
-                  <td><span class="sr-only">Allowance</span></td>
-                  <th scope="col">3PM shift</th>
-                  <th scope="col">10PM shift</th>
-                </tr>
-              </thead>
-              <tbody>
-                <tr>
-                  <th scope="row">SP1 or SP2</th>
-                  <td>$66.60</td>
-                  <td>$200.00</td>
-                </tr>
-                <tr>
-                  <th scope="row">Meal</th>
-                  <td>$950.00</td>
-                  <td>$950.00</td>
-                </tr>
-                <tr>
-                  <th scope="row">Taxi, short</th>
-                  <td>$950.00</td>
-                  <td>$950.00</td>
-                </tr>
-              </tbody>
-              <tfoot>
-                <tr>
-                  <th scope="row">Total</th>
-                  <td>$1,966.60</td>
-                  <td>$2,100.00</td>
-                </tr>
-              </tfoot>
-            </table>
+            <div class="panel">
+              <table class="slip">
+                <thead>
+                  <tr>
+                    <td><span class="sr-only">Allowance</span></td>
+                    <th scope="col">3PM shift</th>
+                    <th scope="col">10PM shift</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">SP1 or SP2</th>
+                    <td>$66.60</td>
+                    <td>$200.00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Meal</th>
+                    <td>$950.00</td>
+                    <td>$950.00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Taxi, short</th>
+                    <td>$950.00</td>
+                    <td>$950.00</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    <td>$1,966.60</td>
+                    <td>$2,100.00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
             <p class="sub">
               Then your base pay, overtime at 1.5 times and public holidays at 2
               times. You can also see an estimate after tax.
@@ -583,13 +646,13 @@
         <div class="wrap">
           <h2>Three steps each pay period</h2>
           <ol class="steps">
-            <li>
+            <li style="--step: var(--sky)">
               <h3><span class="n">1</span>Fill in your rotation</h3>
               <p>
                 Tap one day you work a 7AM and the rest of the period follows.
                 Next period it's one tap.
               </p>
-              <div class="shot is-crop" style="--y: 46.5%">
+              <div class="shot is-crop" style="--y: 57%">
                 <picture>
                   <source
                     srcset="screens/light/setup.webp"
@@ -605,7 +668,7 @@
                 </picture>
               </div>
             </li>
-            <li>
+            <li style="--step: var(--lav)">
               <h3><span class="n">2</span>Correct the odd day</h3>
               <p>
                 Tap a day to add an extra shift, leave or a swap. Public
@@ -622,18 +685,18 @@
                     width="600"
                     height="1301"
                     loading="lazy"
-                    alt="The calendar for the pay period, with a label for each shift and extra shifts picked out in orange."
+                    alt="The calendar for the pay period, with a label for each shift and extra shifts picked out in amber."
                   />
                 </picture>
               </div>
             </li>
-            <li>
+            <li style="--step: var(--cream)">
               <h3><span class="n">3</span>Check your pay slip</h3>
               <p>
                 Save the period. When the slip comes, type in what you were paid
                 and see any difference.
               </p>
-              <div class="shot is-crop">
+              <div class="shot is-crop is-dialog">
                 <picture>
                   <source
                     srcset="screens/light/payslip.webp"
@@ -732,15 +795,33 @@
               <summary>What do the calendar labels mean?</summary>
               <div>
                 <dl class="pairs">
-                  <dt><span class="chip" style="--c: var(--am)">7AM</span></dt>
+                  <dt>
+                    <span class="chip" style="--c: var(--am); --b: var(--am-bg)"
+                      >7AM</span
+                    >
+                  </dt>
                   <dd>7AM to 3PM, 8 hours</dd>
-                  <dt><span class="chip" style="--c: var(--sp1)">3PM</span></dt>
+                  <dt>
+                    <span
+                      class="chip"
+                      style="--c: var(--sp1); --b: var(--sp1-bg)"
+                      >3PM</span
+                    >
+                  </dt>
                   <dd>3PM to 10PM, 7 hours</dd>
                   <dt>
-                    <span class="chip" style="--c: var(--sp2)">10PM</span>
+                    <span
+                      class="chip"
+                      style="--c: var(--sp2); --b: var(--sp2-bg)"
+                      >10PM</span
+                    >
                   </dt>
                   <dd>10PM to 7AM, 9 hours</dd>
-                  <dt><span class="chip" style="--c: var(--sd)">SD</span></dt>
+                  <dt>
+                    <span class="chip" style="--c: var(--sd); --b: var(--sd-bg)"
+                      >SD</span
+                    >
+                  </dt>
                   <dd>Straight Day, 8:30AM to 4:30PM, 8 hours</dd>
                   <dt><span class="chip is-extra">+3PM</span></dt>
                   <dd>Extra shift, outside your rotation</dd>

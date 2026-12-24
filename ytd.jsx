@@ -46,15 +46,18 @@ function YTDDashboard({ snapshots }) {
   const count = (v, format) => <AnimatedNumber value={v} format={format} from={0} durationMs={900} />;
 
   return (
-    <Card>
-      <SectionHead title={`${year} Year to date`} subtitle={`${thisYear.length} pay period${thisYear.length === 1 ? "" : "s"}`} />
+    <Card tone="lav">
+      <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
+        <h3 className="label nsc-dot" style={{ margin: 0 }}>{year} so far</h3>
+        <span className="label">{thisYear.length} pay period{thisYear.length === 1 ? "" : "s"}</span>
+      </div>
 
       {/* The year's pay on its own line, then its hours two by two. */}
-      <div className="nsc-total" style={{ fontSize: "clamp(32px, 9.4vw, 40px)" }}><AnimatedNumber value={stats.total} format={fmt} from={0} durationMs={900} cents /></div>
-      <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 4 }}>
+      <div className="nsc-total is-wide" style={{ marginTop: 26 }}><AnimatedNumber value={stats.total} format={fmt} from={0} durationMs={900} cents /></div>
+      <div className="mono" style={{ fontSize: 14.5, color: "var(--ink-dim)", marginTop: 10 }}>
         {thisYear.length > 1 ? `${fmt(stats.total / thisYear.length)} a period on average` : "Before tax, from your saved period"}
       </div>
-      <div className="nsc-figs is-2" style={{ "--cols": 2, margin: "20px 0 24px" }}>
+      <div className="nsc-tiles" style={{ "--cols": 2, margin: "22px 0 26px" }}>
         {/* Total, not "worked": it includes leave hours. */}
         <YearFig label="Total hours" value={count(stats.hours, hrs)} sub="leave included" />
         <YearFig label="Overtime hours" value={count(stats.otHours, hrs)} sub="paid ×1.5" />
@@ -68,20 +71,17 @@ function YTDDashboard({ snapshots }) {
       <div className="label" style={{ marginBottom: 8 }}>By month</div>
       <MonthlyBars monthly={stats.monthly} />
 
-      <div className="label" style={{ margin: "18px 0 8px" }}>Where it came from</div>
+      <div className="label" style={{ margin: "24px 0 10px" }}>Where it came from</div>
       <Composition allow={stats.sumAllow} base={stats.sumBase} extra={stats.sumExtra} total={stats.total} />
 
       {/* With one period, "biggest" just repeats Earned YTD. */}
       {thisYear.length > 1 && stats.biggest && (
-        <div style={{
-          marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--line-soft)", gap: 12,
-          display: "flex", justifyContent: "space-between", alignItems: "baseline",
-        }}>
-          <div>
+        <div className="nsc-tile" style={{ marginTop: 20, padding: "14px 16px", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12 }}>
+          <div style={{ minWidth: 0 }}>
             <div className="label">Biggest period</div>
-            <div style={{ fontSize: 13.5, marginTop: 2 }}>{stats.biggest.period}</div>
+            <div style={{ fontSize: 15, marginTop: 2 }}>{stats.biggest.period}</div>
           </div>
-          <div className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{fmt(Number(stats.biggest.totals?.grand) || 0)}</div>
+          <div className="mono" style={{ fontSize: 17, fontWeight: 500 }}>{fmt(Number(stats.biggest.totals?.grand) || 0)}</div>
         </div>
       )}
     </Card>
@@ -93,16 +93,16 @@ const hrs1 = (n) => numFmt(Math.round((Number(n) || 0) * 10) / 10, 0, 1) + "h";
 
 function YearFig({ label, value, sub }) {
   return (
-    <div className="nsc-fig">
+    <div className="nsc-tile" style={{ padding: "13px 14px" }}>
       <div className="label">{label}</div>
-      <div className="mono" style={{ fontSize: 20, fontWeight: 600, marginTop: 3, whiteSpace: "nowrap" }}>{value}</div>
-      <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 1 }}>{sub}</div>
+      <div className="mono" style={{ fontSize: "clamp(19px, 6vw, 24px)", fontWeight: 400, letterSpacing: "-0.035em", marginTop: 6, whiteSpace: "nowrap" }}>{value}</div>
+      <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>{sub}</div>
     </div>
   );
 }
 
 /* One column per month on a shared baseline. The latest month with a saved
-   period is full accent and the rest a step back, only the peak carries a
+   period is solid ink and the rest a step back, only the peak carries a
    printed value, and hover, tap or arrow keys read out any month. */
 function MonthlyBars({ monthly }) {
   const max = Math.max(0, ...monthly);
@@ -116,7 +116,7 @@ function MonthlyBars({ monthly }) {
       style={{ position: "relative", paddingTop: 18, touchAction: "pan-y" }}>
       <div style={{
         display: "grid", gridTemplateColumns: "repeat(12, minmax(0, 1fr))", gap: 2,
-        height: 96, alignItems: "end", borderBottom: "1px solid var(--line)",
+        height: 104, alignItems: "end", borderBottom: "1px solid var(--line)",
       }}>
         {monthly.map((v, i) => {
           const h = max > 0 ? (v / max) * 100 : 0;
@@ -131,19 +131,19 @@ function MonthlyBars({ monthly }) {
               {i === peak && (
                 <span className="mono" aria-hidden={cur != null || undefined} style={{
                   position: "absolute", bottom: `calc(${h}% + 3px)`, left: "50%", transform: "translateX(-50%)",
-                  zIndex: 1, fontSize: 10, color: "var(--ink-dim)", whiteSpace: "nowrap",
+                  zIndex: 1, fontSize: 11.5, color: "var(--ink-dim)", whiteSpace: "nowrap",
                   opacity: cur == null ? 1 : 0, transition: "opacity 0.15s ease",
                   animation: `nscFadeIn 0.3s ease-out ${120 + i * 35 + 650}ms backwards`,
                 }}>{fmtShort(v)}</span>
               )}
               {v > 0 && (
                 <div className="nsc-grow-y" style={{
-                  width: "70%", maxWidth: 24, height: `${h}%`, minHeight: 2,
-                  borderRadius: "4px 4px 0 0",
-                  background: i === latest ? "var(--accent)" : "color-mix(in oklab, var(--accent) 45%, var(--bg-3))",
-                  filter: on ? "brightness(1.18)" : "none",
+                  width: "78%", maxWidth: 24, height: `${h}%`, minHeight: 2,
+                  borderRadius: "7px 7px 0 0",
+                  background: i === latest ? "var(--accent)" : "color-mix(in oklab, var(--accent) 38%, var(--bg-1))",
+                  opacity: cur == null || on ? 1 : 0.55,
                   animationDelay: `${120 + i * 35}ms`,
-                  transition: "height 0.7s var(--ease-snappy), filter 0.15s ease",
+                  transition: "height 0.7s var(--ease-snappy), opacity 0.15s ease",
                 }} />
               )}
             </div>
@@ -153,8 +153,8 @@ function MonthlyBars({ monthly }) {
       <div style={{ display: "grid", gridTemplateColumns: "repeat(12, minmax(0, 1fr))", gap: 2, marginTop: 5 }}>
         {monthly.map((_, i) => (
           <div key={i} className="mono" style={{
-            textAlign: "center", fontSize: 9.5,
-            color: i === thisMonth ? "var(--ink)" : "var(--ink-faint)", fontWeight: i === thisMonth ? 700 : 400,
+            textAlign: "center", fontSize: 11.5,
+            color: i === thisMonth ? "var(--ink)" : "var(--ink-faint)", fontWeight: i === thisMonth ? 600 : 400,
           }}>{monthName(i)[0]}</div>
         ))}
       </div>
@@ -175,8 +175,8 @@ function Composition({ allow, base, extra, total }) {
   const dim = (k) => (focus && focus !== k ? 0.3 : 1);
   return (
     <div onPointerLeave={() => setFocus(null)}>
-      <SplitBar totals={sums} focus={focus} onFocusPart={setFocus} height={8} delay={0.45} />
-      <div style={{ display: "flex", marginTop: 8, gap: "6px 14px", flexWrap: "wrap" }}>
+      <SplitBar totals={sums} focus={focus} onFocusPart={setFocus} delay={0.45} />
+      <div style={{ display: "flex", marginTop: 12, gap: "8px 16px", flexWrap: "wrap" }}>
         {PAY_PARTS.map((p) => (
           <CompKey key={p.key} color={p.color} label={p.label} value={sums[p.field]} pct={(sums[p.field] / total) * 100}
             opacity={dim(p.key)} onEnter={() => setFocus(p.key)} />
@@ -189,10 +189,10 @@ function Composition({ allow, base, extra, total }) {
 function CompKey({ color, label, value, pct, opacity, onEnter }) {
   return (
     <div onPointerEnter={onEnter} style={{ display: "flex", alignItems: "center", gap: 6, minWidth: 0, opacity, transition: "opacity 0.15s ease" }}>
-      <span style={{ width: 8, height: 8, borderRadius: 2, background: color }} />
-      <span className="mono" style={{ fontSize: 11, color: "var(--ink-dim)" }}>{label}</span>
-      <span className="mono" style={{ fontSize: 11, color: "var(--ink)", fontWeight: 600 }}>{fmtShort(value)}</span>
-      <span className="mono" style={{ fontSize: 10, color: "var(--ink-faint)" }}>({pct.toFixed(0)}%)</span>
+      <span style={{ width: 9, height: 9, borderRadius: "50%", background: color }} />
+      <span className="mono" style={{ fontSize: 13, color: "var(--ink-dim)" }}>{label}</span>
+      <span className="mono" style={{ fontSize: 13, color: "var(--ink)", fontWeight: 500 }}>{fmtShort(value)}</span>
+      <span className="mono" style={{ fontSize: 12.5, color: "var(--ink-faint)" }}>({pct.toFixed(0)}%)</span>
     </div>
   );
 }

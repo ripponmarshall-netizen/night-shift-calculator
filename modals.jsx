@@ -45,7 +45,7 @@ function DayModal({ dayKey, entry: liveEntry, mode, slot, defaultDist, onClose, 
           many shifts are open above it. */}
       <div className="nsc-sheet-actions">
         {(hasShifts(entry) || entry.holiday != null)
-          ? <button onClick={() => { onClear(); close(); }} style={ghostBtn()}>Clear day</button>
+          ? <button onClick={() => { onClear(); close(); }} style={{ ...ghostBtn(), paddingInline: "min(20px, 4vw)", whiteSpace: "nowrap" }}>Clear day</button>
           : <span />}
         <div style={{ flex: 1 }} />
         {(onPrev || onNext) && (
@@ -54,7 +54,7 @@ function DayModal({ dayKey, entry: liveEntry, mode, slot, defaultDist, onClose, 
             <button onClick={onNext || undefined} disabled={!onNext} aria-label="Next day" title="Next day" style={{ ...iconBtn(), opacity: onNext ? 1 : 0.35 }}><ChevronIcon /></button>
           </div>
         )}
-        <button onClick={close} style={{ ...primaryBtn(), minWidth: 76, minHeight: 44 }}>Done</button>
+        <button onClick={close} style={{ ...primaryBtn(), paddingInline: "min(22px, 5vw)", minWidth: "min(92px, 22vw)", minHeight: 48 }}>Done</button>
       </div>
     </ModalFrame>
   );
@@ -87,9 +87,9 @@ function QuickAddSheet({ dayKey, entry, slot, defaultDist, onAdd, onUndo, onClos
   return (
     <ModalFrame dismiss={dismiss} sheet zIndex={60} maxWidth={540} label={`Add a shift on ${title}`} style={{ "--modal-pad": "16px" }}>
       <ModalHead eyebrow="Add a shift" title={title} onClose={close}>
-        {holName && <div style={{ fontSize: 12.5, color: "var(--holiday)", marginTop: 2 }}>● {holName}</div>}
+        {holName && <div style={{ fontSize: 14, color: "var(--holiday)", marginTop: 4 }}>● {holName}</div>}
         {slot && (
-          <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 4 }}>
+          <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 4 }}>
             {slot === "off" ? "Off day, so a shift here is extra" : `${SHIFT_LABEL[slot]} day on your rotation`}
           </div>
         )}
@@ -99,24 +99,22 @@ function QuickAddSheet({ dayKey, entry, slot, defaultDist, onAdd, onUndo, onClos
           const extra = isOvertimeShift(added(sh.k), sh.k, slot);
           return (
             <button key={sh.k} onClick={() => add(sh.k)} aria-label={`Add ${extra ? "an extra" : "a"} ${SHIFT_LABEL[sh.k]} shift`} style={{
-              position: "relative", display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 5,
-              minHeight: 74, padding: "13px 14px 12px", borderRadius: 14, textAlign: "left", cursor: "pointer", fontFamily: "inherit",
-              background: "var(--fill)", border: "1px solid transparent",
+              position: "relative", display: "flex", flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between", gap: 14,
+              minHeight: 104, padding: "15px 16px 14px", borderRadius: "var(--r-tile)", textAlign: "left", cursor: "pointer", fontFamily: "inherit",
+              background: sh.bg, border: "none",
               color: "var(--ink)", transition: "background 0.18s, var(--press)",
             }}>
-              <span style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <span aria-hidden style={{ width: 9, height: 9, borderRadius: 3, background: sh.color, flexShrink: 0 }} />
-                <span style={{ fontSize: 15.5, fontWeight: 600, whiteSpace: "nowrap" }}>{SHIFT_LABEL[sh.k]}</span>
-              </span>
-              <span style={{ fontSize: 12, color: "var(--ink-dim)", lineHeight: 1.35 }}>
-                {sh.hours}
+              <span aria-hidden style={{ width: 11, height: 11, borderRadius: "50%", background: sh.mark, flexShrink: 0 }} />
+              <span>
+                <span style={{ display: "block", fontSize: 19, fontWeight: 500, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{SHIFT_LABEL[sh.k]}</span>
+                <span style={{ display: "block", fontSize: 13, color: "var(--ink-dim)", lineHeight: 1.35, marginTop: 2 }}>{sh.hours}</span>
               </span>
               <Haptic />
             </button>
           );
         })}
       </div>
-      <button onClick={() => { more.current = true; close(); }} style={{ ...ghostBtn(), width: "100%", marginTop: 12, minHeight: 44 }}>
+      <button onClick={() => { more.current = true; close(); }} style={{ ...ghostBtn(), width: "100%", marginTop: 8 }}>
         More options <span style={{ color: "var(--ink-faint)", fontWeight: 400 }}>· hours, leave, holiday</span>
       </button>
     </ModalFrame>
@@ -181,9 +179,9 @@ function DayEditor({ dayKey, entry, mode, slot, defaultDist, onChange, close }) 
   return (
     <>
         <ModalHead eyebrow="Edit day" title={title} onClose={close}>
-          {autoHolName && <div style={{ fontSize: 12.5, color: "var(--holiday)", marginTop: 2 }}>● {autoHolName}</div>}
+          {autoHolName && <div style={{ fontSize: 14, color: "var(--holiday)", marginTop: 4 }}>● {autoHolName}</div>}
           {slot && (
-            <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 4 }}>
+            <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 4 }}>
               {slot === "off" ? "Off day on your rotation" : `${SHIFT_LABEL[slot]} day on your rotation`}
             </div>
           )}
@@ -203,11 +201,11 @@ function DayEditor({ dayKey, entry, mode, slot, defaultDist, onChange, close }) 
         <div style={{ padding: "14px 0 6px" }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <div>
-              <div style={{ fontSize: 15 }}>Public holiday</div>
-              <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 1 }}>{isHol ? "Yes, hours worked pay double" : "No"}{entry.holiday == null ? "" : " · set by you"}</div>
+              <div style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>Public holiday</div>
+              <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 1 }}>{isHol ? "Yes, hours worked pay double" : "No"}{entry.holiday == null ? "" : " · set by you"}</div>
             </div>
             {!showHol && (
-              <button onClick={() => setShowHol(true)} style={linkBtn(13.5)}>Change</button>
+              <button onClick={() => setShowHol(true)} style={linkBtn(14)}>Change</button>
             )}
           </div>
           {showHol && (
@@ -243,10 +241,10 @@ function ShiftBlock({ sh, entry, mode, slot, onToggle, onHours, onDist, onDuty, 
   const pay = duty ? DUTY_TYPES[duty].pay : "full";
   return (
     <div style={{ borderBottom: "1px solid var(--line-soft)" }}>
-      <DayToggle label={sh.label} hours={sh.hours} color={sh.color} active={on} duty={duty}
+      <DayToggle label={sh.label} hours={sh.hours} color={sh.mark} active={on} duty={duty}
         extra={isOvertimeShift(entry, sh.k, slot)} onClick={onToggle} />
       <Collapse open={on}>
-        <div style={{ padding: "0 0 10px 36px" }}>
+        <div style={{ padding: "0 0 10px 40px" }}>
           {/* A given-away shift has no hours, and only a paid shift has a
               taxi distance, so those rows fold away instead of showing
               settings that can't change anything. A Straight Day has no
@@ -296,8 +294,8 @@ function OvertimeRow({ k, entry, slot, onChange }) {
   return (
     <label style={{ ...optionRow, cursor: "pointer" }}>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 14 }}>Extra shift</span>
-        <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 1 }}>{why}</span>
+        <span style={{ display: "block", fontSize: 14.5 }}>Extra shift</span>
+        <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 1 }}>{why}</span>
       </span>
       <input type="checkbox" className="nsc-switch" checked={on}
         onChange={(e) => onChange(e.target.checked === auto ? null : e.target.checked)}
@@ -334,26 +332,26 @@ function DutyRow({ value, onChange, shift }) {
     <div>
       <div style={optionRow}>
         <span>
-          <span style={{ display: "block", fontSize: 14 }}>Leave, orderly or exchange</span>
-          <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 1 }}>{value ? DUTY_TYPES[value].label : "None, a regular shift"}</span>
+          <span style={{ display: "block", fontSize: 14.5 }}>Leave, orderly or exchange</span>
+          <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 1 }}>{value ? DUTY_TYPES[value].label : "None, a regular shift"}</span>
         </span>
-        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} style={linkBtn(13.5)}>{open ? "Hide" : "Change"}</button>
+        <button onClick={() => setOpen((o) => !o)} aria-expanded={open} style={linkBtn(14)}>{open ? "Hide" : "Change"}</button>
       </div>
       <Collapse open={open}>
         <div role="radiogroup" aria-label={`Duty for the ${shift} shift`} style={{ paddingTop: 4 }}>
           {DUTY_GROUPS.map((g) => (
             <div key={g.title}>
-              <div style={{  fontSize: 12.5, color: "var(--ink-faint)", margin: "10px 0 6px" }}>{g.title}</div>
+              <div style={{ fontSize: 13, color: "var(--ink-faint)", margin: "12px 0 7px" }}>{g.title}</div>
               <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                 {g.options.map((o) => {
                   const active = (value || null) === o.v;
                   return (
                     <button key={o.l} role="radio" aria-checked={active} onClick={() => onChange(o.v)} style={{
-                      padding: "10px 13px", borderRadius: 10,
-                      border: "1px solid transparent",
+                      padding: "11px 16px", borderRadius: 999,
+                      border: "none",
                       background: active ? "var(--accent)" : "var(--fill)",
                       color: active ? "var(--accent-ink)" : "var(--ink)",
-                      fontSize: 13, fontWeight: active ? 600 : 500, cursor: "pointer", fontFamily: "inherit",
+                      fontSize: 14, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
                       whiteSpace: "nowrap",
                       transition: "background 0.18s, color 0.18s, border-color 0.18s, var(--press)",
                     }}>{o.l}</button>
@@ -365,7 +363,7 @@ function DutyRow({ value, onChange, shift }) {
         </div>
       </Collapse>
       <Collapse open={!!note}>
-        <div style={{ fontSize: 12, color: "var(--ink-faint)", lineHeight: 1.45, paddingTop: 6 }}>
+        <div style={{ fontSize: 13, color: "var(--ink-faint)", lineHeight: 1.45, paddingTop: 8 }}>
           {note || lastNote.current}
         </div>
       </Collapse>
@@ -381,28 +379,28 @@ function DayToggle({ label, hours, color, active, extra, duty, onClick }) {
   return (
     <button onClick={onClick} aria-pressed={active} className="nsc-daytoggle" style={{
       position: "relative", display: "flex", alignItems: "center", gap: 12,
-      width: "100%", minHeight: 60, padding: "9px 0",
+      width: "100%", minHeight: 64, padding: "10px 0",
       background: "transparent", border: "none", color: "var(--ink)",
       cursor: "pointer", textAlign: "left", transition: "var(--press)",
       fontFamily: "inherit",
     }}>
       <span className={"nsc-check" + (active ? " is-on" : "")} style={{
-        width: 24, height: 24, borderRadius: 7, flexShrink: 0,
+        width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
         border: `1.5px solid ${active ? color : "var(--line)"}`,
         background: active ? color : "transparent",
         display: "flex", alignItems: "center", justifyContent: "center",
       }}>
-        {active && <svg width="12" height="12" viewBox="0 0 12 12" fill="none"><path className="nsc-tick" d="M2 6.5L4.8 9L10 3.5" stroke={extra ? "var(--extra-fill-ink)" : "var(--chip-ink)"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
+        {active && <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><path className="nsc-tick" d="M2 6.5L4.8 9L10 3.5" stroke={extra ? "var(--extra-fill-ink)" : "var(--bg-1)"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
       </span>
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 16, fontWeight: 500 }}>
+        <div style={{ fontSize: 16.5, fontWeight: 500, letterSpacing: "-0.01em" }}>
           {label}
           {extra && active && <span style={{ marginLeft: 8, fontSize: 13, fontWeight: 600, color: "var(--extra)" }}>Extra</span>}
           {active && duty && (
             <span style={{ marginLeft: 8, fontSize: 13, color: "var(--ink-dim)", whiteSpace: "nowrap" }}>{DUTY_TYPES[duty].label}</span>
           )}
         </div>
-        <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>
+        <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>
           {pay === "none" ? "Not worked · no hours or allowances" : pay === "hours" ? `${hours} · no allowances` : hours}
         </div>
       </div>
@@ -414,7 +412,7 @@ function DayToggle({ label, hours, color, active, extra, duty, onClick }) {
 function DistRow({ value, onChange }) {
   return (
     <div style={optionRow}>
-      <span style={{ fontSize: 14 }}>Taxi</span>
+      <span style={{ fontSize: 14.5 }}>Taxi</span>
       <SegToggle small options={[{ v: "S", l: "Short" }, { v: "L", l: "Long" }]} value={value} onChange={onChange} />
     </div>
   );
@@ -461,7 +459,7 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
     sent.current = out;
     onChange(out);
   };
-  const box = { width: 46, background: "var(--fill)", border: "1px solid transparent", borderRadius: 10, padding: "8px 8px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit", textAlign: "right" };
+  const box = { width: 50, minHeight: 44, borderRadius: 14, padding: "8px 11px", textAlign: "right" };
   const unit = { fontSize: 12.5, color: "var(--ink-faint)" };
   const stdMin = Math.round((std % 1) * 60);
   // Tapping a box selects what's in it, so typing replaces it (6 → 7)
@@ -472,14 +470,14 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
   };
   return (
     <div style={{ ...optionRow, flexWrap: "wrap" }}>
-      <span style={{ fontSize: 14 }}>{label}</span>
+      <span style={{ fontSize: 14.5 }}>{label}</span>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
         {/* Once minutes are typed, a blank hours box means 0 hours, so its
             placeholder says so instead of still showing the standard hours. */}
         <input
           inputMode="numeric" value={draft.h} placeholder={draft.m === "" ? String(Math.floor(std)) : "0"} maxLength={2}
           onChange={(e) => update({ h: e.target.value.replace(/\D/g, "").slice(0, 2) })} onFocus={selectAll}
-          aria-label={ariaHours} style={box}
+          aria-label={ariaHours} className="nsc-field" style={box}
         />
         <span className="mono" style={unit}>h</span>
         <input
@@ -488,7 +486,7 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
             const v = e.target.value.replace(/\D/g, "").slice(0, 2);
             update({ m: v !== "" && Number(v) > 59 ? "59" : v });
           }} onFocus={selectAll}
-          aria-label={ariaMinutes} style={box}
+          aria-label={ariaMinutes} className="nsc-field" style={box}
         />
         <span className="mono" style={unit}>m</span>
       </span>
@@ -537,11 +535,11 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
 function DataTab({ onExport, onImport, onExportICS, onReset, online }) {
   const item = (title, detail, onClick, danger) => (
     <button onClick={onClick} style={{
-      display: "block", width: "100%", textAlign: "left", padding: "13px 0",
+      display: "block", width: "100%", textAlign: "left", padding: "15px 0",
       background: "transparent", border: "none", borderBottom: "1px solid var(--line-soft)",
       color: danger ? "var(--holiday)" : "var(--ink)", cursor: "pointer", fontFamily: "inherit",
     }}>
-      <div style={{ fontSize: 15, fontWeight: 500 }}>{title}</div>
+      <div style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</div>
       <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>{detail}</div>
     </button>
   );
@@ -551,7 +549,7 @@ function DataTab({ onExport, onImport, onExportICS, onReset, online }) {
       {item("Restore a backup", "Load a JSON file you saved before", onImport)}
       {item("Add shifts to my calendar", "Download this period as an .ics file", onExportICS)}
       {item("Reset this period", "Clears this period's shifts and roster counts. Pay, rates and History are kept.", onReset, true)}
-      <div style={{ fontSize: 12, color: "var(--ink-faint)", lineHeight: 1.5, marginTop: 14 }}>
+      <div style={{ fontSize: 13, color: "var(--ink-faint)", lineHeight: 1.5, marginTop: 14 }}>
         {online
           ? "Your data is on this device and saved online. A backup file is still a good idea now and then."
           : "Your data stays on this device unless you sign in to save it online. Save a backup before changing phones or clearing your browser."}
@@ -649,7 +647,7 @@ function RatesTab({ rates, setRates, ratesEffective, otUnit, setOtUnit, period, 
             <span style={{ fontSize: 15, fontWeight: 500 }}>Count overtime in</span>
             <SegToggle small options={[{ v: "hours", l: "Hours" }, { v: "minutes", l: "Minutes" }]} value={otUnit} onChange={setOtUnit} />
           </div>
-          <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 6, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 6, lineHeight: 1.5 }}>
             {otUnit === "minutes"
               ? "Every shift is counted to the whole minute, and time shows as 6h 30m."
               : "Time is counted and shown as decimal hours, so 6h 30m is 6.5h."}
@@ -663,8 +661,8 @@ function RatesTab({ rates, setRates, ratesEffective, otUnit, setOtUnit, period, 
 
 function SettingsFooter({ onDefaults }) {
   return (
-    <div style={{ display: "flex", gap: 8, marginTop: 14, alignItems: "center" }}>
-      <span style={{ fontSize: 12.5, color: "var(--ink-faint)", marginRight: "auto" }}>Changes save automatically.</span>
+    <div style={{ display: "flex", gap: 8, marginTop: 18, alignItems: "center" }}>
+      <span style={{ fontSize: 13, color: "var(--ink-faint)", marginRight: "auto" }}>Changes save automatically.</span>
       <button onClick={onDefaults} style={{ ...ghostBtn(), whiteSpace: "nowrap" }}>Reset to defaults</button>
     </div>
   );
@@ -716,7 +714,7 @@ function TaxTab({ tax, setTax }) {
   return (
     <div>
       <label style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 0", cursor: "pointer" }}>
-        <span style={{ fontSize: 14, flex: 1 }}>Calculate Jamaica payroll deductions (NIS, NHT, Education Tax, PAYE)</span>
+        <span style={{ fontSize: 15, flex: 1, lineHeight: 1.4 }}>Calculate Jamaica payroll deductions (NIS, NHT, Education Tax, PAYE)</span>
         <input type="checkbox" className="nsc-switch" checked={draft.enabled} onChange={(e) => set("enabled", e.target.checked)} />
       </label>
       {draft.enabled && (
@@ -732,7 +730,7 @@ function TaxTab({ tax, setTax }) {
             {field("payeRate2", "PAYE rate (upper)", "%")}
             {field("pension", "Pension (if any)", "%")}
           </div>
-          <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 10, lineHeight: 1.5 }}>
+          <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 10, lineHeight: 1.5 }}>
             Defaults follow TAJ 2025/26 rates (tax-free threshold from 1 April 2026). Check against your latest pay slip. Estimates only.
           </div>
         </>
@@ -766,7 +764,7 @@ function RateHistoryTab({ ratesHistory, setRatesHistory, currentRates }) {
   });
   return (
     <div>
-      <div style={{ fontSize: 12.5, color: "var(--ink-dim)", marginBottom: 12, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 14, color: "var(--ink-dim)", marginBottom: 14, lineHeight: 1.5 }}>
         When a rate changes: save the old rates here first, dated before your earliest period. Then change them in Rates and save again with the date the new ones started. A date partway through a pay period counts from the next period.
       </div>
       {list.length === 0 ? (
@@ -783,23 +781,20 @@ function RateHistoryTab({ ratesHistory, setRatesHistory, currentRates }) {
               }}>
                 <div style={{ minWidth: 0 }}>
                   <div style={{ fontSize: 15, fontWeight: 500, color: "var(--ink)" }}>From {fmtDate(effDate(e.effectiveFrom), { month: "short", day: "numeric", year: "numeric" })}</div>
-                  <div className="mono" style={{ fontSize: 11, color: "var(--ink-faint)", marginTop: 2 }}>
+                  <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>
                     SP1 {fmt(e.rates.sp1)} · SP2 {fmt(e.rates.sp2)} · Meal {fmt(e.rates.meal)}
                   </div>
                 </div>
                 {/* Delete by identity: `list` is sorted, so its index doesn't match ratesHistory's. */}
-                <button onClick={() => remove(e)} style={{ ...iconBtn(), background: "transparent", border: "none", color: "var(--ink-faint)", flexShrink: 0 }} aria-label="Delete these rates" title="Delete"><XIcon /></button>
+                <button onClick={() => remove(e)} style={{ ...bareBtn(), marginRight: -12 }} aria-label="Delete these rates" title="Delete"><XIcon /></button>
               </div>
             </AnimatedRow>
           ))}
         </div>
       )}
-      <div style={{ display: "flex", gap: 8, marginTop: 14, alignItems: "center" }}>
-        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={{
-          flex: 1, minWidth: 0, background: "var(--fill)", border: "1px solid transparent", borderRadius: 12,
-          padding: "10px 12px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit",
-        }} />
-        <button onClick={addEntry} style={primaryBtn()}>Save current rates</button>
+      <div style={{ display: "flex", gap: 8, marginTop: 16, alignItems: "center", flexWrap: "wrap" }}>
+        <input type="date" value={date} onChange={(e) => setDate(e.target.value)} aria-label="Date these rates started" className="nsc-field" style={{ flex: "1 1 140px", width: "auto", minWidth: 0 }} />
+        <button onClick={addEntry} style={{ ...primaryBtn(), flex: "1 1 auto" }}>Save current rates</button>
       </div>
     </div>
   );
@@ -809,36 +804,40 @@ function ThemeTab({ theme, setTheme }) {
   return (
     <div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
-        <ThemeCard active={theme === "dark"} onClick={() => setTheme("dark")} label="Dark" preview={{ bg: "#0b0d10", ink: "#f2f4f6", accent: "#f2ab4c" }} />
-        <ThemeCard active={theme === "light"} onClick={() => setTheme("light")} label="Light" preview={{ bg: "#f2f3f5", ink: "#12171d", accent: "#e0912f" }} />
-        <ThemeCard active={theme === "auto"} onClick={() => setTheme("auto")} label="Auto" preview={{ bg: "linear-gradient(135deg, #0b0d10 0%, #0b0d10 49%, #f2f3f5 51%, #f2f3f5 100%)", ink: "#8a929c", accent: "#f2ab4c" }} />
+        <ThemeCard active={theme === "dark"} onClick={() => setTheme("dark")} label="Dark" looks={["dark"]} />
+        <ThemeCard active={theme === "light"} onClick={() => setTheme("light")} label="Light" looks={["light"]} />
+        <ThemeCard active={theme === "auto"} onClick={() => setTheme("auto")} label="Auto" looks={["light", "dark"]} />
       </div>
-      <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 10 }}>
+      <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 10 }}>
         Auto follows your phone's light or dark setting.
       </div>
     </div>
   );
 }
 
-function ThemeCard({ active, onClick, label, preview }) {
+/* looks: the themes drawn in the little screen, side by side for Auto. Each
+   half carries its own data-theme, so it's painted with the real colours. */
+function ThemeCard({ active, onClick, label, looks }) {
+  const block = (bg, style) => <span style={{ display: "block", background: bg, ...style }} />;
   return (
-    <button onClick={onClick} style={{
-      padding: 14, borderRadius: 12,
-      background: "transparent",
-      border: `1.5px solid ${active ? "var(--accent)" : "var(--line)"}`,
-      cursor: "pointer", fontFamily: "inherit", textAlign: "left",
-      display: "flex", flexDirection: "column", gap: 10,
+    <button onClick={onClick} aria-pressed={active} style={{
+      padding: 8, borderRadius: "var(--r-tile)",
+      background: "var(--fill)",
+      border: `1.5px solid ${active ? "var(--accent)" : "transparent"}`,
+      cursor: "pointer", fontFamily: "inherit", textAlign: "center",
+      display: "flex", flexDirection: "column", gap: 8,
     }}>
-      <div style={{
-        height: 50, borderRadius: 8, padding: 8,
-        background: preview.bg,
-        border: "1px solid var(--line-soft)",
-        display: "flex", alignItems: "center", gap: 6,
-      }}>
-        <div style={{ width: 12, height: 12, borderRadius: "50%", background: preview.accent }} />
-        <div style={{ flex: 1, height: 3, borderRadius: 2, background: preview.ink, opacity: 0.5 }} />
-      </div>
-      <div style={{ fontSize: 13, fontWeight: 600, color: "var(--ink)" }}>{label}</div>
+      <span aria-hidden style={{ display: "flex", width: "100%", height: 96, borderRadius: 13, overflow: "hidden" }}>
+        {looks.map((l) => (
+          <span key={l} data-theme={l} style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column", gap: 5, padding: 8, background: "var(--bg)" }}>
+            {block("var(--ink)", { width: "60%", height: 5, borderRadius: 3 })}
+            {block("var(--sage)", { flex: 1, borderRadius: 9 })}
+            {block("var(--bg-1)", { height: 16, borderRadius: 7 })}
+            {block("var(--lav)", { height: 10, borderRadius: 5 })}
+          </span>
+        ))}
+      </span>
+      <span style={{ fontSize: 14, fontWeight: 500, color: "var(--ink)", paddingBottom: 3 }}>{label}</span>
     </button>
   );
 }
@@ -853,7 +852,7 @@ function RateInput({ label, value, onChange, error, unit }) {
         {unit && (
           <span aria-hidden style={{
             position: "absolute", top: "50%", transform: "translateY(-50%)",
-            [pre ? "left" : "right"]: 12, color: "var(--ink-faint)", fontSize: 14, pointerEvents: "none",
+            [pre ? "left" : "right"]: 15, color: "var(--ink-faint)", fontSize: 15, pointerEvents: "none",
           }}>{unit}</span>
         )}
         <input
@@ -861,15 +860,11 @@ function RateInput({ label, value, onChange, error, unit }) {
           onChange={(e) => onChange(e.target.value)}
           aria-label={label}
           aria-invalid={error ? "true" : undefined}
-          style={{
-            width: "100%", background: "var(--fill)",
-            border: `1px solid ${error ? "var(--warn)" : "transparent"}`,
-            borderRadius: 12, padding: `11px ${unit && !pre ? 30 : 12}px 9px ${pre ? 24 : 12}px`,
-            color: "var(--ink)", fontSize: 16, fontFamily: "inherit",
-          }}
+          className={"nsc-field" + (error ? " is-bad" : "")}
+          style={unit ? { [pre ? "paddingLeft" : "paddingRight"]: pre ? 28 : 34 } : undefined}
         />
       </div>
-      {error && <div style={{ fontSize: 11.5, color: "var(--warn)", marginTop: 4 }}>{error}</div>}
+      {error && <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 5 }}>{error}</div>}
     </div>
   );
 }
@@ -936,7 +931,7 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
             title="Standard rotation" detail="4-day cycle with an off day" />
           {DAY_SHIFTS.map((sh) => (
             <ChoiceCard key={sh.k} active={pattern === sh.k} onClick={() => setPattern(sh.k)}
-              title={`${SHIFT_LABEL[sh.k]} only`} detail={sh.hours} color={sh.color} />
+              title={`${SHIFT_LABEL[sh.k]} only`} detail={sh.hours} color={sh.mark} />
           ))}
         </div>
 
@@ -989,7 +984,7 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
         )}
 
         <label style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 14, cursor: "pointer", padding: "8px 0" }}>
-          <span style={{ fontSize: 14, flex: 1 }}>Keep days that already have shifts</span>
+          <span style={{ fontSize: 15, flex: 1 }}>Keep days that already have shifts</span>
           <input type="checkbox" className="nsc-switch" checked={preserve} onChange={(e) => setPreserve(e.target.checked)} />
         </label>
 
@@ -1000,7 +995,7 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
           {from && " Days before it stay as they are."}
         </div>
 
-        <div style={{ display: "flex", gap: 8, marginTop: 14, justifyContent: "flex-end" }}>
+        <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
           <button onClick={close} style={ghostBtn()}>Cancel</button>
           <button onClick={() => {
             onApply(isRotation
@@ -1008,7 +1003,7 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
               : { startKey, pattern, days: span, defaultDist: dist, preserve });
             showToast(fillCount > 0 ? `Filled ${fillCount} day${fillCount === 1 ? "" : "s"}` : "Nothing to fill");
             close();
-          }} style={accentBtn()}>
+          }} style={{ ...accentBtn(), flex: 1 }}>
             Apply
           </button>
         </div>
@@ -1017,12 +1012,12 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
 }
 
 function FieldLabel({ children }) {
-  return <div className="label" style={{ margin: "12px 0 6px" }}>{children}</div>;
+  return <div className="label" style={{ margin: "16px 0 8px" }}>{children}</div>;
 }
 
 const selectStyle = {
   width: "100%", background: "var(--fill)", border: "1px solid transparent",
-  borderRadius: 12, padding: "12px 12px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit",
+  borderRadius: "var(--r-field)", minHeight: 48, padding: "11px 15px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit",
 };
 
 Object.assign(window, { DayModal, QuickAddSheet, SettingsModal, AutofillModal });

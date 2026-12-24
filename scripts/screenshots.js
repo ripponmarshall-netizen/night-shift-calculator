@@ -33,6 +33,7 @@ const TYPES = {
   ".png": "image/png",
   ".webp": "image/webp",
   ".json": "application/json",
+  ".woff2": "font/woff2",
 };
 const PHONE = { width: 393, height: 852 };
 const WIDE = { width: 1180, height: 820 };
@@ -40,27 +41,27 @@ const WIDE = { width: 1180, height: 820 };
 /* The link-preview card (screens/og.jpg, 1200 × 630): what WhatsApp and
    the rest show when the welcome page or the app is shared. */
 const OG_HTML = `<!doctype html><html><head><meta charset="utf-8">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@500;700&display=swap">
 <style>
+  @font-face { font-family: Figtree; src: url(/vendor/figtree.woff2) format("woff2"); font-weight: 300 900; }
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1200px; height: 630px; overflow: hidden; background: #0b0d10; color: #f2f4f6;
-    font-family: -apple-system, "SF Pro Text", Geist, system-ui, sans-serif; position: relative; }
-  .txt { position: absolute; left: 80px; top: 80px; bottom: 80px; width: 640px;
+  body { width: 1200px; height: 630px; overflow: hidden; background: #f4f3f1; color: #1b1b1d;
+    font-family: Figtree, system-ui, sans-serif; position: relative; }
+  .txt { position: absolute; left: 72px; top: 68px; bottom: 68px; width: 610px;
     display: flex; flex-direction: column; justify-content: space-between; }
-  .name { display: flex; align-items: center; gap: 18px; font-size: 26px; font-weight: 500; }
-  .name img { width: 56px; height: 56px; border-radius: 14px; display: block; }
-  h1 { font-size: 78px; letter-spacing: -0.045em; line-height: 1; font-weight: 700; }
-  p { font-size: 25px; color: #a9b0b9; line-height: 1.4; }
-  .shot { position: absolute; right: 80px; top: 64px; width: 320px; border-radius: 34px;
-    overflow: hidden; box-shadow: 0 0 0 1px #333941; }
-  .shot img { display: block; width: 100%; }
+  .name { display: flex; align-items: center; gap: 18px; font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
+  .name img { width: 60px; height: 60px; border-radius: 50%; display: block; }
+  h1 { font-size: 90px; letter-spacing: -0.05em; line-height: 0.98; font-weight: 350; }
+  p { font-size: 26px; color: #525157; line-height: 1.4; }
+  .stage { position: absolute; right: 32px; top: 32px; bottom: 32px; width: 432px; padding: 44px 48px 0;
+    border-radius: 48px; background: #dfe8cb; overflow: hidden; }
+  .stage img { display: block; width: 100%; border-radius: 34px 34px 0 0; box-shadow: 0 18px 44px rgb(30 40 10 / 0.16); }
 </style></head><body>
   <div class="txt">
     <div class="name"><img src="/icon-192.svg" alt="">Night Shift Calculator</div>
     <h1>Know your pay before the slip comes.</h1>
     <p>For Jamaica Fire Brigade personnel. Unofficial.</p>
   </div>
-  <div class="shot"><img src="/screens/dark/home.webp" alt=""></div>
+  <div class="stage"><img src="/screens/light/home.webp" alt=""></div>
 </body></html>`;
 
 /* Serve the repo at http://app.local/, and the CDN scripts from NSC_LIBS
@@ -290,9 +291,9 @@ async function shootTheme(browser, theme) {
   page.setDefaultTimeout(8000);
   await serve(page);
   await page.goto("http://app.local/");
-  await page.waitForFunction(
-    () => typeof window.rotationEntries === "function",
-  );
+  // Mounted first: the app saves its own state as it starts, which would
+  // otherwise land on top of the example data.
+  await settle(page, 300);
   const { sdDay } = await page.evaluate(seedData, theme);
   await page.reload();
   await settle(page);
@@ -368,7 +369,7 @@ async function shootTheme(browser, theme) {
   const wp = await wide.newPage();
   await serve(wp);
   await wp.goto("http://app.local/");
-  await wp.waitForFunction(() => typeof window.rotationEntries === "function");
+  await settle(wp, 300);
   await wp.evaluate(seedData, theme);
   await wp.reload();
   await settle(wp);
@@ -377,7 +378,7 @@ async function shootTheme(browser, theme) {
   await wide.close();
 }
 
-/* The link-preview card, drawn from the dark Home screenshot. */
+/* The link-preview card, drawn from the light Home screenshot. */
 async function shootOg(browser) {
   const ctx = await browser.newContext({
     viewport: { width: 1200, height: 630 },

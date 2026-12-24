@@ -297,7 +297,7 @@ function CloudButton({ cloud, onOpen }) {
       {tone !== "ok" && (
         <span aria-hidden className={tone === "busy" ? "nsc-cloud-busy" : undefined} style={{
           position: "absolute", top: 9, right: 9, width: 8, height: 8, borderRadius: 999,
-          background: CLOUD_TONE[tone], boxShadow: "0 0 0 2px var(--bg-1)",
+          background: CLOUD_TONE[tone], boxShadow: "0 0 0 2px var(--disc)",
         }} />
       )}
     </button>
@@ -311,18 +311,18 @@ function CloudCard({ cloud, onOpen }) {
   return (
     <button onClick={onOpen} style={{
       display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "13px 0",
-      background: "transparent", border: "none", borderTop: "1px solid var(--line-soft)", borderBottom: "1px solid var(--line-soft)",
+      background: "transparent", border: "none", borderBottom: "1px solid var(--line-soft)",
       color: "var(--ink)", cursor: "pointer", fontFamily: "inherit",
     }}>
-      <span style={{ color: "var(--ink-dim)", display: "inline-flex", flexShrink: 0 }}><CloudGlyph size={22} /></span>
+      <span className="nsc-disc is-sky"><CloudGlyph size={20} /></span>
       <span style={{ minWidth: 0, flex: 1 }}>
-        <span style={{ display: "block", fontSize: 15, fontWeight: 500 }}>{user ? "Saved online" : "Save online"}</span>
+        <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{user ? "Saved online" : "Save online"}</span>
         <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4, overflowWrap: "anywhere" }}>
           {user ? <>{user.email} · <span style={{ color: tone === "warn" ? CLOUD_TONE.warn : undefined }}>{text}</span></>
             : "Optional. Sign in to keep a copy of your data online and on your other phones."}
         </span>
       </span>
-      <ChevronIcon />
+      <span className="nsc-go"><ChevronIcon size={13} /></span>
     </button>
   );
 }
@@ -331,9 +331,8 @@ function CloudInput({ label, hint, ...props }) {
   return (
     <label style={{ display: "block", marginBottom: 12 }}>
       <div className="label" style={{ marginBottom: 6 }}>{label}</div>
-      <input {...props} spellCheck={false}
-        style={{ width: "100%", background: "var(--fill)", border: "1px solid transparent", borderRadius: 12, padding: "12px 12px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit" }} />
-      {hint && <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 5 }}>{hint}</div>}
+      <input {...props} spellCheck={false} className="nsc-field" />
+      {hint && <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 5 }}>{hint}</div>}
     </label>
   );
 }
@@ -342,7 +341,7 @@ function CloudNote({ tone = "faint", children }) {
   const c = CLOUD_TONE[tone] || CLOUD_TONE.faint;
   return (
     <div role={tone === "warn" ? "alert" : undefined} style={{
-      marginBottom: 14, padding: "1px 0 1px 12px", borderLeft: `2px solid ${c}`, fontSize: 13.5, lineHeight: 1.5,
+      marginBottom: 14, padding: "1px 0 1px 12px", borderLeft: `3px solid ${c}`, fontSize: 14, lineHeight: 1.5,
       color: tone === "faint" ? "var(--ink-dim)" : "var(--ink)",
     }}>{children}</div>
   );
@@ -415,8 +414,8 @@ function CloudModal({ cloud, onClose }) {
 
   const status = cloudStatusLine(cloud);
   const title = view === "account" ? "Saved online" : view === "up" ? "Save your data online" : view === "in" ? "Sign in" : "Reset your password";
-  const wide = { ...primaryBtn(), width: "100%", padding: "12px 16px", fontSize: 15, opacity: busy ? 0.6 : 1 };
-  const link = { ...linkBtn(13), padding: "8px 4px" };
+  const wide = { ...primaryBtn(), width: "100%", opacity: busy ? 0.6 : 1 };
+  const link = { ...linkBtn(14), padding: "8px 4px" };
 
   return (
     <ModalFrame dismiss={dismiss} top maxWidth={440} label={title}>
@@ -424,8 +423,8 @@ function CloudModal({ cloud, onClose }) {
 
       {view === "account" && (
         <div>
-          <div style={{ fontSize: 15, fontWeight: 600, overflowWrap: "anywhere" }}>{cloud.meta.user?.email}</div>
-          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 13, color: "var(--ink-dim)" }}>
+          <div style={{ fontSize: 17, fontWeight: 500, overflowWrap: "anywhere" }}>{cloud.meta.user?.email}</div>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 6, fontSize: 14, color: "var(--ink-dim)" }}>
             <span aria-hidden className={status.tone === "busy" ? "nsc-cloud-busy" : undefined} style={{ width: 8, height: 8, borderRadius: 999, background: CLOUD_TONE[status.tone], flexShrink: 0 }} />
             <span>{status.text}</span>
           </div>
@@ -433,7 +432,7 @@ function CloudModal({ cloud, onClose }) {
             <button onClick={() => { cloud.setAskOpen(true); }} style={{ ...wide, marginTop: 14 }}>Choose which copy to keep</button>
           )}
           {note && <div style={{ marginTop: 12 }}><CloudNote tone={note.tone}>{note.text}</CloudNote></div>}
-          <p style={{ fontSize: 13, lineHeight: 1.55, color: "var(--ink-dim)", margin: "14px 0 0" }}>
+          <p style={{ fontSize: 14, lineHeight: 1.55, color: "var(--ink-dim)", margin: "14px 0 0" }}>
             Everything in the app (shifts, pay, rates, History and your watch) saves online a moment after you change it.
             Sign in with this email on another phone to have it there too.
           </p>
@@ -450,7 +449,7 @@ function CloudModal({ cloud, onClose }) {
       {view !== "account" && (
         <form onSubmit={submit} noValidate>
           {view === "up" && (
-            <p style={{ fontSize: 13.5, lineHeight: 1.55, color: "var(--ink-dim)", margin: "0 0 14px" }}>
+            <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "var(--ink-dim)", margin: "0 0 14px" }}>
               Optional. With an account, everything in the app saves online as you go, so it's safe if you lose or change your phone,
               and the same on every phone you sign in on.
             </p>
@@ -485,7 +484,7 @@ function CloudModal({ cloud, onClose }) {
             {view === "reset" && <button type="button" onClick={() => switchTo("in")} style={link}>Back to sign in</button>}
           </div>
 
-          <p style={{ fontSize: 12, lineHeight: 1.5, color: "var(--ink-faint)", margin: "16px 0 0" }}>
+          <p style={{ fontSize: 13, lineHeight: 1.5, color: "var(--ink-faint)", margin: "16px 0 0" }}>
             Your copy holds what the app holds: your shifts, pay, rates, History and the names and employee numbers on your watch.
             In the app, only your account can open it. It's stored with Neon (a database service) in the United States, in a database
             run by the app's maker, L/Cpl. R. Marshall. Sign out or delete the online copy here at any time; the app works the same without an account.
@@ -516,8 +515,8 @@ function CloudConflictModal({ cloud, onExport }) {
   const where = c.row.device ? `on your ${c.row.device}` : "on another device";
   return (
     <ModalFrame dismiss={dismiss} zIndex={80} maxWidth={440} role="alertdialog" label="Which copy should the app keep?">
-      <div style={{ fontSize: 17, fontWeight: 600 }}>{c.first ? "You have data here and online" : "Changed here and online"}</div>
-      <div style={{ fontSize: 13.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 6 }}>
+      <div className="nsc-h" style={{ fontSize: 21 }}>{c.first ? "You have data here and online" : "Changed here and online"}</div>
+      <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 8 }}>
         {c.first
           ? "This phone and your online copy hold different data. Choose the one to keep: the other is replaced."
           : "This phone and your online copy were both changed since they last matched. Choose the one to keep: the other is replaced."}
@@ -529,9 +528,9 @@ function CloudConflictModal({ cloud, onExport }) {
           detail={<>Saved {cloudAgo(c.row.updated_at)} {where} · {cloudSummary(c.row.data)}<br />Replaces what's on this phone.</>} />
       </div>
       <button onClick={onExport} style={{ ...linkBtn(13), display: "block", margin: "12px auto 0", padding: "6px 4px" }}>Save a backup of this phone first</button>
-      <div style={{ display: "flex", gap: 8, marginTop: 14, justifyContent: "flex-end" }}>
-        <button onClick={dismiss.close} style={ghostBtn()}>Decide later</button>
-        <button onClick={go} disabled={!pick || busy} style={{ ...primaryBtn(), opacity: pick ? 1 : 0.45 }}>
+      <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
+        <button onClick={dismiss.close} style={{ ...ghostBtn(), flex: "1 1 auto" }}>Decide later</button>
+        <button onClick={go} disabled={!pick || busy} style={{ ...primaryBtn(), flex: "1 1 auto", opacity: pick ? 1 : 0.45 }}>
           {pick === "online" ? "Use online copy" : pick === "here" ? "Keep this phone's" : "Choose one"}
         </button>
       </div>
