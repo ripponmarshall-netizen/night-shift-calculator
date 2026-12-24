@@ -36,6 +36,7 @@ shot wide
 console edge Failed to load resource: the server responded with a status of 404 (Not Found)
 console edge Failed to load resource: the server responded with a status of 404 (Not Found)
 shot edge
+shot edge-planned
 shot edge-next
 ok   fill from Upcoming, planned left: 0
 console none Failed to load resource: the server responded with a status of 404 (Not Found)
@@ -44,22 +45,22 @@ shot none
 console bare Failed to load resource: the server responded with a status of 404 (Not Found)
 shot bare
 done
-dark/home.webp
 light/home.webp
-dark/calendar.webp
+dark/home.webp
 light/calendar.webp
-dark/day.webp
+dark/calendar.webp
 light/day.webp
-dark/breakdown.webp
+dark/day.webp
 light/breakdown.webp
-dark/setup.webp
+dark/breakdown.webp
 light/setup.webp
-dark/history.webp
+dark/setup.webp
 light/history.webp
-dark/payslip.webp
+dark/history.webp
 light/payslip.webp
-dark/watch.webp
+dark/payslip.webp
 light/watch.webp
-dark/wide.webp
+dark/watch.webp
 light/wide.webp
+dark/wide.webp
 og.jpg
