@@ -458,6 +458,7 @@ async function open(browser, o) {
   try {
     await b.page.locator(".nsc-up-day").nth(4).click();
     await b.page.waitForTimeout(400);
+    await b.shot("edge-planned");
     await b.page.locator(".nsc-up-card").first().click();
     await b.page.waitForTimeout(1500);
     await b.shot("edge-next");
