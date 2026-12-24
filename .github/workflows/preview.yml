@@ -1,0 +1,29 @@
+# Temporary: photographs the app for the pull request. Not for main.
+name: Preview pictures
+on:
+  push:
+    branches: [claude/upcoming-shifts-preview]
+permissions:
+  contents: write
+jobs:
+  shoot:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - run: npm ci
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium
+      - run: mkdir -p /tmp/libs && cp node_modules/@babel/standalone/babel.min.js /tmp/libs/
+      - run: node scripts/preview.js > preview/log.txt 2>&1 || echo "FAILED" >> preview/log.txt
+        env:
+          NSC_LIBS: /tmp/libs
+          TZ: America/Jamaica
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A preview screens
+          git commit -m "Preview pictures [skip ci]" && git push
