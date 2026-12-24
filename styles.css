@@ -995,7 +995,7 @@ pre.mono {
 }
 
 /* A small phone (320px): the title and the month share one line, and a
-   shift's tags one row. */
+   shift's tags get a row of their own. */
 @media (max-width: 359px) {
   .nsc-up-title {
     font-size: 25px;
@@ -1008,6 +1008,11 @@ pre.mono {
   }
   .nsc-up-foot > .nsc-up-tags {
     flex-wrap: nowrap;
+  }
+  .nsc-up-card > .nsc-up-tags {
+    flex-basis: 100%;
+    max-width: none;
+    justify-content: flex-start;
   }
   .nsc-up-tag {
     padding-inline: 8px;
