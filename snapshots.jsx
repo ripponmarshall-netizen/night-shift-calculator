@@ -37,44 +37,39 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
   return (
     // On an iPad, with this year's periods saved: the year to date on the
     // left, the saved periods beside it.
-    <main className={"nsc-view nsc-page" + (ytd ? " is-split nsc-split" : "")} style={{ padding: "20px 20px 0" }}>
+    <main className={"nsc-view nsc-page" + (ytd ? " is-split nsc-split" : "")} style={{ padding: "4px 16px 0" }}>
+      <ScreenTitle>Your pay<br />history</ScreenTitle>
       {ytd && <div className="is-pinned"><YTDDashboard snapshots={list} /></div>}
       {list.length === 0 && crewCard}
       <div>
         <Card>
           <SectionHead title={crewCard ? "Your saved periods" : "Saved periods"} subtitle={list.length ? `${list.length} saved` : null} right={
-            list.length > 0 && <button onClick={onClear} style={ghostBtn()}>Clear all</button>
+            list.length > 0 && <button onClick={onClear} style={{ ...ghostBtn(), padding: "10px 16px", fontSize: 14 }}>Clear all</button>
           } />
 
           {/* Sparkline */}
           {sortedAsc.length >= 2 && (
-            <div style={{ marginBottom: 10 }}>
+            <div style={{ marginBottom: 16 }}>
               {/* On a narrow phone the change wraps under the total rather than
                   running out of the box. */}
-              <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", flexWrap: "wrap", gap: "6px 12px", marginBottom: 8 }}>
+              <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: "8px 12px", marginBottom: 14 }}>
                 <div>
                   <div className="label">{trendAt == null ? "Latest" : latest.period}</div>
-                  <div style={{ fontSize: 24, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 2 }}>
+                  <div style={{ fontSize: 30, fontWeight: 350, letterSpacing: "-0.045em", lineHeight: 1.1, marginTop: 5 }}>
                     <AnimatedNumber value={g(latest)} format={fmt} from={0} durationMs={trendAt == null ? 900 : 220} />
                   </div>
                   {/* The counting number is too chatty to announce; read the settled value instead. */}
                   <span aria-live="polite" style={srOnly}>{trendAt == null ? "" : `${latest.period}: ${fmt(g(latest))}`}</span>
                 </div>
-                <div style={{ textAlign: "right", marginLeft: "auto" }}>
-                  <div className="label">vs previous</div>
-                  {/* Under a cent either way reads as no change, not a green ▲. */}
-                  <div className="mono" style={{
-                    fontSize: 14, fontWeight: 600, marginTop: 2, whiteSpace: "nowrap",
-                    color: Math.abs(delta) < 0.005 ? "var(--ink-dim)" : delta > 0 ? "var(--ok)" : "var(--holiday)",
-                  }}>
-                    {!prev ? "First saved"
-                      : Math.abs(delta) < 0.005 ? "No change"
-                      : <>{delta > 0 ? "▲" : "▼"} {fmt(Math.abs(delta))} ({deltaPct >= 0 ? "+" : ""}{deltaPct.toFixed(1)}%)</>}
-                  </div>
-                </div>
+                {/* Under a cent either way reads as no change, not a green ▲. */}
+                <span className={"nsc-pill mono" + (!prev || Math.abs(delta) < 0.005 ? " is-flat" : delta > 0 ? "" : " is-down")} title="Against the period before">
+                  {!prev ? "First saved"
+                    : Math.abs(delta) < 0.005 ? "No change"
+                    : <>{delta > 0 ? "▲" : "▼"} {fmt(Math.abs(delta))} ({deltaPct >= 0 ? "+" : ""}{deltaPct.toFixed(1)}%)</>}
+                </span>
               </div>
               <Sparkline points={sortedAsc.map(g)} avg={avg} cursor={cursor} />
-              <div className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 10.5, color: "var(--ink-faint)", marginTop: 10 }}>
+              <div className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--ink-faint)", marginTop: 10 }}>
                 <svg aria-hidden width="14" height="2"><line x1="0" x2="14" y1="1" y2="1" stroke="var(--ink-faint)" strokeDasharray="3 3" /></svg>
                 avg {fmt(avg)} · high {fmt(max)}
               </div>
@@ -110,7 +105,7 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
 /* A small share action: its icon over its label. */
 const actionTile = {
   ...ghostBtn(), display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center",
-  gap: 5, padding: "10px 6px", fontSize: 12, minWidth: 0, whiteSpace: "nowrap",
+  gap: 7, padding: "14px 6px 12px", borderRadius: "var(--r-tile)", fontSize: 13, minWidth: 0, whiteSpace: "nowrap",
 };
 
 const srOnly = { position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" };
@@ -121,11 +116,37 @@ function snapOrder(a, b) {
   return k !== 0 ? k : new Date(a.at) - new Date(b.at);
 }
 
-/* Trend across every saved period. The line draws in left to right and the
-   dots pop in behind it; hover, drag, tap or arrow keys move a crosshair
+/* A smooth line through every point that never bends past one (a monotone
+   cubic, Fritsch and Carlson), so the curve can't show a high or low that
+   wasn't saved. */
+function smoothPath(pts) {
+  const n = pts.length;
+  const f = (v) => v.toFixed(2);
+  if (n < 3) return pts.map((p, i) => `${i ? "L" : "M"}${f(p[0])},${f(p[1])}`).join(" ");
+  const dx = [], slope = [];
+  for (let i = 0; i < n - 1; i++) {
+    dx.push(pts[i + 1][0] - pts[i][0]);
+    slope.push((pts[i + 1][1] - pts[i][1]) / (dx[i] || 1));
+  }
+  const m = [slope[0]];
+  for (let i = 1; i < n - 1; i++) {
+    const a = slope[i - 1], b = slope[i];
+    m.push(a * b <= 0 ? 0 : (2 * a * b) / (a + b));
+  }
+  m.push(slope[n - 2]);
+  let d = `M${f(pts[0][0])},${f(pts[0][1])}`;
+  for (let i = 0; i < n - 1; i++) {
+    const [x0, y0] = pts[i], [x1, y1] = pts[i + 1], h = dx[i] / 3;
+    d += ` C${f(x0 + h)},${f(y0 + m[i] * h)} ${f(x1 - h)},${f(y1 - m[i + 1] * h)} ${f(x1)},${f(y1)}`;
+  }
+  return d;
+}
+
+/* Trend across every saved period. The line draws in left to right to a dot
+   on the latest; hover, drag, tap or arrow keys move a crosshair
    that snaps to the nearest period, and the card's header reads it out. */
 function Sparkline({ points, avg, cursor }) {
-  const W = 600, H = 88, P = 10;
+  const W = 600, H = 104, P = 10;
   const min = Math.min(...points);
   const max = Math.max(...points);
   const range = max - min || 1;
@@ -133,7 +154,7 @@ function Sparkline({ points, avg, cursor }) {
   const stepX = n > 1 ? (W - 2 * P) / (n - 1) : 0;
   const x = (i) => P + i * stepX;
   const y = (v) => H - P - ((v - min) / range) * (H - 2 * P);
-  const pathD = points.map((v, i) => `${i === 0 ? "M" : "L"}${x(i).toFixed(2)},${y(v).toFixed(2)}`).join(" ");
+  const pathD = smoothPath(points.map((v, i) => [x(i), y(v)]));
   const areaD = pathD + ` L${x(n - 1).toFixed(2)},${H - P} L${P},${H - P} Z`;
   const avgY = y(avg);
   const pct = (i) => (x(i) / W) * 100;
@@ -156,13 +177,13 @@ function Sparkline({ points, avg, cursor }) {
       <svg className="nsc-reveal-x" viewBox={`0 0 ${W} ${H}`} preserveAspectRatio="none" style={{ width: "100%", height: H, display: "block" }} aria-hidden>
         <defs>
           <linearGradient id="sparkFill" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="var(--accent)" stopOpacity="0.18"/>
-            <stop offset="100%" stopColor="var(--accent)" stopOpacity="0"/>
+            <stop offset="0%" stopColor="var(--trend)" stopOpacity="0.16"/>
+            <stop offset="100%" stopColor="var(--trend)" stopOpacity="0"/>
           </linearGradient>
         </defs>
         <path d={areaD} fill="url(#sparkFill)" />
         <line x1={P} x2={W - P} y1={avgY} y2={avgY} stroke="var(--ink-faint)" strokeDasharray="3 3" strokeWidth="1" opacity="0.6" vectorEffect="non-scaling-stroke" />
-        <path d={pathD} fill="none" stroke="var(--accent)" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
+        <path d={pathD} fill="none" stroke="var(--trend)" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />
       </svg>
       {cur != null && (
         <span aria-hidden style={{
@@ -173,6 +194,7 @@ function Sparkline({ points, avg, cursor }) {
       {points.map((v, i) => {
         const on = cur === i;
         const last = i === n - 1;
+        if (!last && !on) return null;
         return (
           <span key={i} aria-hidden style={{
             position: "absolute", left: `${pct(i)}%`, top: `${(y(v) / H) * 100}%`,
@@ -180,13 +202,10 @@ function Sparkline({ points, avg, cursor }) {
           }}>
             {/* Inner span pops in, so its scale doesn't fight the centring. */}
             <span className="nsc-spark-dot" style={{
-              display: "block", width: 8, height: 8, borderRadius: "50%", boxSizing: "border-box",
-              background: last || on ? "var(--accent)" : "var(--bg-1)",
-              border: "2px solid var(--accent)",
-              boxShadow: "0 0 0 2px var(--bg-1)",
-              transform: on ? "scale(1.6)" : "none",
-              transition: "transform 0.45s var(--ease-bouncy), background 0.15s ease",
-              animationDelay: `${350 + (n > 1 ? (i / (n - 1)) * 750 : 0)}ms`,
+              display: "block", width: 11, height: 11, borderRadius: "50%",
+              background: on ? "var(--accent)" : "var(--trend)",
+              boxShadow: "0 0 0 3px var(--bg-1)",
+              animationDelay: on ? "0s" : "1.1s",
             }} />
           </span>
         );
@@ -207,31 +226,31 @@ function SnapRow({ snap, delta, onOpen, onDelete }) {
     }}>
       <button onClick={onOpen} aria-label={`Open ${snap.period}`} style={{
         flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: "8px 12px", flexWrap: "wrap",
-        padding: "13px 0", background: "transparent", border: "none", borderRadius: 12,
+        padding: "15px 0", background: "transparent", border: "none", borderRadius: "var(--r-field)",
         color: "var(--ink)", cursor: "pointer", textAlign: "left", fontFamily: "inherit",
       }}>
         {/* On a narrow phone the amount wraps under the period instead of
             squeezing it to one word per line. */}
         <div style={{ flex: "1 1 150px", minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            <span style={{ fontSize: 15, fontWeight: 500 }}>{snap.period}</span>
-            {reconciled && <span title="Checked against your pay slip" style={{ fontSize: 12.5, fontWeight: 500, color: "var(--ok)" }}>✓ Pay slip</span>}
+            <span style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{snap.period}</span>
+            {reconciled && <span title="Checked against your pay slip" className="nsc-pill" style={{ padding: "2px 9px", fontSize: 12 }}>✓ Pay slip</span>}
           </div>
-          <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 2 }}>
+          <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 3 }}>
             Saved {fmtDate(new Date(snap.at), { month: "short", day: "numeric", year: "numeric" })} · {snap.mode === "advanced" ? "Taxi varies" : snap.basicDistance === "L" ? "Long taxi" : "Short taxi"}
             {Number(t.extraShifts) > 0 && <> · <span className="mono" style={{ color: "var(--extra)", fontWeight: 600 }}>{Number(t.extraShifts)} extra</span></>}
           </div>
         </div>
         <div style={{ textAlign: "right", marginLeft: "auto" }}>
-          <div className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{fmt(t.grand)}</div>
+          <div className="mono" style={{ fontSize: 16, fontWeight: 500 }}>{fmt(t.grand)}</div>
           {delta !== 0 && (
-            <div className="mono" style={{ fontSize: 11, color: delta > 0 ? "var(--ok)" : "var(--holiday)", marginTop: 2 }}>
+            <div className="mono" style={{ fontSize: 12.5, color: delta > 0 ? "var(--ok)" : "var(--holiday)", marginTop: 2 }}>
               {delta > 0 ? "▲" : "▼"} {fmt(Math.abs(delta))}
             </div>
           )}
         </div>
       </button>
-      <button onClick={onDelete} style={{ ...iconBtn(), background: "transparent", border: "none", color: "var(--ink-faint)", marginRight: -12, flexShrink: 0 }} aria-label={`Delete ${snap.period}`} title="Delete"><XIcon /></button>
+      <button onClick={onDelete} style={{ ...bareBtn(), marginRight: -14 }} aria-label={`Delete ${snap.period}`} title="Delete"><XIcon /></button>
     </div>
   );
 }
@@ -241,11 +260,9 @@ function EmptyState({ onBack }) {
     <div style={{
       padding: "20px 8px 12px", textAlign: "center", color: "var(--ink-dim)",
     }}>
-      <svg aria-hidden width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="var(--ink-faint)" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ marginBottom: 8 }}>
-        <path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/><path d="M12 7v5l3.5 2"/>
-      </svg>
-      <div style={{ fontSize: 16, fontWeight: 600, marginBottom: 6, color: "var(--ink)" }}>Nothing saved yet</div>
-      <div style={{ fontSize: 14, color: "var(--ink-dim)", maxWidth: 320, margin: "0 auto 18px", lineHeight: 1.5 }}>
+      <span className="nsc-disc is-lav" style={{ width: 64, height: 64, marginBottom: 14 }}><LineIcon name="clock" size={28} /></span>
+      <div className="nsc-h" style={{ marginBottom: 6, color: "var(--ink)" }}>Nothing saved yet</div>
+      <div style={{ fontSize: 14.5, color: "var(--ink-dim)", maxWidth: 320, margin: "0 auto 20px", lineHeight: 1.5 }}>
         Tap <strong>Save to History</strong> on Home to keep this period's result. Then you can compare periods and check it against your pay slip.
       </div>
       <button onClick={onBack} style={primaryBtn()}>Go to my shifts</button>
@@ -276,10 +293,14 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile }) {
   return (
     <ModalFrame dismiss={dismiss} sheet zIndex={80} maxWidth={540} label={`Saved result, ${snap.period}`}>
         <ModalHead eyebrow="Saved result" title={snap.period} onClose={close}>
-          <div className="mono" style={{ fontSize: 11, color: "var(--ink-faint)", marginTop: 2 }}>Saved {fmtDate(new Date(snap.at), { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</div>
+          <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 3 }}>Saved {fmtDate(new Date(snap.at), { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</div>
         </ModalHead>
 
-        <div style={{ marginBottom: 16 }}><SplitBar totals={t} height={8} delay={0.2} /></div>
+        <div className="nsc-card is-tone is-sage" style={{ marginBottom: 20 }}>
+          <div className="label nsc-dot">{totalLabel(t)}</div>
+          <div className="nsc-total is-wide" style={{ margin: "14px 0 20px" }}><AnimatedNumber value={Number(t.grand) || 0} format={fmt} from={0} durationMs={700} cents /></div>
+          <SplitBar totals={t} delay={0.2} />
+        </div>
 
         <Row label="Allowance" muted />
         <Row label="SP1" value={fmt(t.sp1)} />
@@ -310,18 +331,10 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile }) {
 
         <DutySummary totals={t} style={{ marginTop: 14 }} />
 
-        <div style={{
-          marginTop: 16, padding: "14px 0 6px", borderTop: "1px solid var(--line)",
-          display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "4px 12px", flexWrap: "wrap",
-        }}>
-          <span style={{ fontSize: 15, fontWeight: 600, whiteSpace: "nowrap" }}>{totalLabel(t)}</span>
-          <span style={{ fontSize: 26, fontWeight: 600, letterSpacing: "-0.02em" }}><AnimatedNumber value={Number(t.grand) || 0} format={fmt} from={0} durationMs={700} /></span>
-        </div>
-
         {/* The main action across the sheet, then the three ways to share it
             as even tiles, so they never wrap into a ragged second row. */}
-        <div style={{ marginTop: 12, display: "grid", gap: 8 }}>
-          <button style={{ ...accentBtn(), padding: "12px 14px" }} onClick={() => onReconcile(snap)}>
+        <div style={{ marginTop: 20, display: "grid", gap: 8 }}>
+          <button style={accentBtn()} onClick={() => onReconcile(snap)}>
             {recon ? "Edit pay slip check" : "Check against pay slip"}
           </button>
           <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 8 }}>
@@ -335,21 +348,21 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile }) {
           <div style={{
             marginTop: 20, paddingTop: 14, borderTop: "1px solid var(--line-soft)",
           }}>
-            <div style={{ fontSize: 15, fontWeight: 600, marginBottom: 8 }}>Pay slip check</div>
+            <div style={{ fontSize: 17, fontWeight: 500, marginBottom: 8 }}>Pay slip check</div>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline" }}>
               <span style={{ fontSize: 14 }}>{!reconHasGrand && reconHasTotal ? "Pay slip, lines entered" : "Pay slip total"}</span>
-              <span className="mono" style={{ fontSize: 15, fontWeight: 700 }}>{reconHasTotal ? fmt(reconTotal) : "—"}</span>
+              <span className="mono" style={{ fontSize: 16, fontWeight: 600 }}>{reconHasTotal ? fmt(reconTotal) : "—"}</span>
             </div>
             {reconHasTotal && (
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 4 }}>
                 <span style={{ fontSize: 14, color: "var(--ink-dim)" }}>{reconHasGrand ? "Against the estimate" : "Against the estimate for those lines"}</span>
-                <span className="mono" style={{ fontSize: 13, fontWeight: 600, color: reconVar > -0.01 ? "var(--ok)" : "var(--holiday)" }}>
+                <span className="mono" style={{ fontSize: 14, fontWeight: 600, color: reconVar > -0.01 ? "var(--ok)" : "var(--holiday)" }}>
                   {Math.abs(reconVar) < 0.01 ? "✓ match" : `${reconVar > 0 ? "+" : ""}${fmt(reconVar)}`}
                 </span>
               </div>
             )}
             {recon.notes && (
-              <div className="mono" style={{ fontSize: 11.5, color: "var(--ink-dim)", marginTop: 8, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
+              <div className="mono" style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 8, lineHeight: 1.5, whiteSpace: "pre-wrap" }}>
                 {recon.notes}
               </div>
             )}

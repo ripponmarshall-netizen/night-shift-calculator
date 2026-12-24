@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 python -m json.tool manifest.json >/dev/null
-for f in index.html welcome.html styles.css sw.js vendor/react.production.min.js vendor/react-dom.production.min.js app.jsx helpers.jsx home.jsx crew.jsx crewdoc.jsx cloud.jsx account.jsx reminders.jsx breakdown.jsx screens/og.jpg screens/dark/home.webp screens/light/home.webp; do
+for f in index.html welcome.html styles.css sw.js vendor/react.production.min.js vendor/react-dom.production.min.js vendor/figtree.woff2 app.jsx helpers.jsx home.jsx crew.jsx crewdoc.jsx cloud.jsx account.jsx reminders.jsx breakdown.jsx screens/og.jpg screens/dark/home.webp screens/light/home.webp; do
   test -s "$f"
 done
 node calc.test.js

@@ -1,8 +1,7 @@
 "use strict";
 
 // Bump this on each deploy to bust the cache
-const CACHE = "ns-calculator-v60";
-const FONT_CACHE = "ns-fonts-v2";
+const CACHE = "ns-calculator-v61";
 // The app's compiled code, kept by index.html (its loader). It names its
 // own entries by a hash of the sources, so it outlives cache bumps here.
 const COMPILED_CACHE = "nsc-compiled";
@@ -45,6 +44,7 @@ const ASSETS = [
   "./icon-192.png",
   "./icon-512.png",
   "./apple-touch-icon.png",
+  "./vendor/figtree.woff2",
   "./vendor/react.production.min.js",
   "./vendor/react-dom.production.min.js",
   "./app.compiled.json",
@@ -100,10 +100,7 @@ self.addEventListener("activate", (e) => {
         .then((keys) =>
           Promise.all(
             keys
-              .filter(
-                (k) =>
-                  ![CACHE, FONT_CACHE, COMPILED_CACHE, CDN_CACHE].includes(k),
-              )
+              .filter((k) => ![CACHE, COMPILED_CACHE, CDN_CACHE].includes(k))
               .map((k) => caches.delete(k)),
           ),
         ),
@@ -125,27 +122,6 @@ self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   if (API_HOST.test(url.hostname)) return;
-
-  // Google Fonts: stale-while-revalidate
-  if (
-    url.hostname === "fonts.googleapis.com" ||
-    url.hostname === "fonts.gstatic.com"
-  ) {
-    e.respondWith(
-      caches.open(FONT_CACHE).then((cache) =>
-        cache.match(e.request).then((cached) => {
-          const networkFetch = fetch(e.request)
-            .then((response) => {
-              cache.put(e.request, response.clone());
-              return response;
-            })
-            .catch(() => cached);
-          return cached || networkFetch;
-        }),
-      ),
-    );
-    return;
-  }
 
   // Pages (the app shell and the welcome guide): network-first, so a fix to
   // either reaches phones on the next visit rather than after a cache bump.

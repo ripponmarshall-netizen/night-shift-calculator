@@ -1,10 +1,10 @@
 /* summary.jsx — Home's pay card: the total, what it comes to after tax, and
-   its three parts. Each part folds open to its lines, and a line marked ƒ
-   shows how it was worked out. */
+   its three parts as tiles. A tile opens its lines underneath, one at a time,
+   and a line marked ƒ shows how it was worked out. */
 const { useState: useStateS, useRef: useRefS, useEffect: useEffectS } = React;
 
 function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveStatus, onShiftPeriod, onSaveSnapshot, onCopyShare, onHeroVisible, onAddPay, onReviewRoster }) {
-  const [openSec, setOpenSec] = useStateS({ allow: false, base: false, extra: false, duty: false });
+  const [openSec, setOpenSec] = useStateS(null);
   const [math, setMath] = useStateS(null);
   const [showNet, setShowNet] = useStateS(false);
   const [part, setPart] = useStateS(null);
@@ -24,9 +24,9 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
   // time worked, read against the roster, not a figure in the pay math.
   const extraKinds = SHIFTS.filter((s) => totals.extraBy?.[s.k]?.n > 0);
   const n = (k, word) => `${k} ${word}${k === 1 ? "" : "s"}`;
-  const toggle = (k) => setOpenSec((p) => ({ ...p, [k]: !p[k] }));
-  const anyOpen = openSec.allow || openSec.base || openSec.extra;
-  // Leave, orderly and exchange shifts: a fourth row, only when there are any.
+  const toggle = (k) => setOpenSec((p) => (p === k ? null : k));
+  const parts = { open: openSec, onToggle: toggle, focus: part, onEnter: setPart };
+  // Leave, orderly and exchange shifts: a row under the tiles, only when there are any.
   const dutyCount = DUTY_KEYS.reduce((a, k) => a + (Number(totals.duties?.[k]) || 0), 0);
 
   // Tell the app when this total is on screen, so the floating total pill
@@ -48,52 +48,50 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
   const swipeRef = useSwipePeriod(onShiftPeriod);
 
   return (
-    <Card>
+    <Card tone="sage">
       <div ref={swipeRef} className="nsc-swipe">
       <PeriodNav period={period} onShift={onShiftPeriod} />
 
       <div ref={heroRef} className="nsc-hero">
         <div className="label">{totalLabel(totals)}</div>
         {/* Scales down on narrow phones, so a six-figure total stays inside the card. */}
-        <div className="nsc-total" style={{ marginTop: 6 }}>
+        <div className="nsc-total" style={{ marginTop: 10 }}>
           <AnimatedNumber value={est} format={fmt} from={0} durationMs={700} cents />
         </div>
         {hasNet && (
           <button onClick={() => setShowNet((v) => !v)} aria-expanded={showNet} className="nsc-fold-btn" style={{
-            display: "inline-flex", alignItems: "center", gap: 6, marginTop: 8, padding: "2px 0",
-            background: "transparent", border: "none", color: "var(--ink-dim)", fontSize: 14, cursor: "pointer", fontFamily: "inherit",
+            display: "inline-flex", alignItems: "center", gap: 7, marginTop: 10, padding: "3px 0",
+            background: "transparent", border: "none", color: "var(--ink-dim)", fontSize: 15, cursor: "pointer", fontFamily: "inherit",
           }}>
-            <span>About <span className="mono" style={{ color: "var(--ink)", fontWeight: 600 }}>{fmt(net)}</span> after tax</span>
+            <span>About <span className="mono" style={{ color: "var(--ink)", fontWeight: 500 }}>{fmt(net)}</span> after tax</span>
             <FoldChevron open={showNet} size={10} />
           </button>
         )}
         {noBasic && (
-          <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 6, lineHeight: 1.45 }}>
+          <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 10, lineHeight: 1.45 }}>
             Base pay, overtime and tax aren't included.{" "}
-            <button onClick={onAddPay} style={{ ...linkBtn(), color: "var(--ink)", fontWeight: 600 }}>Add your monthly pay</button>
+            <button onClick={onAddPay} style={{ ...linkBtn(), color: "var(--ink)", fontWeight: 500 }}>Add your monthly pay</button>
           </div>
         )}
         {est > 0 && (
-          <div style={{ marginTop: 18 }}>
+          <div style={{ marginTop: 22 }}>
             <SplitBar totals={totals} focus={part} onFocusPart={setPart} />
           </div>
         )}
         <Collapse open={showNet && hasNet}>
-          <div style={{
-            marginTop: 18, paddingTop: 14, borderTop: "1px solid var(--line-soft)",
-          }}>
+          <div className="nsc-panel" style={{ marginTop: 18, paddingBottom: 14 }}>
             <div className="label" style={{ marginBottom: 6 }}>Estimated deductions</div>
             {taxBreak.lines.map((l, i) => (
-              <div key={i} style={{ display: "flex", justifyContent: "space-between", padding: "4px 0", fontSize: 13 }}>
+              <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", fontSize: 14 }}>
                 <span style={{ color: "var(--ink-dim)" }}>{l.label} {l.note && <span style={{ color: "var(--ink-faint)" }}>· {l.note}</span>}</span>
                 <span className="mono" style={{ color: "var(--ink)" }}>− {fmt(l.value)}</span>
               </div>
             ))}
             <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0", borderTop: "1px solid var(--line-soft)", marginTop: 6 }}>
-              <span style={{ fontSize: 13, fontWeight: 600 }}>Estimated net</span>
-              <span className="mono" style={{ fontSize: 14, fontWeight: 700 }}>{fmt(net)}</span>
+              <span style={{ fontSize: 14, fontWeight: 500 }}>Estimated net</span>
+              <span className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{fmt(net)}</span>
             </div>
-            <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 10, lineHeight: 1.5 }}>
               Meal and taxi ({fmt(taxBreak.exempt)}) are tax-free, so deductions are on {fmt(taxBreak.taxable)}. JM brackets: NIS, NHT, Education Tax, PAYE. Verify in Settings.
             </div>
           </div>
@@ -101,9 +99,14 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
       </div>
       </div>
 
-      <div style={{ borderTop: "1px solid var(--line-soft)" }} onPointerLeave={() => setPart(null)}>
-        <PartRow k="allow" label="Allowances" hint="SP1, SP2, meal, taxi" value={totals.allowanceSubtotal}
-          open={openSec.allow} onToggle={() => toggle("allow")} dim={part && part !== "allow"} onEnter={() => setPart("allow")}>
+      <div onPointerLeave={() => setPart(null)}>
+        <div className="nsc-tiles is-money" style={{ "--n": Math.max(...[totals.allowanceSubtotal, totals.baseSubtotal, totals.extraSubtotal].map((v) => fmt(v).length)) }}>
+          <PartTile {...parts} k="allow" icon="moon" label="Allowances" value={totals.allowanceSubtotal} />
+          <PartTile {...parts} k="base" icon="wallet" label="Base pay" value={totals.baseSubtotal} />
+          <PartTile {...parts} k="extra" icon="clock" label="Extra hours" value={totals.extraSubtotal} />
+        </div>
+
+        <PartPanel open={openSec === "allow"} title="Allowances" value={totals.allowanceSubtotal}>
           <Row label="SP1 (3PM)" value={fmt(totals.sp1)} formula onClick={() => showMath("SP1 — 3PM allowance", `${n(totals.cal.pm3, "shift")} × ${fmt(totals.rates.sp1)} per shift`, totals.sp1)} />
           <Row label="SP2 (10PM)" value={fmt(totals.sp2)} formula onClick={() => showMath("SP2 — 10PM allowance", `${n(totals.cal.pm10, "shift")} × ${fmt(totals.rates.sp2)} per shift`, totals.sp2)} />
           <Row label="Meal" value={fmt(totals.meal)} formula onClick={() => showMath("Meal allowance", `(${totals.cal.pm3} × 3PM + ${totals.cal.pm10} × 10PM) × ${fmt(totals.rates.meal)} = ${totals.cal.pm3 + totals.cal.pm10} × ${fmt(totals.rates.meal)}`, totals.meal)} />
@@ -115,17 +118,15 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
           {totals.taxiDeduct > 0 && <Row label={`Same-day pair deduction (×${totals.cal.sameDayPair})`} value={"− " + fmt(totals.taxiDeduct)} faint />}
           {totals.leaveShifts > 0 && <Row label={`Shifts on leave (×${totals.leaveShifts})`} value="no allowance" faint />}
           {totals.exchangedShifts > 0 && <Row label={`Exchange leave (×${totals.exchangedShifts})`} value="no allowance" faint />}
-        </PartRow>
+        </PartPanel>
 
-        <PartRow k="base" label="Base pay" hint="Basic, compulsory" value={totals.baseSubtotal}
-          open={openSec.base} onToggle={() => toggle("base")} dim={part && part !== "base"} onEnter={() => setPart("base")}>
+        <PartPanel open={openSec === "base"} title="Base pay" value={totals.baseSubtotal}>
           <Row label="Monthly Basic" value={fmt(totals.monthlyBasic)} />
           <Row label="Compulsory assignment" value={fmt(totals.compulsory)} />
           <Row label="Hourly rate" value={fmt(totals.hourlyRate)} formula onClick={() => showMath("Hourly rate", `Monthly Basic ÷ ${totals.rates.threshold}\n${fmt(totals.monthlyBasic)} ÷ ${totals.rates.threshold}`, totals.hourlyRate)} />
-        </PartRow>
+        </PartPanel>
 
-        <PartRow k="extra" label="Extra hours" hint="Overtime, holidays" value={totals.extraSubtotal}
-          open={openSec.extra} onToggle={() => toggle("extra")} dim={part && part !== "extra"} onEnter={() => setPart("extra")}>
+        <PartPanel open={openSec === "extra"} title="Extra hours" value={totals.extraSubtotal}>
           <Row label="Total hours" value={hrs(totals.totalHours)} />
           {totals.exchangedShifts > 0 && <Row label="Exchange leave (not counted)" value={hrs(totals.exchangedHours)} faint />}
           <Row label="Holiday hours" value={hrs(totals.holidayHours)} />
@@ -161,28 +162,31 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
               `Time you stayed on after a Straight Day ended at 4:30PM, on ${n(totals.sdOtDays, "day")}: ${fmtHM(sdOt)}.\n\nAlready part of total hours, so it counts toward the time over ${thrLabel} (×1.5). On a public holiday it's holiday time (×2) instead: the part before midnight by that day, the rest by the next.`,
               sdOt, "hm")} />
           )}
-        </PartRow>
+        </PartPanel>
 
         {dutyCount > 0 && (
-          <PartRow label="Leave & duties" hint="What each did to your pay" value={`${dutyCount} shift${dutyCount === 1 ? "" : "s"}`}
-            open={openSec.duty} onToggle={() => toggle("duty")} dim={!!part} onEnter={() => setPart(null)}>
-            <DutySummary totals={totals} bare />
-          </PartRow>
+          <>
+            <button onClick={() => toggle("duty")} aria-expanded={openSec === "duty"} className="nsc-tile nsc-fold-btn" style={{
+              display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, marginTop: 6, fontSize: 14.5,
+            }}>
+              <LineIcon name="calendar" />
+              <span style={{ flex: 1, minWidth: 0 }}>Leave & duties</span>
+              <span className="mono" style={{ color: "var(--ink-dim)" }}>{n(dutyCount, "shift")}</span>
+              <FoldChevron open={openSec === "duty"} />
+            </button>
+            <Collapse open={openSec === "duty"}><div className="nsc-panel"><DutySummary totals={totals} bare /></div></Collapse>
+          </>
         )}
       </div>
 
-      <Collapse open={anyOpen}>
-        <div style={{ fontSize: 12, color: "var(--ink-faint)", padding: "8px 2px 0" }}>Tap a line marked ƒ to see how it's worked out.</div>
-      </Collapse>
-
       {/* How many shifts and hours is the calendar card's own header. */}
-      {shiftDays === 0 && <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 14 }}>No shifts logged yet</div>}
+      {shiftDays === 0 && <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 14 }}>No shifts logged yet</div>}
 
       {totals.hasMismatch && (
         <button onClick={onReviewRoster} style={{
-          marginTop: 14, width: "100%", padding: "4px 0 4px 12px", textAlign: "left", cursor: "pointer", fontFamily: "inherit",
-          background: "transparent", border: "none", borderLeft: "2px solid var(--warn)", borderRadius: 0,
-          color: "var(--ink)", fontSize: 13,
+          marginTop: 6, width: "100%", minHeight: 48, padding: "10px 14px", textAlign: "left", cursor: "pointer", fontFamily: "inherit",
+          background: "var(--cream)", border: "none", borderRadius: "var(--r-tile)",
+          color: "var(--ink)", fontSize: 14, lineHeight: 1.4,
         }}>Your roster counts don't match the calendar. <span style={{ textDecoration: "underline", textUnderlineOffset: 3 }}>Review</span></button>
       )}
 
@@ -194,40 +198,34 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
   );
 }
 
-/* One part of the total (allowances, base pay, extra hours): tap it to fold
-   its lines open under it. Without a part (k), it's a row about the period
-   rather than a share of the money: a hollow mark, and a value in words. */
-function PartRow({ k, label, hint, value, open, onToggle, dim, onEnter, children }) {
-  const color = k ? PAY_PARTS.find((p) => p.key === k).color : "var(--ink-faint)";
+/* One part of the total (allowances, base pay, extra hours) as a tile: its
+   amount, and the dot that names its stretch of the bar above. */
+function PartTile({ k, icon, label, value, open, onToggle, focus, onEnter }) {
+  const color = PAY_PARTS.find((p) => p.key === k).color;
   return (
-    <div style={{ borderBottom: "1px solid var(--line-soft)" }}>
-      <button onClick={onToggle} aria-expanded={open} className="nsc-fold-btn"
-        onPointerEnter={(e) => { if (e.pointerType === "mouse") onEnter(); }}
-        style={{
-          display: "flex", alignItems: "center", gap: 12, width: "100%", padding: "13px 0",
-          background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
-          textAlign: "left", fontFamily: "inherit",
-          opacity: dim ? 0.45 : 1, transition: "opacity 0.15s ease, var(--press)",
-        }}>
-        <span style={k
-          ? { width: 9, height: 9, borderRadius: 3, background: color, flexShrink: 0 }
-          : { width: 9, height: 9, borderRadius: 3, border: "1.5px solid var(--ink-faint)", boxSizing: "border-box", flexShrink: 0 }} />
-        <span style={{ flex: 1, minWidth: 0 }}>
-          <span style={{ display: "block", fontSize: 15, fontWeight: 500 }}>{label}</span>
-          <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 1 }}>{hint}</span>
-        </span>
-        <span style={{ fontSize: 15, fontWeight: 600 }}>
-          {typeof value === "number" ? <AnimatedNumber value={value} format={fmt} from={0} durationMs={900} /> : <span className="mono">{value}</span>}
-        </span>
-        <FoldChevron open={open} />
-      </button>
-      <Collapse open={open}>
-        {/* The lines sit under the part's name, clear of its mark. */}
-        <div style={{ padding: "0 22px 12px 21px" }}>
-          {children}
-        </div>
-      </Collapse>
-    </div>
+    <button onClick={() => onToggle(k)} aria-expanded={open === k} className="nsc-tile nsc-fold-btn"
+      onPointerEnter={(e) => { if (e.pointerType === "mouse") onEnter(k); }}
+      style={{ opacity: focus && focus !== k ? 0.5 : 1 }}>
+      <span className="nsc-tile-top" aria-hidden>
+        <LineIcon name={icon} />
+        <span style={{ width: 9, height: 9, borderRadius: "50%", background: color }} />
+      </span>
+      <span className="nsc-tile-value"><AnimatedNumber value={value} format={fmt} from={0} durationMs={900} cents /></span>
+      <span className="nsc-tile-label">{label}</span>
+    </button>
+  );
+}
+
+/* The lines behind a tile. */
+function PartPanel({ open, title, value, children }) {
+  return (
+    <Collapse open={open}>
+      <div className="nsc-panel">
+        {children}
+        <Sub label={title} value={fmt(value)} />
+        <div style={{ fontSize: 12.5, color: "var(--ink-faint)", padding: "4px 0 6px" }}>Tap a line marked ƒ to see how it's worked out.</div>
+      </div>
+    </Collapse>
   );
 }
 
@@ -237,21 +235,19 @@ function MathPopover({ label, formula, value, unit, rates, onClose }) {
   return (
     <ModalFrame dismiss={dismiss} zIndex={80} maxWidth={380} label={label}>
         <div className="label">How this is calculated</div>
-        <div style={{ fontSize: 16, fontWeight: 600, marginTop: 4 }}>{label}</div>
+        <div className="nsc-h" style={{ fontSize: 22, marginTop: 4 }}>{label}</div>
         <pre className="mono" style={{
-          marginTop: 12, padding: 12,
-          background: "var(--bg-2)", border: "none",
-          borderRadius: 10, color: "var(--ink-dim)",
-          fontSize: 12, lineHeight: 1.5,
+          margin: "16px 0 0", padding: 16,
+          background: "var(--fill)", border: "none",
+          borderRadius: "var(--r-tile)", color: "var(--ink-dim)",
+          fontSize: 15, lineHeight: 1.5,
           whiteSpace: "pre-wrap", wordBreak: "break-word",
         }}>{formula}</pre>
-        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 12 }}>
+        <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 18 }}>
           <span className="label">Result</span>
-          <span className="mono" style={{ fontSize: 18, fontWeight: 700 }}>{unit === "hm" || (unit === "h" && inMinutes(rates)) ? fmtHM(value) : unit === "h" ? `${fmtH(value)}h` : fmt(value)}</span>
+          <span className="mono" style={{ fontSize: 28, fontWeight: 400, letterSpacing: "-0.035em" }}>{unit === "hm" || (unit === "h" && inMinutes(rates)) ? fmtHM(value) : unit === "h" ? `${fmtH(value)}h` : fmt(value)}</span>
         </div>
-        <div style={{ display: "flex", justifyContent: "flex-end", marginTop: 12 }}>
-          <button onClick={close} style={primaryBtn()}>Got it</button>
-        </div>
+        <button onClick={close} style={{ ...primaryBtn(), width: "100%", marginTop: 18 }}>Got it</button>
     </ModalFrame>
   );
 }

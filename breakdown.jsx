@@ -8,7 +8,7 @@
 const { useState: useStateB, useMemo: useMemoB } = React;
 
 const WEEKDAY = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
-const shiftMeta = (k) => SHIFTS.find((s) => s.k === k) || { k, label: k, color: "var(--ink-faint)" };
+const shiftMeta = (k) => SHIFTS.find((s) => s.k === k) || { k, label: k, color: "var(--ink-faint)", mark: "var(--ink-faint)" };
 
 /* bare: no card of its own, for inside a sheet that already has one (a
    saved result). onOpenDay(date): tap a shift to edit its day. */
@@ -44,18 +44,18 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
 
   const body = (
     <>
-      <div className="nsc-figs">
+      <div className="nsc-tiles">
         <BdTile label="Regular" count={regularN} value={dur(regularH)} format={dur} hours={regularH}
           onClick={() => showList("all")} action="Show every shift" />
-        <BdTile label="Extra" mark="var(--extra)" count={t.extra} value={dur(t.extraHours)} format={dur} hours={t.extraHours}
+        <BdTile label="Extra" tone="cream" mark="var(--extra-fill)" count={t.extra} value={dur(t.extraHours)} format={dur} hours={t.extraHours}
           onClick={has("extra") ? () => showList("extra") : null} action="Show the extra shifts" />
-        <BdTile label="Holiday" mark="var(--holiday)" dot value={t.hol > 0 ? dur(t.hol) : "None"} format={dur} hours={t.hol} note={t.hol > 0 ? "paid ×2" : null}
+        <BdTile label="Holiday" tone="rose" mark="var(--holiday)" value={t.hol > 0 ? dur(t.hol) : "None"} format={dur} hours={t.hol} note={t.hol > 0 ? "paid ×2" : null}
           onClick={has("holiday") ? () => showList("holiday") : null} action="Show the holiday shifts" />
       </div>
 
       <HoursBar rows={b.rows} after={b.after} dur={dur} />
 
-      <div role="table" aria-label="Shifts by type" style={{ marginTop: 18 }}>
+      <div role="table" aria-label="Shifts by type" style={{ marginTop: 20 }}>
         <div role="row" className="nsc-bd-row nsc-bd-head">
           <span role="columnheader">Shift</span>
           <span role="columnheader" className="nsc-bd-num">Shifts</span>
@@ -74,7 +74,7 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
           return (
             <div key={r.k} role="row" className="nsc-bd-row">
               <span role="cell" className="nsc-bd-name">
-                <span aria-hidden className="nsc-bd-swatch" style={{ background: m.color }} />
+                <span aria-hidden className="nsc-bd-swatch" style={{ background: m.mark }} />
                 {SHIFT_LABEL[r.k]}
               </span>
               <span role="cell" className="nsc-bd-num mono">
@@ -93,7 +93,7 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
         {b.after.days > 0 && (
           <div role="row" className="nsc-bd-row">
             <span role="cell" className="nsc-bd-name">
-              <span aria-hidden className="nsc-bd-swatch is-hatched" style={{ "--c": "var(--sd)" }} />
+              <span aria-hidden className="nsc-bd-swatch is-hatched" style={{ "--c": "var(--sd-mark)" }} />
               OT after SD
             </span>
             <span role="cell" className="nsc-bd-num mono">—</span>
@@ -113,7 +113,7 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
         <ExtraTotalRow rows={b.rows} t={t} dur={dur} />
       </div>
       {(t.extra > 0 || t.short > 0 || t.given > 0) && (
-        <div style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.5 }}>
           {t.extra > 0 && "Extra shifts are already inside the total. They aren't paid again on top."}
           {t.short > 0 && " Short: half its hours or less, so no allowance (the hours still count)."}
           {t.given > 0 && ` Swapped out on exchange leave: ${dur(t.givenHours)} not counted.`}
@@ -123,18 +123,18 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
       {/* Every shift, folded away so the card stays short. */}
       <div ref={listRef} style={{ marginTop: 12, borderTop: "1px solid var(--line-soft)", scrollMarginTop: bare ? 8 : "calc(var(--safe-top) + 80px)" }}>
         <button onClick={() => setOpen(!open)} aria-expanded={open} className="nsc-fold-btn" style={{
-          display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "12px 0 10px",
+          display: "flex", alignItems: "center", gap: 10, width: "100%", padding: "16px 0 10px",
           background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
           textAlign: "left", fontFamily: "inherit",
         }}>
           <span style={{ flex: 1, minWidth: 0 }}>
-            <span style={{ display: "block", fontSize: 14, fontWeight: 600 }}>Every shift</span>
-            <span style={{ display: "block", fontSize: 12, color: "var(--ink-faint)", marginTop: 1 }}>
+            <span className="nsc-h" style={{ display: "block", fontSize: 17 }}>Every shift</span>
+            <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 1 }}>
               Times, hours and allowances{onOpenDay ? " · tap to change" : ""}
             </span>
           </span>
-          <span className="mono" style={{ fontSize: 13, color: "var(--ink-dim)" }}>{list.length}</span>
-          <FoldChevron open={open} />
+          <span className="mono" style={{ fontSize: 14, color: "var(--ink-dim)" }}>{list.length}</span>
+          <span className="nsc-go"><FoldChevron open={open} /></span>
         </button>
         <Collapse open={open}>
           {filters.length > 1 && (
@@ -198,21 +198,21 @@ function ExtraTotalRow({ rows, t, dur }) {
 
 /* One figure above the table: a count and the time it came to. With
    onClick it's a button that lists those shifts under Every shift. */
-function BdTile({ label, mark, dot, count, value, note, hours, format, onClick, action }) {
+function BdTile({ label, mark, tone, count, value, note, hours, format, onClick, action }) {
   const Tag = onClick ? "button" : "div";
   return (
-    <Tag type={onClick ? "button" : undefined} onClick={onClick || undefined} className="nsc-fig"
+    <Tag type={onClick ? "button" : undefined} onClick={onClick || undefined} className={"nsc-tile" + (tone ? ` is-${tone}` : "")}
       aria-label={onClick ? `${label}: ${hours > 0 ? format(hours) : value}${count != null ? `, ${count} shift${count === 1 ? "" : "s"}` : ""}. ${action}` : undefined}>
-      <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--ink-dim)" }}>
-        {mark && <span aria-hidden style={{ width: dot ? 6 : 8, height: dot ? 6 : 8, borderRadius: dot ? "50%" : 2, background: mark, flexShrink: 0 }} />}
-        {label}
-      </div>
-      <div className="mono" style={{ fontSize: 19, fontWeight: 600, letterSpacing: "-0.02em", marginTop: 3, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
+      <span className="nsc-tile-top">
+        <span style={{ fontSize: 13, color: "var(--ink-dim)" }}>{label}</span>
+        {mark && <span aria-hidden style={{ width: 9, height: 9, borderRadius: "50%", background: mark, flexShrink: 0 }} />}
+      </span>
+      <span className="nsc-tile-value mono" style={{ fontSize: "clamp(15px, 5vw, 21px)", fontWeight: 400 }}>
         {hours > 0 ? <AnimatedNumber value={hours} format={format} from={0} durationMs={800} /> : value}
-      </div>
-      <div style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 1, whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>
-        {count != null ? `${count} shift${count === 1 ? "" : "s"}` : note || " "}
-      </div>
+      </span>
+      <span className="nsc-tile-label" style={{ color: "var(--ink-faint)" }}>
+        {count != null ? `${count} shift${count === 1 ? "" : "s"}` : note || " "}
+      </span>
     </Tag>
   );
 }
@@ -221,11 +221,11 @@ function BdTile({ label, mark, dot, count, value, note, hours, format, onClick, 
    colours and order (the table is its key). Parts are split by a 2px gap,
    reveal left to right and slide to a new share when the hours change. */
 function HoursBar({ rows, after, dur }) {
-  const parts = rows.filter((r) => r.hours > 0).map((r) => ({ k: r.k, h: r.hours, color: shiftMeta(r.k).color, label: SHIFT_LABEL[r.k] }));
-  if (after.hours > 0) parts.push({ k: "after", h: after.hours, color: "var(--sd)", label: "OT after SD", hatched: true });
+  const parts = rows.filter((r) => r.hours > 0).map((r) => ({ k: r.k, h: r.hours, color: shiftMeta(r.k).mark, label: SHIFT_LABEL[r.k] }));
+  if (after.hours > 0) parts.push({ k: "after", h: after.hours, color: "var(--sd-mark)", label: "OT after SD", hatched: true });
   if (!parts.length) return null;
   return (
-    <div className="nsc-reveal-x" aria-hidden style={{ display: "flex", gap: parts.length > 1 ? 2 : 0, height: 6, borderRadius: 3, overflow: "hidden", marginTop: 18, animationDelay: "0.25s" }}>
+    <div className="nsc-reveal-x" aria-hidden style={{ display: "flex", gap: parts.length > 1 ? 2 : 0, height: 10, borderRadius: 5, overflow: "hidden", marginTop: 18, animationDelay: "0.25s" }}>
       {parts.map((p) => (
         <div key={p.k} title={`${p.label} ${dur(p.h)}`} className={p.hatched ? "nsc-bd-hatch" : undefined} style={{
           "--c": p.color, flex: `${p.h} 1 0`, minWidth: 3, background: p.hatched ? undefined : p.color,
@@ -239,7 +239,7 @@ function HoursBar({ rows, after, dur }) {
 /* Every shift on its own line, under a heading for each month (a pay
    period runs over two). */
 function ShiftList({ list, totals, dur, onOpenDay }) {
-  if (!list.length) return <div style={{ fontSize: 12.5, color: "var(--ink-faint)", padding: "6px 0 10px" }}>None this period.</div>;
+  if (!list.length) return <div style={{ fontSize: 13.5, color: "var(--ink-faint)", padding: "6px 0 10px" }}>None this period.</div>;
   const out = [];
   let month = -1;
   list.forEach((s, i) => {
@@ -260,7 +260,6 @@ function ShiftList({ list, totals, dur, onOpenDay }) {
 /* One shift: its date, its chip as on the calendar, when it ran, what it
    counted for, its hours and what it earned. */
 function ShiftLine({ s, d, totals, dur, onOpen }) {
-  const m = shiftMeta(s.k);
   const duty = s.duty && DUTY_TYPES[s.duty];
   const allow = (s.sp1 || 0) + (s.sp2 || 0) + (s.meal || 0) + (s.taxi || 0);
   const hol = (s.hol || 0) + (s.afterHol || 0);
@@ -282,16 +281,16 @@ function ShiftLine({ s, d, totals, dur, onOpen }) {
   return (
     <Tag type={onOpen ? "button" : undefined} onClick={onOpen} aria-label={onOpen ? label : undefined} className={"nsc-bd-shift" + (onOpen ? " is-tappable" : "") + (s.given ? " is-given" : "")}>
       <span className="nsc-bd-date" aria-hidden={hide}>
-        <span style={{ fontSize: 10.5, color: "var(--ink-faint)" }}>{WEEKDAY[d.getDay()]}</span>
-        <span className="mono" style={{ fontSize: 15, fontWeight: 600, lineHeight: 1.1 }}>{d.getDate()}</span>
+        <span style={{ fontSize: 11.5, color: "var(--ink-faint)" }}>{WEEKDAY[d.getDay()]}</span>
+        <span className="mono" style={{ fontSize: 17, fontWeight: 500, lineHeight: 1.1 }}>{d.getDate()}</span>
       </span>
       <span aria-hidden={hide} style={{ width: 44, flexShrink: 0 }}>
-        <ShiftChip label={m.label} color={m.color} extra={!!s.extra} duty={s.duty || null} />
+        <ShiftChip k={s.k} extra={!!s.extra} duty={s.duty || null} />
       </span>
       <span aria-hidden={hide} style={{ flex: 1, minWidth: 0 }}>
-        <span className="mono" style={{ display: "block", fontSize: 12.5, color: "var(--ink)" }}>{shiftSpan(s)}</span>
+        <span className="mono" style={{ display: "block", fontSize: 14, color: "var(--ink)" }}>{shiftSpan(s)}</span>
         {tags.length > 0 && (
-          <span style={{ display: "block", fontSize: 11.5, color: "var(--ink-faint)", marginTop: 1, lineHeight: 1.4 }}>
+          <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 1, lineHeight: 1.4 }}>
             {tags.map((x, i) => (
               <React.Fragment key={i}>{i > 0 && " · "}<span style={x.c ? { color: x.c, fontWeight: x.strong ? 600 : 500 } : undefined}>{x.t}</span></React.Fragment>
             ))}
@@ -299,8 +298,8 @@ function ShiftLine({ s, d, totals, dur, onOpen }) {
         )}
       </span>
       <span aria-hidden={hide} style={{ textAlign: "right", flexShrink: 0 }}>
-        <span className="mono" style={{ display: "block", fontSize: 13.5, fontWeight: 600, color: s.given ? "var(--ink-faint)" : "var(--ink)" }}>{s.given ? "—" : dur(hours)}</span>
-        {allow > 0 && <span className="mono" style={{ display: "block", fontSize: 11, color: "var(--ink-faint)", marginTop: 1 }}>{fmt(allow)}</span>}
+        <span className="mono" style={{ display: "block", fontSize: 14.5, fontWeight: 500, color: s.given ? "var(--ink-faint)" : "var(--ink)" }}>{s.given ? "—" : dur(hours)}</span>
+        {allow > 0 && <span className="mono" style={{ display: "block", fontSize: 12, color: "var(--ink-faint)", marginTop: 1 }}>{fmt(allow)}</span>}
       </span>
       {onOpen && <span aria-hidden={hide} style={{ color: "var(--ink-faint)", display: "inline-flex", flexShrink: 0 }}><ChevronIcon size={11} /></span>}
     </Tag>

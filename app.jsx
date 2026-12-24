@@ -180,12 +180,12 @@ function App() {
       // wrong theme); keep the two in step.
       document.documentElement.setAttribute("data-theme", resolved);
       const meta = document.getElementById("theme-color-meta");
-      if (meta) meta.setAttribute("content", resolved === "light" ? "#f2f3f5" : "#0b0d10");
+      if (meta) meta.setAttribute("content", resolved === "light" ? "#f4f3f1" : "#121214");
       // iOS colours the status bar from this strip (index.html, styles.css)
       // and can hold on to its old colour when only a CSS variable changes,
       // so set the colour on the strip itself.
       const strip = document.querySelector(".nsc-statusbar");
-      if (strip) strip.style.backgroundColor = resolved === "light" ? "#f2f3f5" : "#0b0d10";
+      if (strip) strip.style.backgroundColor = resolved === "light" ? "#f4f3f1" : "#121214";
     };
     apply();
     if (theme === "auto" && mq) {
@@ -646,7 +646,7 @@ function App() {
 
   return (
     <div data-screen-label={view === "history" ? "History" : view === "about" ? "About" : view === "crew" ? "Watch" : "Home"}
-         style={{ paddingBottom: `calc(130px + var(--safe-bottom))` }}>
+         style={{ paddingBottom: "calc(var(--dock-h) + var(--dock-gap) + 68px)" }}>
       <Header onSettings={() => setSettingsOpen(true)} cloud={cloud} onCloud={openCloud} />
 
       {view === "home" && (
@@ -822,12 +822,12 @@ function Header({ onSettings, cloud, onCloud }) {
   }, []);
   return (
     <header className={"nsc-header" + (scrolled ? " is-scrolled" : "")}>
-      <div style={{ maxWidth: 1180, margin: "0 auto", padding: "calc(var(--safe-top) + 8px) 20px 8px", display: "flex", alignItems: "center", gap: 10 }}>
-        <img src="icon-192.svg" alt="" width="28" height="28" style={{ borderRadius: 7, flexShrink: 0 }} />
-        <h1 style={{ flex: 1, minWidth: 0, margin: 0, fontSize: "clamp(15px, 4.6vw, 17px)", fontWeight: 600, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Night Shift Calculator</h1>
+      <div style={{ maxWidth: 1180, margin: "0 auto", padding: "calc(var(--safe-top) + 8px) 16px 8px", display: "flex", alignItems: "center", gap: 8 }}>
+        <img src="icon-192.svg" alt="" width="38" height="38" style={{ borderRadius: "50%", flexShrink: 0, marginRight: 2 }} />
+        <h1 style={{ flex: 1, minWidth: 0, margin: 0, fontSize: "clamp(14px, 4.2vw, 17px)", fontWeight: 500, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Night Shift Calculator</h1>
         <CloudButton cloud={cloud} onOpen={onCloud} />
-        <button onClick={onSettings} title="Settings" aria-label="Settings" style={{ ...iconBtn(), marginRight: -12 }}>
-          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <button onClick={onSettings} title="Settings" aria-label="Settings" style={iconBtn()}>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
         </button>
       </div>
     </header>
@@ -846,26 +846,26 @@ function AboutView({ onBack, rates }) {
   const r = rates || DEFAULT_RATES;
   const over = inMinutes(r) ? fmtHM(r.threshold) : `${r.threshold} hours`;
   return (
-    <main className="nsc-view" style={{ maxWidth: 640, margin: "0 auto", padding: "8px 20px 0" }}>
+    <main className="nsc-view" style={{ maxWidth: 640, margin: "0 auto", padding: "4px 16px 0" }}>
       <button onClick={onBack} style={{
-        display: "inline-flex", alignItems: "center", gap: 4, minHeight: 44, padding: "0 8px 0 0", marginBottom: 4,
-        background: "transparent", border: "none", color: "var(--ink)", fontSize: 16, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-      }}><ChevronIcon dir="left" size={16} />Home</button>
+        display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 20px 0 14px", borderRadius: 999,
+        background: "var(--disc)", border: "none", color: "var(--ink)", fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
+      }}><ChevronIcon dir="left" size={14} />Home</button>
+      <ScreenTitle style={{ paddingTop: 16 }}>How to use<br />the app</ScreenTitle>
 
-      <Card>
-        <h2 style={{ margin: 0, fontSize: 24, fontWeight: 650, letterSpacing: "-0.025em", lineHeight: 1.15 }}>How to use the app</h2>
+      <Card tone="cream">
         <GuideSteps steps={[
           ["Set up once", <>Tap {b("Get started")} on Home. Enter your basic pay, your taxi distance and one day you work a 7AM. The rest of the period fills in.</>],
           ["Correct the odd day", <>Tap a day on the calendar to add an extra shift, leave or a swap. Public holidays are already marked.</>],
           ["Save it, then check your slip", <>Tap {b("Save to History")}. When the pay slip comes, open the period there and compare it line by line.</>],
         ]} />
-        <div style={{ display: "flex", gap: 8, marginTop: 20, flexWrap: "wrap" }}>
-          <a href={GUIDE_URL} style={{ ...ghostBtn(), flex: "1 1 130px", textAlign: "center", textDecoration: "none" }}>Picture guide</a>
+        <div style={{ display: "flex", gap: 8, marginTop: 22, flexWrap: "wrap" }}>
+          <a href={GUIDE_URL} style={{ ...primaryBtn(), flex: "1 1 130px", textAlign: "center", textDecoration: "none" }}>Picture guide</a>
           <button onClick={shareApp} style={{ ...ghostBtn(), flex: "1 1 130px" }}>Share the app</button>
         </div>
       </Card>
 
-      <Card style={{ paddingTop: 8, paddingBottom: 8 }}>
+      <Card style={{ paddingTop: 6, paddingBottom: 6 }}>
         <GuideSection {...fold("rules")} title="How the pay is worked out">
           <GuideRule label="3PM shift" value={`SP1 ${fmt(r.sp1)}, meal ${fmt(r.meal)} and taxi`} />
           <GuideRule label="10PM shift" value={`SP2 ${fmt(r.sp2)}, meal ${fmt(r.meal)} and taxi`} />
@@ -879,11 +879,11 @@ function AboutView({ onBack, rates }) {
         </GuideSection>
 
         <GuideSection {...fold("labels")} title="What the calendar labels mean">
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" />} title="A shift" detail="Green 7AM, blue 3PM, violet 10PM. SD is a Straight Day, 8:30AM to 4:30PM." />
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" extra />} title="Extra shift" detail="Outside your rotation. Its hours are already in your total, so it isn't paid twice." />
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="vacation" />} title="Leave: VL, DL, SL, TO" detail="Hours count as ordinary hours. No allowances." />
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="exchangeLeave" />} title="Exchange leave" detail="Someone covers your shift. No hours, no allowances." />
-          <LabelRow chip={<ShiftChip label="3PM" color="var(--sp1)" duty="exchangeFor" />} title="Exchange for, orderly" detail="EXF and ORD are paid as a normal shift." />
+          <LabelRow chip={<ShiftChip k="pm3" />} title="A shift" detail="Green 7AM, blue 3PM, plum 10PM. SD, in teal, is a Straight Day, 8:30AM to 4:30PM." />
+          <LabelRow chip={<ShiftChip k="pm3" extra />} title="Extra shift" detail="Outside your rotation. Its hours are already in your total, so it isn't paid twice." />
+          <LabelRow chip={<ShiftChip k="pm3" duty="vacation" />} title="Leave: VL, DL, SL, TO" detail="Hours count as ordinary hours. No allowances." />
+          <LabelRow chip={<ShiftChip k="pm3" duty="exchangeLeave" />} title="Exchange leave" detail="Someone covers your shift. No hours, no allowances." />
+          <LabelRow chip={<ShiftChip k="pm3" duty="exchangeFor" />} title="Exchange for, orderly" detail="EXF and ORD are paid as a normal shift." />
           <LabelRow chip={<span style={{ display: "block", width: 7, height: 7, borderRadius: "50%", background: "var(--holiday)", margin: "7px auto 0" }} />} title="Public holiday" detail="Hours worked that day pay double." />
         </GuideSection>
 
@@ -944,7 +944,7 @@ function GuideSection({ open, onToggle, title, last, children }) {
   return (
     <div style={{ borderBottom: last ? "none" : "1px solid var(--line-soft)" }}>
       <button onClick={onToggle} aria-expanded={open} className="nsc-fold-btn" style={{
-        display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 52, padding: "8px 0",
+        display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 56, padding: "8px 0",
         background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
         textAlign: "left", fontFamily: "inherit", fontSize: 15.5, fontWeight: 500,
       }}>
@@ -959,12 +959,12 @@ function GuideSection({ open, onToggle, title, last, children }) {
 /* The three steps, in order: a number, what to do, and how. */
 function GuideSteps({ steps }) {
   return (
-    <ol style={{ margin: "18px 0 0", padding: 0, listStyle: "none", display: "grid", gap: 16 }}>
+    <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 18 }}>
       {steps.map(([title, text], i) => (
         <li key={i} style={{ display: "flex", gap: 14 }}>
-          <span aria-hidden className="mono" style={{ width: 12, flexShrink: 0, fontSize: 16, fontWeight: 600, color: "var(--ink-faint)" }}>{i + 1}</span>
+          <span aria-hidden className="nsc-disc mono" style={{ background: "var(--disc)", width: 38, height: 38, fontSize: 16, fontWeight: 500 }}>{i + 1}</span>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 16, fontWeight: 600 }}>{title}</div>
+            <div style={{ fontSize: 16.5, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</div>
             <div style={{ fontSize: 14.5, lineHeight: 1.5, color: "var(--ink-dim)", marginTop: 2 }}>{text}</div>
           </div>
         </li>
@@ -1008,6 +1008,7 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
     { id: "crew", label: "Watch", icon: CrewIcon },
     { id: "history", label: "History", icon: HistoryIcon },
   ];
+  const at = tabs.findIndex((t) => t.id === activeTab);
 
   // iOS keeps fixed bars on the layout viewport, so with the on-screen
   // keyboard up the tab bar floats loose over the page (on an iPad, often
@@ -1030,20 +1031,20 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
           up to the full result. */}
       {totalSlot && (
         <div className={"total-chip-slot" + (showTotal ? "" : " is-hidden")} aria-hidden={showTotal ? undefined : "true"}
-          style={{ display: "flex", justifyContent: "center", padding: "0 16px 8px", pointerEvents: "none" }}>
+          style={{ display: "flex", justifyContent: "center", padding: "0 0 10px", pointerEvents: "none" }}>
           <button ref={totalChipRef} type="button" className="total-chip" onClick={onTotal} tabIndex={showTotal ? undefined : -1}
             aria-label={`${totalShort} ${fmt(total)}. Back to your pay`} style={{
             color: "var(--ink)", cursor: "pointer", fontFamily: "inherit",
-            background: "var(--surface-translucent)",
-            border: "1px solid var(--glass-edge)",
-            borderRadius: 14,
-            padding: "10px 16px",
+            background: "var(--float)",
+            border: "none",
+            borderRadius: 999,
+            minHeight: 44, padding: "8px 20px",
             display: "inline-flex", alignItems: "center", gap: 10,
             boxShadow: "var(--shadow-float)",
             pointerEvents: showTotal ? "auto" : "none",
           }}>
-            <span style={{ fontSize: 12.5, color: "var(--ink-dim)" }}>{totalShort}</span>
-            <span style={{ fontSize: 16, fontWeight: 700, color: "var(--ink)", letterSpacing: "-0.005em" }}>
+            <span style={{ fontSize: 13, color: "var(--ink-dim)" }}>{totalShort}</span>
+            <span style={{ fontSize: 17, fontWeight: 500, color: "var(--ink)", letterSpacing: "-0.005em" }}>
               <AnimatedNumber value={total} format={fmt} />
             </span>
             <span aria-hidden style={{ display: "inline-flex", color: "var(--ink-faint)", marginLeft: -2, transform: "rotate(180deg)" }}><ChevronIcon dir="down" size={11} /></span>
@@ -1051,8 +1052,11 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
         </div>
       )}
 
-      <div className="nsc-dock">
+      <div className={"nsc-dock" + (activeTab === "crew" ? " is-sky" : "")}>
         <div role="tablist">
+          {/* The black pill behind the open tab. None on About, which isn't
+              a tab. */}
+          <span aria-hidden className="nsc-dock-pill" style={{ transform: `translateX(${Math.max(0, at) * 100}%)`, opacity: at < 0 ? 0 : 1 }} />
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
@@ -1070,11 +1074,11 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
 }
 
 /* Tab icons: a line drawing, filled in when its tab is the one open. */
-const tabIcon = { width: 24, height: 24, viewBox: "0 0 24 24", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", fill: "none", "aria-hidden": true };
+const tabIcon = { width: 21, height: 21, viewBox: "0 0 24 24", stroke: "currentColor", strokeWidth: 1.6, strokeLinecap: "round", strokeLinejoin: "round", fill: "none", "aria-hidden": true };
 function HomeIcon({ filled }) {
   return <svg {...tabIcon}>
     <path d="M4.5 10.6 12 4.5l7.5 6.1V19a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z" fill={filled ? "currentColor" : "none"} />
-    <path d="M10 20v-5h4v5" stroke={filled ? "var(--bg)" : "currentColor"} />
+    <path d="M10 20v-5h4v5" stroke={filled ? "var(--accent)" : "currentColor"} />
   </svg>;
 }
 function CrewIcon({ filled }) {
@@ -1087,7 +1091,7 @@ function CrewIcon({ filled }) {
 function HistoryIcon({ filled }) {
   return <svg {...tabIcon}>
     <rect x="4.5" y="4" width="15" height="16" rx="2.5" fill={filled ? "currentColor" : "none"} />
-    <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" stroke={filled ? "var(--bg)" : "currentColor"} />
+    <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" stroke={filled ? "var(--accent)" : "currentColor"} />
   </svg>;
 }
 

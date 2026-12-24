@@ -28,10 +28,10 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
   return (
     <ModalFrame dismiss={dismiss} zIndex={85} maxWidth={560} label="Pay slip check">
         <ModalHead eyebrow="Pay slip check" title="What were you actually paid?" onClose={close}>
-          <div className="mono" style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 2 }}>{snapshot.period}</div>
+          <div className="mono" style={{ fontSize: 13.5, color: "var(--ink-faint)", marginTop: 4 }}>{snapshot.period}</div>
         </ModalHead>
 
-        <div style={{ fontSize: 14, color: "var(--ink-dim)", marginBottom: 14, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 14.5, color: "var(--ink-dim)", marginBottom: 14, lineHeight: 1.5 }}>
           Copy the amounts from your pay slip, before tax and deductions. Leave out any line you don't have. With no total, only the lines you enter are compared.
         </div>
 
@@ -51,25 +51,22 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
               gap: 8, alignItems: "center",
             }}>
               <div>
-                <div style={{ fontSize: 14.5, color: "var(--ink)" }}>{l.label}</div>
-                <div className="mono" style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 2 }}>Estimate {fmt(l.expected)}</div>
+                <div style={{ fontSize: 15.5, color: "var(--ink)" }}>{l.label}</div>
+                <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>Estimate {fmt(l.expected)}</div>
               </div>
               <div style={{ position: "relative" }}>
-                <span style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", color: "var(--ink-faint)", fontSize: 12 }}>$</span>
+                <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "var(--ink-faint)", fontSize: 14 }}>$</span>
                 <input
                   inputMode="decimal"
                   value={actual[l.k]}
                   onChange={(e) => set(l.k, e.target.value)}
                   placeholder="0.00"
-                  style={{
-                    width: "100%", background: "var(--fill)", border: "1px solid transparent",
-                    borderRadius: 10, padding: "8px 8px 8px 18px", color: "var(--ink)",
-                    fontSize: 16, fontFamily: "inherit",
-                  }}
+                  aria-label={`${l.label} on your pay slip`}
+                  className="nsc-field" style={{ padding: "9px 10px 9px 25px" }}
                 />
               </div>
               <div className="mono recon-var" style={{
-                textAlign: "right", fontSize: 12, color: varianceColor, fontWeight: 600,
+                textAlign: "right", fontSize: 13, color: varianceColor, fontWeight: 600,
               }}>
                 {hasActual ? (Math.abs(variance) < 0.01 ? "✓ match" : `${variance >= 0 ? "+" : ""}${fmt(variance)}`) : null}
               </div>
@@ -83,25 +80,22 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
             gap: 8, alignItems: "center",
           }}>
             <div>
-              <div style={{ fontSize: 14.5, fontWeight: 600 }}>Total before deductions</div>
-              <div className="mono" style={{ fontSize: 12, color: "var(--ink-faint)", marginTop: 2 }}>Estimate {fmt(Number(t.grand) || 0)}</div>
+              <div style={{ fontSize: 15.5, fontWeight: 500 }}>Total before deductions</div>
+              <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>Estimate {fmt(Number(t.grand) || 0)}</div>
             </div>
             <div style={{ position: "relative" }}>
-              <span style={{ position: "absolute", left: 8, top: "50%", transform: "translateY(-50%)", color: "var(--ink-faint)", fontSize: 12 }}>$</span>
+              <span style={{ position: "absolute", left: 13, top: "50%", transform: "translateY(-50%)", color: "var(--ink-faint)", fontSize: 14 }}>$</span>
               <input
                 inputMode="decimal"
                 value={actual.grand}
                 onChange={(e) => set("grand", e.target.value)}
                 placeholder="0.00"
-                style={{
-                  width: "100%", background: "var(--fill)", border: "1px solid transparent",
-                  borderRadius: 10, padding: "8px 8px 8px 18px", color: "var(--ink)",
-                  fontSize: 16, fontFamily: "inherit",
-                }}
+                aria-label="Total before deductions on your pay slip"
+                className="nsc-field" style={{ padding: "9px 10px 9px 25px" }}
               />
             </div>
             <div className="mono recon-var" style={{
-              textAlign: "right", fontSize: 13, fontWeight: 700,
+              textAlign: "right", fontSize: 14, fontWeight: 600,
               color: !hasTotal ? "var(--ink-faint)" :
                      Math.abs(totalVariance) < 0.01 ? "var(--ok)" :
                      totalVariance > 0 ? "var(--ok)" : "var(--holiday)",
@@ -118,19 +112,15 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
             onChange={(e) => set("notes", e.target.value)}
             placeholder="Anything to remember about this period"
             rows={2}
-            style={{
-              width: "100%", background: "var(--fill)", border: "1px solid transparent",
-              borderRadius: 12, padding: "10px 12px", color: "var(--ink)",
-              fontSize: 16, fontFamily: "inherit",
-              resize: "vertical", minHeight: 60,
-            }}
+            aria-label="Notes" className="nsc-field"
+            style={{ resize: "vertical", minHeight: 72, fontFamily: "inherit" }}
           />
         </div>
 
         {/* Pinned to the foot of the dialog, so Save is in reach from any line. */}
-        <div className="nsc-sheet-actions" style={{ justifyContent: "flex-end" }}>
+        <div className="nsc-sheet-actions">
           <button onClick={close} style={ghostBtn()}>Cancel</button>
-          <button onClick={save} style={accentBtn()}>Save pay slip check</button>
+          <button onClick={save} style={{ ...accentBtn(), flex: 1 }}>Save pay slip check</button>
         </div>
     </ModalFrame>
   );

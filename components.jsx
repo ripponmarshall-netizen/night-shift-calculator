@@ -1,29 +1,35 @@
 /* components.jsx — shared primitives, buttons, icons */
 const { useState: useStateC, useEffect: useEffectC, useRef: useRefC } = React;
 
-function Card({ children, style, id }) {
+/* tone: a pastel surface instead of the plain card (sage, sky, lav, cream).
+   styles.css changes the tokens inside it to match. */
+function Card({ children, style, id, tone, className }) {
   return (
-    <section id={id} style={{
-      background: "var(--bg-1)",
-      border: "1px solid var(--card-edge)",
-      borderRadius: 18,
-      padding: 20,
-      marginBottom: 12,
-      ...style,
-    }}>{children}</section>
+    <section id={id} className={"nsc-card" + (tone ? ` is-tone is-${tone}` : "") + (className ? ` ${className}` : "")} style={style}>{children}</section>
   );
+}
+
+/* ScreenTitle — the large light heading a screen opens with. */
+function ScreenTitle({ children, style }) {
+  return <h2 className="nsc-title" style={style}>{children}</h2>;
 }
 
 function SectionHead({ title, subtitle, right }) {
   return (
-    <div style={{ marginBottom: 16, display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8 }}>
+    <div style={{ marginBottom: 16, display: "flex", alignItems: subtitle ? "flex-start" : "center", justifyContent: "space-between", gap: 10 }}>
       <div style={{ minWidth: 0 }}>
-        <div style={{ fontSize: 17, fontWeight: 600, letterSpacing: "-0.015em" }}>{title}</div>
-        {subtitle && <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>{subtitle}</div>}
+        <h3 className="nsc-h">{title}</h3>
+        {subtitle && <div style={{ fontSize: 13.5, color: "var(--ink-faint)", marginTop: 3 }}>{subtitle}</div>}
       </div>
       {right}
     </div>
   );
+}
+
+/* Cents — money with its cents set smaller, for a figure standing alone. */
+function Cents({ value }) {
+  const t = fmt(value);
+  return <>{t.slice(0, -3)}<span className="is-cents">{t.slice(-3)}</span></>;
 }
 
 function Row({ label, value, muted, faint, top, onClick, formula }) {
@@ -44,11 +50,11 @@ function Row({ label, value, muted, faint, top, onClick, formula }) {
         cursor: interactive ? "pointer" : "default",
       }}
     >
-      <span style={{ fontSize: 13.5, color: faint ? "var(--ink-faint)" : "var(--ink-dim)", display: "flex", alignItems: "center", gap: 6 }}>
+      <span style={{ fontSize: 14, color: faint ? "var(--ink-faint)" : "var(--ink-dim)", display: "flex", alignItems: "center", gap: 6 }}>
         {label}
         {interactive && <span style={{ fontSize: 11, fontStyle: "italic", color: "var(--ink-faint)" }}>ƒ</span>}
       </span>
-      <span className="mono" style={{ fontSize: 13.5, color: faint ? "var(--ink-faint)" : "var(--ink)" }}>{value}</span>
+      <span className="mono" style={{ fontSize: 14, color: faint ? "var(--ink-faint)" : "var(--ink)" }}>{value}</span>
     </Tag>
   );
 }
@@ -56,8 +62,8 @@ function Row({ label, value, muted, faint, top, onClick, formula }) {
 function Sub({ label, value }) {
   return (
     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", padding: "10px 0 4px", marginTop: 4, borderTop: "1px solid var(--line-soft)" }}>
-      <span style={{ fontSize: 13, fontWeight: 500 }}>{label}</span>
-      <span className="mono" style={{ fontSize: 14, fontWeight: 600 }}>{value}</span>
+      <span style={{ fontSize: 14, fontWeight: 500 }}>{label}</span>
+      <span className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{value}</span>
     </div>
   );
 }
@@ -91,15 +97,16 @@ function SegToggle({ options, value, onChange, small, full, wrap, fit }) {
           ? { display: "flex", flexWrap: "wrap" }
           : { display: full ? "grid" : "inline-grid", gridAutoFlow: "column", gridAutoColumns: full ? "1fr" : undefined }),
       position: "relative", isolation: "isolate",
-      // An iOS segmented control: a gray track and a raised pill.
-      background: "var(--fill)", border: "1px solid transparent",
-      borderRadius: 10, padding: 2, gap: 2,
+      // A pale lavender track and a raised pill. The track's corner still
+      // suits two rows when the options wrap.
+      background: "var(--seg)", border: "none",
+      borderRadius: 22, padding: 4, gap: 2,
     }}>
       {pill && (
         <span aria-hidden className="nsc-seg-pill" style={{
           position: "absolute", left: 0, top: 0, zIndex: -1,
-          width: pill.w, height: pill.h, borderRadius: 8, background: "var(--seg-pill)",
-          boxShadow: "0 1px 3px rgba(0,0,0,0.16)",
+          width: pill.w, height: pill.h, borderRadius: 18, background: "var(--seg-pill)",
+          boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
           transform: `translate(${pill.x}px, ${pill.y}px)`,
         }} />
       )}
@@ -107,15 +114,15 @@ function SegToggle({ options, value, onChange, small, full, wrap, fit }) {
         const active = o.v === value;
         return (
           <button key={String(o.v)} data-seg role="radio" aria-checked={active} onClick={() => onChange(o.v)} style={{
-            padding: small ? (fit ? "6px 8px" : "5px 10px") : "8px 14px",
+            padding: small ? (fit ? "9px 10px" : "8px 13px") : "10px 15px",
             // fit: options share each row; on a narrow phone they wrap into
             // even rows instead of running off the edge.
             flex: fit ? "1 1 auto" : undefined,
-            borderRadius: 8, border: "none",
+            borderRadius: 18, border: "none",
             // Until the pill is measured, paint the active option directly.
             background: active && !pill ? "var(--seg-pill)" : "transparent",
             color: active ? "var(--ink)" : "var(--ink-dim)",
-            fontSize: small ? 12 : 13, fontWeight: active ? 600 : 500,
+            fontSize: small ? 13 : 14, fontWeight: 500,
             cursor: "pointer", whiteSpace: "nowrap", fontFamily: "inherit",
             transition: "color 0.2s ease, var(--press)",
           }}>{o.l}</button>
@@ -125,29 +132,33 @@ function SegToggle({ options, value, onChange, small, full, wrap, fit }) {
   );
 }
 
-/* 44px: Apple's minimum comfortable tap target. Just the mark, no disc
-   behind it. */
+/* A round button, 44px: Apple's minimum comfortable tap target. White on the
+   page, and whatever suits the card it's on (--disc). bareBtn is the same
+   without the disc, for one that repeats down a list. */
 function iconBtn() {
   return {
     width: 44, height: 44, borderRadius: 999,
-    background: "transparent", border: "1px solid transparent",
-    color: "var(--ink-dim)", cursor: "pointer",
+    background: "var(--disc)", border: "none", padding: 0,
+    color: "var(--ink)", cursor: "pointer", flexShrink: 0,
     display: "inline-flex", alignItems: "center", justifyContent: "center",
     fontSize: 16, fontFamily: "inherit",
   };
 }
+function bareBtn() {
+  return { ...iconBtn(), background: "transparent", color: "var(--ink-dim)" };
+}
 function primaryBtn() {
   return {
-    padding: "12px 18px", borderRadius: 12, border: "none",
+    padding: "14px 22px", borderRadius: 999, border: "none",
     background: "var(--accent)", color: "var(--accent-ink)",
-    fontWeight: 600, fontSize: 14, cursor: "pointer", fontFamily: "inherit",
+    fontWeight: 500, fontSize: 15, cursor: "pointer", fontFamily: "inherit",
   };
 }
 function ghostBtn() {
   return {
-    padding: "12px 16px", borderRadius: 12,
-    border: "1px solid transparent", background: "var(--fill)",
-    color: "var(--ink)", fontSize: 14, cursor: "pointer", fontWeight: 500, fontFamily: "inherit",
+    padding: "14px 20px", borderRadius: 999,
+    border: "none", background: "var(--fill)",
+    color: "var(--ink)", fontSize: 15, cursor: "pointer", fontWeight: 500, fontFamily: "inherit",
   };
 }
 /* Underlined text button (inline links, Change / Hide toggles). */
@@ -159,11 +170,7 @@ function linkBtn(fontSize = "inherit") {
   };
 }
 function accentBtn() {
-  return {
-    padding: "10px 14px", borderRadius: 12, border: "none",
-    background: "var(--accent)", color: "var(--accent-ink)",
-    fontWeight: 600, fontSize: 13.5, cursor: "pointer", fontFamily: "inherit",
-  };
+  return primaryBtn();
 }
 
 /* prefersReducedMotion — respect the OS "reduce motion" accessibility setting */
@@ -429,11 +436,11 @@ function ChartTip({ xPct, value, label, note }) {
   return (
     <div role="status" className="nsc-tip" style={{
       position: "absolute", left: `${xPct}%`, bottom: "calc(100% + 6px)", transform: `translateX(${shift})`,
-      padding: "6px 9px", borderRadius: 8, whiteSpace: "nowrap", pointerEvents: "none", zIndex: 2,
-      background: "var(--surface-translucent)", border: "1px solid var(--line)", boxShadow: "var(--shadow)",
+      padding: "8px 12px", borderRadius: 14, whiteSpace: "nowrap", pointerEvents: "none", zIndex: 2,
+      background: "var(--float)", boxShadow: "var(--shadow-float)",
     }}>
-      <div className="mono" style={{ fontSize: 13, fontWeight: 700, color: "var(--ink)" }}>{value}</div>
-      <div style={{ fontSize: 11, color: "var(--ink-dim)", marginTop: 1 }}>{label}</div>
+      <div className="mono" style={{ fontSize: 14, fontWeight: 600, color: "var(--ink)" }}>{value}</div>
+      <div style={{ fontSize: 12, color: "var(--ink-dim)", marginTop: 1 }}>{label}</div>
       {note && <div style={{ marginTop: 2 }}>{note}</div>}
     </div>
   );
@@ -479,7 +486,7 @@ const PAY_PARTS = [
    2px surface gap (no strokes), the bar reveals left to right on mount and
    each part slides to its new share when the numbers change. `focus` dims
    every part but that one; onFocusPart reports the part under the pointer. */
-function SplitBar({ totals, focus, onFocusPart, height = 6, delay = 0.3 }) {
+function SplitBar({ totals, focus, onFocusPart, height = 10, delay = 0.3 }) {
   const parts = PAY_PARTS.map((p) => ({ ...p, value: Math.max(0, Number(totals?.[p.field]) || 0) }));
   const shown = parts.filter((p) => p.value > 0);
   return (
@@ -604,9 +611,8 @@ function ToastHost() {
       display: "flex", justifyContent: "center", zIndex: 90, pointerEvents: "none", padding: "0 16px",
     }}>
       <div key={toast.id} className={"nsc-toast" + (toast.leaving ? " is-leaving" : "")} style={{
-        background: "var(--surface-translucent)",
-        border: "1px solid var(--glass-edge)",
-        color: "var(--ink)", borderRadius: 14, padding: toast.action ? "6px 6px 6px 16px" : "12px 16px", fontSize: 13.5,
+        background: "var(--accent)", color: "var(--accent-ink)",
+        borderRadius: 24, padding: toast.action ? "6px 6px 6px 20px" : "14px 20px", fontSize: 14, lineHeight: 1.35,
         boxShadow: "var(--shadow-float)", maxWidth: 420,
         display: "flex", alignItems: "center", gap: 12,
         pointerEvents: toast.action && !toast.leaving ? "auto" : "none",
@@ -614,9 +620,9 @@ function ToastHost() {
         <span>{toast.message}</span>
         {toast.action && (
           <button onClick={act} style={{
-            border: "none", borderRadius: 10, padding: "8px 14px", minHeight: 36,
-            background: "var(--accent)", color: "var(--accent-ink)",
-            fontWeight: 600, fontSize: 13, cursor: "pointer", fontFamily: "inherit",
+            border: "none", borderRadius: 999, padding: "8px 18px", minHeight: 44, flexShrink: 0,
+            background: "color-mix(in srgb, currentColor 16%, transparent)", color: "inherit",
+            fontWeight: 500, fontSize: 14, cursor: "pointer", fontFamily: "inherit",
           }}>{toast.action.label}</button>
         )}
       </div>
@@ -653,13 +659,13 @@ function ConfirmDialog({ title, body, confirmLabel, danger, onDone }) {
   const answer = (ok) => { resultRef.current = ok; close(); };
   return (
     <ModalFrame dismiss={{ ref: dialogRef, closing, close: () => answer(false) }} zIndex={95} maxWidth={380} role="alertdialog" label={title}>
-        <div style={{ fontSize: 17, fontWeight: 600 }}>{title}</div>
-        {body && <div style={{ fontSize: 13.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 6 }}>{body}</div>}
-        <div style={{ display: "flex", gap: 8, marginTop: 18, justifyContent: "flex-end" }}>
-          <button onClick={() => answer(false)} style={ghostBtn()}>Cancel</button>
+        <div className="nsc-h" style={{ fontSize: 21 }}>{title}</div>
+        {body && <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 8 }}>{body}</div>}
+        <div style={{ display: "flex", gap: 8, marginTop: 22 }}>
+          <button onClick={() => answer(false)} style={{ ...ghostBtn(), flex: 1 }}>Cancel</button>
           <button onClick={() => answer(true)} style={danger
-            ? { ...primaryBtn(), background: "var(--holiday)", color: "#fff" }
-            : primaryBtn()}>{confirmLabel || "OK"}</button>
+            ? { ...primaryBtn(), flex: "1 1 auto", background: "var(--danger)", color: "var(--danger-ink)" }
+            : { ...primaryBtn(), flex: "1 1 auto" }}>{confirmLabel || "OK"}</button>
         </div>
     </ModalFrame>
   );
@@ -827,13 +833,13 @@ function useSheetDrag(sheetRef, backdropRef, close) {
    button, as every modal opens. */
 function ModalHead({ eyebrow, title, onClose, children }) {
   return (
-    <div style={{ display: "flex", alignItems: eyebrow || children ? "flex-start" : "center", justifyContent: "space-between", gap: 12, marginBottom: 14 }}>
+    <div style={{ display: "flex", alignItems: eyebrow || children ? "flex-start" : "center", justifyContent: "space-between", gap: 12, marginBottom: 18 }}>
       <div style={{ minWidth: 0 }}>
         {eyebrow && <div className="label">{eyebrow}</div>}
-        <div style={{ fontSize: 19, fontWeight: 650, letterSpacing: "-0.015em", lineHeight: 1.25, marginTop: eyebrow ? 2 : 0 }}>{title}</div>
+        <div className="nsc-h" style={{ fontSize: 24, fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.2, marginTop: eyebrow ? 3 : 0 }}>{title}</div>
         {children}
       </div>
-      <button onClick={onClose} style={{ ...iconBtn(), flexShrink: 0, margin: "-8px -12px -8px 0" }} aria-label="Close"><XIcon /></button>
+      <button onClick={onClose} style={iconBtn()} aria-label="Close"><XIcon /></button>
     </div>
   );
 }
@@ -841,14 +847,14 @@ function ModalHead({ eyebrow, title, onClose, children }) {
 /* The close mark (SF Symbols' xmark), drawn so it's crisp at any size. */
 function XIcon({ size = 13 }) {
   return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round">
+    <svg aria-hidden width={size} height={size} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round">
       <path d="M2 2l10 10M12 2L2 12" />
     </svg>
   );
 }
 function ChevronIcon({ dir = "right", size = 14 }) {
   return (
-    <svg aria-hidden width={size} height={size} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden width={size} height={size} viewBox="0 0 14 14" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
       <path d={dir === "left" ? "M9 2L4 7l5 5" : dir === "down" ? "M2 5l5 5 5-5" : "M5 2l5 5-5 5"} />
     </svg>
   );
@@ -878,6 +884,28 @@ function CopyIcon({ size = 17 }) {
   );
 }
 
+/* LineIcon — the app's small drawings, by name: one weight of line, for the
+   tiles and rows that lead with one. */
+const LINE_ICONS = {
+  moon: <path d="M19.5 14.2A7.8 7.8 0 0 1 9.8 4.5a7.8 7.8 0 1 0 9.7 9.7z" />,
+  wallet: <><path d="M4 8.2V17a2.5 2.5 0 0 0 2.5 2.5h11A2.5 2.5 0 0 0 20 17v-6.3a2.5 2.5 0 0 0-2.5-2.5z" /><path d="M4 8.2A2.7 2.7 0 0 1 6.7 5.5H16" /><path d="M16.2 13.8h.01" strokeWidth="2.6" /></>,
+  clock: <><circle cx="12" cy="12" r="7.8" /><path d="M12 7.8V12l2.8 1.8" /></>,
+  calendar: <><rect x="4.5" y="5.5" width="15" height="14" rx="3" /><path d="M4.5 10h15M8.5 3.5v3.6M15.5 3.5v3.6" /></>,
+  car: <><path d="M4.5 16.5v-3.7l1.8-4.9a2 2 0 0 1 1.9-1.4h7.6a2 2 0 0 1 1.9 1.4l1.8 4.9v3.7z" /><path d="M4.8 12h14.4M6.5 16.5v2M17.5 16.5v2" /></>,
+  check: <><path d="M10.5 6.5h9M10.5 12h9M10.5 17.5h9" /><path d="M4 6.5l1.2 1.2L7.5 5.3M4 12l1.2 1.2 2.3-2.4M4 17.5l1.2 1.2 2.3-2.4" /></>,
+  people: <><circle cx="9" cy="8.4" r="3" /><path d="M3.5 18.8c0-3 2.4-5 5.5-5s5.5 2 5.5 5" /><path d="M15.4 5.6a3 3 0 0 1 0 5.7M17.2 14.2c2 .6 3.3 2.3 3.3 4.6" /></>,
+  sigma: <path d="M17 6V4.8H7l5.4 7.2L7 19.2h10V18" />,
+  doc: <><path d="M7 4h7l4 4v10.5A1.5 1.5 0 0 1 16.5 20h-9.5A1.5 1.5 0 0 1 5.5 18.5v-13A1.5 1.5 0 0 1 7 4z" /><path d="M13.5 4.3V8.5H17.7M8.8 12.5h6M8.8 15.8h4" /></>,
+  trend: <><path d="M4.5 16l4.7-4.7 3.3 3.3 7-7" /><path d="M14.8 7.6h4.7v4.7" /></>,
+};
+function LineIcon({ name, size = 20 }) {
+  return (
+    <svg aria-hidden width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" style={{ flexShrink: 0 }}>
+      {LINE_ICONS[name]}
+    </svg>
+  );
+}
+
 /* The arrow on a row that folds open: points down, flips up on a spring
    when the row is open. */
 function FoldChevron({ open, size = 12 }) {
@@ -900,13 +928,13 @@ function stepDay(key, delta, period, open) {
 /* PeriodNav — the pay period with previous / next buttons (Home and Watch). */
 function PeriodNav({ period, onShift, style }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", ...style }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 6, ...style }}>
       <div style={{ flex: 1, minWidth: 0 }}>
-        <div className="label">Pay period</div>
-        <div style={{ fontSize: 16, fontWeight: 600, letterSpacing: "-0.01em", marginTop: 1 }}>{periodLabel(period)}</div>
+        <div className="label nsc-dot">Pay period</div>
+        <div className="nsc-h" style={{ marginTop: 3 }}>{periodLabel(period)}</div>
       </div>
       <button onClick={() => onShift(-1)} style={iconBtn()} aria-label="Previous period"><ChevronIcon dir="left" /></button>
-      <button onClick={() => onShift(1)} style={{ ...iconBtn(), marginRight: -12 }} aria-label="Next period"><ChevronIcon /></button>
+      <button onClick={() => onShift(1)} style={iconBtn()} aria-label="Next period"><ChevronIcon /></button>
     </div>
   );
 }
@@ -916,17 +944,17 @@ function PeriodNav({ period, onShift, style }) {
 function ChoiceCard({ active, onClick, title, detail, color }) {
   return (
     <button onClick={onClick} aria-pressed={active} style={{
-      padding: "14px", borderRadius: 12, textAlign: "left", cursor: "pointer", fontFamily: "inherit",
-      background: "transparent",
-      border: `1.5px solid ${active ? "var(--accent)" : "var(--line)"}`,
+      padding: "15px 16px", borderRadius: "var(--r-tile)", textAlign: "left", cursor: "pointer", fontFamily: "inherit",
+      background: active ? "var(--mint)" : "var(--fill)",
+      border: `1.5px solid ${active ? "var(--accent)" : "transparent"}`,
       color: "var(--ink)", display: "flex", flexDirection: "column", gap: 4,
       transition: "background 0.15s, border-color 0.15s, var(--press)",
     }}>
-      <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 15, fontWeight: 600 }}>
-        {color && <span style={{ width: 8, height: 8, borderRadius: 2, background: color, flexShrink: 0 }} />}
+      <span style={{ display: "flex", alignItems: "center", gap: 8, fontSize: 16, fontWeight: 500 }}>
+        {color && <span style={{ width: 9, height: 9, borderRadius: 999, background: color, flexShrink: 0 }} />}
         {title}
       </span>
-      <span style={{ fontSize: 12.5, color: "var(--ink-dim)" }}>{detail}</span>
+      <span style={{ fontSize: 13, color: "var(--ink-dim)" }}>{detail}</span>
     </button>
   );
 }
@@ -967,7 +995,7 @@ function DutySummary({ totals, style, bare }) {
         <Row key={k} label={DUTY_TYPES[k].label} value={`× ${d[k]}`} />
       ))}
       {notes.map((n) => (
-        <div key={n} style={{ fontSize: 11.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.45 }}>{n}</div>
+        <div key={n} style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.45 }}>{n}</div>
       ))}
     </div>
   );
@@ -1006,11 +1034,11 @@ function SaveRow({ status, onSave, onCopy }) {
       {/* Side by side when both labels fit on one line; stacked on a
           narrow phone instead of wrapping each label onto two lines. */}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 8 }}>
-        <button onClick={() => { tick(); save(); }} style={{ ...(state === "saved" ? { ...ghostBtn(), color: "var(--ok)", fontWeight: 600 } : accentBtn()), position: "relative" }}>{label}<Haptic /></button>
+        <button onClick={() => { tick(); save(); }} style={{ ...(state === "saved" ? { ...ghostBtn(), color: "var(--ok)" } : accentBtn()), position: "relative" }}>{label}<Haptic /></button>
         <button onClick={onCopy} style={ghostBtn()}>Copy summary</button>
       </div>
       {state !== "none" && (
-        <div style={{ fontSize: 12, marginTop: 8, color: state === "changed" && status.reason !== "breakdown" ? "var(--warn)" : "var(--ink-faint)" }}>
+        <div style={{ fontSize: 13, marginTop: 10, textAlign: "center", color: state === "changed" && status.reason !== "breakdown" ? "var(--warn)" : "var(--ink-faint)" }}>
           {status.reason === "breakdown" ? `Saved on ${when}, before shift breakdowns. Save again to add one to History.`
             : state === "changed" ? `Changed since you saved it on ${when}.` : `Saved to History on ${when}.`}
         </div>
@@ -1279,9 +1307,9 @@ function useModalDismiss(onClose) {
 }
 
 Object.assign(window, {
-  Card, SectionHead, Row, Sub, SegToggle,
-  iconBtn, primaryBtn, ghostBtn, accentBtn, linkBtn,
-  ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, DownloadIcon, ImageIcon, CopyIcon,
+  Card, ScreenTitle, Cents, SectionHead, Row, Sub, SegToggle,
+  iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn,
+  ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
   AnimatedNumber, springTo, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
   openBackLayer, closeBackLayer, stepDay,
   prefersReducedMotion, Collapse, showToast, ToastHost,
