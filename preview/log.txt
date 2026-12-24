@@ -13,7 +13,7 @@ shot extra
 ok   day off opens Add a shift
 shot calendar
 ok   month button shows the calendar
-FAIL floating total goes to the pay card locator.click: Timeout 8000ms exceeded.
+ok   floating total goes to the pay card
 shot watch-light
 shot history-light
 console dark Failed to load resource: the server responded with a status of 404 (Not Found)
@@ -37,9 +37,29 @@ console edge Failed to load resource: the server responded with a status of 404 
 console edge Failed to load resource: the server responded with a status of 404 (Not Found)
 shot edge
 shot edge-next
+ok   fill from Upcoming, planned left: 0
 console none Failed to load resource: the server responded with a status of 404 (Not Found)
 console none Failed to load resource: the server responded with a status of 404 (Not Found)
 shot none
 console bare Failed to load resource: the server responded with a status of 404 (Not Found)
 shot bare
 done
+dark/home.webp
+light/home.webp
+dark/calendar.webp
+light/calendar.webp
+dark/day.webp
+light/day.webp
+dark/breakdown.webp
+light/breakdown.webp
+dark/setup.webp
+light/setup.webp
+dark/history.webp
+light/history.webp
+dark/payslip.webp
+light/payslip.webp
+dark/watch.webp
+light/watch.webp
+dark/wide.webp
+light/wide.webp
+og.jpg
