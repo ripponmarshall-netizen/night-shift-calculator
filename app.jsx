@@ -894,6 +894,7 @@ function AboutView({ onBack, rates }) {
         </GuideSection>
 
         <GuideSection {...fold("calendar")} title="Calendar shortcuts">
+          <GuideRule label="Upcoming" value="Tap a day to list what follows it, or a shift to change it. Days not logged yet follow your rotation and say Planned." />
           <GuideRule label="Auto-fill" value="Fills a rotation or one shift type. Use Partway through if your rotation changed mid-period." />
           <GuideRule label="Templates" value="Keeps a week's pattern to use again." />
           <GuideRule label="Hold a day" value="Copies it. Then tap empty days to paste." />

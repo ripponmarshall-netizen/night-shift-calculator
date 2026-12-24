@@ -118,7 +118,7 @@ function HomeView(props) {
 
   const thisPeriod = periodKey(periodFor(new Date())) === periodKey(period);
   const fillCard = canQuickFill && (
-    <Card tone="cream">
+    <Card id="fill-section" tone="cream" style={{ scrollMarginTop: "calc(var(--safe-top) + 72px)" }}>
       <h3 className="nsc-h">New pay period</h3>
       <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 4 }}>
         Your rotation carries on into this period. Fill it in, then fix any days that were different.
@@ -148,26 +148,24 @@ function HomeView(props) {
   const [highlightDays, setHighlightDays] = useStateH(null);
   const highlightTimer = useRefH(0);
   useEffectH(() => () => clearTimeout(highlightTimer.current), []);
-  const outlineDays = (keys) => {
+  const highlightCalendar = () => {
     clearTimeout(highlightTimer.current);
-    setHighlightDays(new Set(keys));
+    setHighlightDays(new Set(periodDays(period).map(ymd)));
     highlightTimer.current = setTimeout(() => setHighlightDays(null), 3000);
     showCalendar();
   };
-  const highlightCalendar = () => outlineDays(periodDays(period).map(ymd));
 
   // A day tapped in Upcoming. What's logged opens in the day editor and an
-  // empty day in this period takes a shift, both as on the calendar. A day
-  // in a period with nothing logged yet opens that period's calendar
-  // instead: it's filled from there in one tap, and one shift logged on its
-  // own would count as the whole period.
+  // empty day takes a shift, both as on the calendar. But where the rotation
+  // runs into a period with nothing logged yet, that period comes up on its
+  // offer to fill it: one shift logged by itself would hide the offer and
+  // count as the whole period's pay.
   const openUpcoming = (day) => {
     if (day.logged) { onOpenDay(day.date); return; }
     const its = periodFor(day.date);
-    const here = periodKey(its) === periodKey(period);
-    if (periodShiftDays(entries, its) > 0 || (here && !hasRotationIn(rotationAnchor, its))) { onQuickAdd(day.date); return; }
-    if (!here) onShowPeriod(day.key);
-    outlineDays([day.key]);
+    if (periodShiftDays(entries, its) > 0 || !hasRotationIn(rotationAnchor, its)) { onQuickAdd(day.date); return; }
+    if (periodKey(its) !== periodKey(period)) onShowPeriod(day.key);
+    scrollToSection(() => document.getElementById("fill-section"));
   };
 
   const calendar = (
