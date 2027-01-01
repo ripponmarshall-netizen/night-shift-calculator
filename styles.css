@@ -1197,6 +1197,24 @@ pre.mono {
   text-transform: uppercase;
   color: var(--ink-dim);
 }
+/* Figures in a row, each with its word (Counts in components.jsx). */
+.nsc-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px clamp(8px, 3vw, 14px);
+  font-size: 15px;
+  letter-spacing: -0.012em;
+  line-height: 1.35;
+}
+.nsc-counts b {
+  font-weight: 700;
+  color: var(--ink);
+}
+@media (max-width: 374px) {
+  .nsc-counts {
+    font-size: 14px;
+  }
+}
 /* The months a calendar covers, bold, with the year opposite. */
 .nsc-month {
   display: flex;

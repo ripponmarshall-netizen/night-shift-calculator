@@ -61,6 +61,18 @@ function SectionHead({ title, subtitle, right }) {
   );
 }
 
+/* Counts — a few figures in a row, each in bold with its word in grey after
+   it: [[28, "shifts"], [5, "extra", "var(--extra)"]]. One that's 0 is left out. */
+function Counts({ of }) {
+  return (
+    <span className="nsc-counts">
+      {of.filter(([n]) => n).map(([n, word, color]) => (
+        <span key={word}><b className="mono" style={color ? { color } : undefined}>{n}</b> {word}</span>
+      ))}
+    </span>
+  );
+}
+
 /* Cents — money with its cents set smaller, for a figure standing alone. */
 function Cents({ value }) {
   const t = fmt(value);
@@ -1906,7 +1918,7 @@ function useModalDismiss(onClose) {
 }
 
 Object.assign(window, {
-  Card, ScreenTitle, useHead, useScreenHead, Cents, SectionHead, Row, Sub, SegToggle,
+  Card, Counts, ScreenTitle, useHead, useScreenHead, Cents, SectionHead, Row, Sub, SegToggle,
   StepPair, iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
   ModalFrame, ModalHead, Switch, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
   AnimatedNumber, SPRING, springPath, useSlide, useReorder, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,

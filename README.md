@@ -112,6 +112,7 @@ The rules the design follows, so new screens match (`styles.css` holds the token
 - **Marks in a line of text are drawn** (`TickMark`, `TrendMark`, `To`, `HolidayDot` in `components.jsx`): type draws ✓, ▲, ● and → differently from phone to phone, and Figtree has none of them.
 - **Anything to tap is about 44px tall**, text links included (`linkBtn` gives them room and takes it back in its margin).
 - **Round shapes.** Cards 28px, tiles 20px, fields 16px (`--r-card`, `--r-tile`, `--r-field`); buttons, chips and segments are pills, and icons sit in discs (`.nsc-disc`). Buttons and selections are ink, never a colour.
+- **Counts sit in a row** (`Counts` in `components.jsx`): each figure in bold ink with its word in grey after it, as on the calendar and the shift breakdown.
 - **Side-by-side figures are tiles** (`.nsc-tiles`, `.nsc-tile`), which open a panel below them (`.nsc-panel`). Longer lists are rows split by hairlines.
 - **A shift always has the same colour.** Green, blue, plum and teal are the 7AM, 3PM, 10PM and Straight Day: `--am` for text, `--am-bg` behind it and `--am-mark` for bars and dots, told apart by people with colour-blindness too. Red is a public holiday. Amber is extra (overtime) time and nothing else.
 - **Notes are a rule down the side** (`.nsc-note`), not a tinted box.

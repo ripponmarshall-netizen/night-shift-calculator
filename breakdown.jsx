@@ -153,11 +153,7 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
     // then leave on its own. The table's rows hold both (a leave shift's
     // hours count), and say how many were leave.
     <SectionHead title="Shift breakdown" subtitle={
-      <>
-        <span className="mono">{t.n - t.leave}</span> worked · <span className="mono">{dur(t.hours)}</span>
-        {t.extra > 0 && <> · <span className="mono" style={{ color: "var(--extra)" }}>{t.extra} extra</span></>}
-        {t.leave > 0 && <> · <span className="mono">{t.leave}</span> on leave</>}
-      </>
+      <Counts of={[[t.n - t.leave, t.n - t.leave === 1 ? "shift" : "shifts"], [dur(t.hours), "total"], [t.extra, "extra", "var(--extra)"], [t.leave, "leave"]]} />
     } />
   );
   if (bare) {
