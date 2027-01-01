@@ -42,16 +42,15 @@ const WIDE = { width: 1180, height: 820 };
    the rest show when the welcome page or the app is shared. */
 const OG_HTML = `<!doctype html><html><head><meta charset="utf-8">
 <style>
-  @font-face { font-family: Figtree; src: url(/vendor/figtree.woff2) format("woff2"); font-weight: 300 900; }
   * { box-sizing: border-box; margin: 0; }
-  body { width: 1200px; height: 630px; overflow: hidden; background: #e9e7e0; color: #1b1b1d;
-    font-family: Figtree, system-ui, sans-serif; position: relative; }
+  body { width: 1200px; height: 630px; overflow: hidden; background: #f2f2f7; color: #000;
+    font-family: -apple-system, system-ui, sans-serif; position: relative; }
   .txt { position: absolute; left: 72px; top: 68px; bottom: 68px; width: 610px;
     display: flex; flex-direction: column; justify-content: space-between; }
-  .name { display: flex; align-items: center; gap: 18px; font-size: 28px; font-weight: 500; letter-spacing: -0.02em; }
-  .name img { width: 60px; height: 60px; border-radius: 50%; display: block; }
-  h1 { font-size: 90px; letter-spacing: -0.05em; line-height: 0.98; font-weight: 350; }
-  p { font-size: 26px; color: #525157; line-height: 1.4; }
+  .name { display: flex; align-items: center; gap: 18px; font-size: 28px; font-weight: 600; letter-spacing: -0.02em; }
+  .name img { width: 60px; height: 60px; border-radius: 14px; display: block; }
+  h1 { font-size: 84px; letter-spacing: -0.04em; line-height: 1.02; font-weight: 700; }
+  p { font-size: 26px; color: #58585f; line-height: 1.4; }
   .stage { position: absolute; right: 32px; top: 32px; bottom: 32px; width: 432px; padding: 44px 48px 0;
     border-radius: 48px; background: #dfe8cb; overflow: hidden; }
   .stage img { display: block; width: 100%; border-radius: 34px 34px 0 0; box-shadow: 0 18px 44px rgb(30 40 10 / 0.16); }
@@ -225,7 +224,10 @@ function seedData(theme) {
   });
   localStorage.setItem("nsc:v3", JSON.stringify(s));
   // Home's calendar open, whatever the last run left.
-  localStorage.setItem("nsc:ui", JSON.stringify({ calendarOpen: true }));
+  localStorage.setItem(
+    "nsc:ui",
+    JSON.stringify({ calendarOpen: true, welcomed: true }),
+  );
   return { sdDay };
 }
 
@@ -328,13 +330,7 @@ async function shootTheme(browser, theme) {
   await shot("breakdown");
 
   await tap(page, page.getByRole("button", { name: "Setup", exact: true }));
-  await page.waitForTimeout(800);
-  for (let i = 0; i < 2; i++) {
-    await page.getByRole("button", { name: "Next", exact: true }).click();
-    await page.waitForTimeout(800);
-  }
-  await page.evaluate(() => window.scrollTo(0, 0));
-  await page.waitForTimeout(700);
+  await page.waitForTimeout(1200);
   await shot("setup");
   await page.getByRole("button", { name: "Cancel", exact: true }).click();
   await page.waitForTimeout(800);

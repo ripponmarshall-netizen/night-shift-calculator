@@ -132,6 +132,15 @@ function isBlankState(s) {
     && !any(s.crewHistory) && !any(s.crew && s.crew.members) && !some(s.crew && s.crew.entries);
 }
 
+/* A new person's first open: nothing worth keeping, and none of setup's own
+   answers either (someone who skipped it may have typed their pay). */
+function needsWelcome(s) {
+  if (!isBlankState(s)) return false;
+  if (!s || typeof s !== "object") return true;
+  return !(Number(s.basePay && s.basePay.monthly) > 0) && !s.rotationAnchor
+    && !(Array.isArray(s.rotations) && s.rotations.some((r) => r && r.anchor));
+}
+
 /* One line saying what a copy holds, so the person can tell two apart. */
 function cloudSummary(s) {
   if (!s || typeof s !== "object") return "Nothing saved";
@@ -408,7 +417,7 @@ async function cloudTestReminder(endpoint, retried) {
 const _cloudExports = {
   CLOUD_AUTH_URL, CLOUD_DATA_URL, CLOUD_PUSH_KEY, CLOUD_PUSH_URL, CLOUD_KEY, CLOUD_MIN_PASSWORD, CloudError,
   blankCloudMeta, loadCloudMeta, saveCloudMeta,
-  stableJson, hashText, isBlankState, cloudSummary, syncPlan, cloudDeviceName, cloudAgo, cloudJwtExp,
+  stableJson, hashText, isBlankState, needsWelcome, cloudSummary, syncPlan, cloudDeviceName, cloudAgo, cloudJwtExp,
   cloudSession, cloudSignIn, cloudSignUp, cloudSignOut, cloudBeforeSignOut, cloudRequestReset, cloudResetPassword,
   cloudGetRow, cloudInsertRow, cloudUpdateRow, cloudDeleteRow,
   cloudSyncReminders, cloudStopReminders, cloudTestReminder,

@@ -1547,7 +1547,7 @@ function PeriodNav({ period, onShift, style }) {
   );
 }
 
-/* ChoiceCard — one of a few big tappable options (setup wizard, Auto-fill).
+/* ChoiceCard — one of a few big tappable options (Auto-fill, which copy to keep).
    color: an optional shift colour swatch beside the title. */
 function ChoiceCard({ active, onClick, title, detail, color }) {
   return (
