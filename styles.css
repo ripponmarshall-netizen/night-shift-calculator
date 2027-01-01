@@ -1577,16 +1577,18 @@ button:focus-visible {
   position: sticky;
   top: 0;
   z-index: 3;
-  margin: -20px calc(-1 * var(--modal-pad)) 6px;
-  padding: 24px var(--modal-pad) 12px;
+  margin: -20px calc(-1 * var(--modal-pad)) 10px;
+  padding: 24px var(--modal-pad) 8px;
   border-radius: 32px 32px 0 0;
   background: var(--bg-1);
   /* What scrolls under it fades out rather than being cut. */
-  box-shadow: 0 8px 10px -3px var(--bg-1);
+  box-shadow: 0 4px 6px -1px var(--bg-1);
 }
 /* A bottom sheet runs to the screen's bottom edge (over the tab bar, clear
    of the home indicator) and scrolls inside when it's tall. */
 .nsc-modal.nsc-sheet {
+  /* Above its scrim. */
+  position: relative;
   --sheet-foot: calc(var(--modal-pad) + var(--safe-bottom));
   border-radius: 32px 32px 0 0;
   /* The sheet's own colour carries on under it, so there's no gap at the
