@@ -2093,11 +2093,10 @@ button:focus-visible {
   display: none;
 }
 @media (max-width: 743px) {
-  .has-parts {
-    border-bottom: 1px solid var(--line-soft);
-  }
+  .has-parts,
   .has-parts.is-small {
-    margin-bottom: 0;
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line-soft);
   }
   .has-parts::after,
   .has-parts .is-calendar {
@@ -2125,6 +2124,7 @@ button:focus-visible {
     margin-left: 2px;
   }
   .nsc-parts > button {
+    position: relative;
     height: 54px;
     padding: 0;
     border: none;
@@ -2139,6 +2139,12 @@ button:focus-visible {
     transition:
       color 0.18s ease,
       var(--press);
+  }
+  /* A short name is as easy to hit as a long one. */
+  .nsc-parts > button::before {
+    content: "";
+    position: absolute;
+    inset: 0 -8px;
   }
   .nsc-parts > [aria-current] {
     color: var(--ink);
