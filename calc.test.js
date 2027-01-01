@@ -744,6 +744,140 @@ for (let pm10 = 0; pm10 <= 30; pm10 += 3) {
   assert.strictEqual(run(am7Key).grand, run(null).grand);
 }
 
+// Setting up again (onboarding.jsx): the days the last setup filled in are
+// filled in afresh, the ones changed by hand stay unless asked not to, and
+// nothing outside the pay period is touched.
+{
+  const H = require("./helpers.jsx");
+  const old = "2026-05-16"; // 16 7AM, 17 3PM, 18 10PM, 19 off
+  const plan = H.setRotationFrom([], HOL_PERIOD, old);
+  const outside = {
+    "2026-05-15": D({ pm3: 1 }),
+    "2026-06-16": D({ am7: 1 }),
+  };
+  const hand = {
+    "2026-05-19": D({ pm3: 1 }), // an extra shift on a day off
+    "2026-05-20": { ...D({ am7: 1 }), duty: { am7: "sick" } },
+    "2026-05-21": { ...D({ pm3: 1 }), hours: { pm3: "4" } },
+    "2026-05-24": { ...D({ am7: 1 }), ot: { am7: true } },
+  };
+  const entries = {
+    ...outside,
+    ...rotationEntries(HOL_PERIOD, old, "S"),
+    ...hand,
+  };
+  // A holiday changed by hand stays with its date, whatever shift it gets.
+  entries["2026-05-22"] = { ...entries["2026-05-22"], holiday: true };
+  const now = {
+    entries,
+    period: HOL_PERIOD,
+    plan,
+    counts: { pm3: "", pm10: "", am7: "" },
+    mode: "basic",
+    defaultDist: "S",
+  };
+  const frozen = JSON.stringify(entries);
+  const answers = {
+    method: "rotation",
+    am7Key: "2026-05-17",
+    dist: "L",
+    keep: true,
+  };
+  const made = H.setupMadeDays(entries, HOL_PERIOD, plan, now.counts, null);
+  assert.strictEqual(made.by, "rotation");
+  for (const k of Object.keys(hand)) assert.ok(!made.days.includes(k), k);
+  assert.strictEqual(made.days.length, 21);
+
+  const p = H.setupPlan(now, answers);
+  assert.strictEqual(JSON.stringify(entries), frozen, "input untouched");
+  assert.deepStrictEqual(p.changed, Object.keys(hand));
+  for (const k of [...Object.keys(hand), ...Object.keys(outside)]) {
+    assert.deepStrictEqual(p.entries[k], entries[k], `${k} stays`);
+  }
+  // Every other day of the period is the new rotation's, and only that.
+  for (const d of H.periodDays(HOL_PERIOD)) {
+    const k = ymd(d);
+    if (hand[k]) continue;
+    assert.strictEqual(
+      p.entries[k]?.holiday ?? null,
+      k === "2026-05-22" ? true : null,
+    );
+    const slot = rotationSlot(k, "2026-05-17");
+    assert.strictEqual(shiftOn(p.entries, k), slot === "off" ? null : slot, k);
+  }
+  assert.strictEqual(p.mode, "basic");
+  assert.strictEqual(p.dist, "L");
+  assert.strictEqual(rotationSlot("2026-05-17", p.rotations), "am7");
+
+  // Not kept: gone, but a holiday changed by hand belongs to the date.
+  const q = H.setupPlan(now, { ...answers, keep: false });
+  assert.strictEqual(shiftOn(q.entries, "2026-05-19"), "pm10");
+  assert.strictEqual(q.entries["2026-05-20"], undefined, "a day off now");
+  assert.strictEqual(q.entries["2026-05-22"].holiday, true);
+  assert.deepStrictEqual(
+    q.entries["2026-05-15"],
+    outside["2026-05-15"],
+    "other periods stay",
+  );
+
+  // The same answers again change nothing.
+  const same = H.setupPlan(now, { ...answers, am7Key: old, dist: "S" });
+  assert.deepStrictEqual(same.entries, entries);
+  assert.deepStrictEqual(same.rotations, plan);
+
+  // "No set pattern" takes off what setup filled in and stops the rotation.
+  const none = H.setupPlan(now, { ...answers, method: "days" });
+  const date22 = { "2026-05-22": { ...blankDay(), holiday: true } };
+  assert.deepStrictEqual(none.entries, { ...outside, ...hand, ...date22 });
+  assert.strictEqual(rotationSlot("2026-05-17", none.rotations), null);
+
+  // Totals take the whole period, and a later setup knows them for its own.
+  const t = { pm3: "5", pm10: "4", am7: "6", pairs: "2" };
+  const tot = H.setupPlan(now, { method: "totals", totals: t, dist: "S" });
+  assert.strictEqual(tot.kept, false);
+  const r = agg(tot.entries);
+  assert.deepStrictEqual([r.cal.pm3, r.cal.pm10, r.cal.am7], [5, 4, 6]);
+  assert.deepStrictEqual(tot.counts, { pm3: "5", pm10: "4", am7: "6" });
+  const after = {
+    ...now,
+    entries: tot.entries,
+    plan: tot.rotations,
+    counts: tot.counts,
+  };
+  const back = H.setupPlan(after, answers);
+  assert.deepStrictEqual(back.changed, []);
+  assert.deepStrictEqual(back.counts, { pm3: "", pm10: "", am7: "" });
+  const again = rotationEntries(HOL_PERIOD, "2026-05-17", "L");
+  again["2026-05-22"].holiday = true;
+  assert.deepStrictEqual(back.entries, { ...outside, ...again });
+
+  // Set shift by shift, a distance changed by hand is a change too.
+  const far = entries["2026-05-16"];
+  const varied = {
+    ...now,
+    mode: "advanced",
+    entries: {
+      ...entries,
+      "2026-05-17": {
+        ...entries["2026-05-17"],
+        dist: { ...far.dist, pm3: "L" },
+      },
+    },
+  };
+  const v = H.setupPlan(varied, { ...answers, dist: "mixed" });
+  assert.ok(v.changed.includes("2026-05-17"));
+  assert.strictEqual(v.mode, "advanced");
+  assert.strictEqual(v.dist, "S", "new shifts keep the usual distance");
+
+  // No 7AM chosen yet: nothing is filled in.
+  const blank = { ...now, entries: {}, plan: [] };
+  assert.deepStrictEqual(
+    H.setupPlan(blank, { method: "rotation", am7Key: null, dist: null })
+      .entries,
+    {},
+  );
+}
+
 // Rotation anchored on ANY 7AM day: the cycle runs both ways, so the days
 // before the chosen date are filled too (not just the days after it).
 {
@@ -3224,6 +3358,28 @@ swChecks.then(
     C.isBlankState({ ...fresh, entries: { "2026-06-01": { pm3: true } } }),
     false,
   );
+  // needsWelcome: the welcome is for a first open only. Anyone with shifts,
+  // results, pay or a rotation goes straight to Home after an update.
+  assert.strictEqual(C.needsWelcome({}), true);
+  assert.strictEqual(C.needsWelcome(fresh), true);
+  assert.strictEqual(
+    C.needsWelcome({ ...fresh, basePay: { monthly: "", compulsory: "" } }),
+    true,
+  );
+  for (const had of [
+    { onboarded: true },
+    { entries: { "2026-06-01": { pm3: true } } },
+    { snapshots: [{}] },
+    { basePay: { monthly: "185000", compulsory: "" } },
+    { rotations: [{ from: "", anchor: "2026-06-01" }] },
+    { rotationAnchor: "2026-06-01" },
+  ]) {
+    assert.strictEqual(
+      C.needsWelcome({ ...fresh, ...had }),
+      false,
+      JSON.stringify(had),
+    );
+  }
   assert.strictEqual(C.isBlankState({ ...fresh, snapshots: [{}] }), false);
   assert.strictEqual(C.isBlankState({ ...fresh, templates: [{}] }), false);
   assert.strictEqual(C.isBlankState({ ...fresh, crewHistory: [{}] }), false);

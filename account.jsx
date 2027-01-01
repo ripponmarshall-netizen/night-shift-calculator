@@ -349,10 +349,10 @@ function CloudNote({ tone = "faint", children }) {
 
 /* The sheet: create an account, sign in, reset a password, or (signed in)
    see where things stand, sync, sign out or delete the online copy. */
-function CloudModal({ cloud, onClose }) {
+function CloudModal({ cloud, onClose, returning = false }) {
   const dismiss = useModalDismiss(onClose);
   const signedIn = !!cloud.meta.user && cloud.status !== "signed-out";
-  const [view, setView] = useStateA(signedIn ? "account" : cloud.meta.uid || cloud.status === "signed-out" ? "in" : "up");
+  const [view, setView] = useStateA(signedIn ? "account" : returning || cloud.meta.uid || cloud.status === "signed-out" ? "in" : "up");
   const [email, setEmail] = useStateA(cloud.meta.email || "");
   const [password, setPassword] = useStateA("");
   const [code, setCode] = useStateA("");

@@ -18,13 +18,13 @@ It's kept short: one idea a section, one button, no boxes.
 
 - **Hero:** what the app does, **Open the app**, and Home as it looks on a phone.
 - **What one shift adds** (`#what`): a 3PM and a 10PM worked out line by line with the app's default rates. `calc.test.js` fails if these drift from `DEFAULT_RATES`.
-- **Three steps each pay period** (`#start`), each with a screenshot: fill in your rotation, correct the odd day, check your pay slip.
+- **Three steps each pay period** (`#start`), each with a screenshot: fill in your rotation (the app asks when it first opens), correct the odd day, check your pay slip.
 - **Keep it on your phone** (`#install`): iPhone, Android (APK or Chrome) and computer.
-- **Questions** (`#faq`), folded: how the pay is worked out (`#rules`), the calendar labels (`#labels`), the whole watch, where information is kept, changing phones, official or not. A link to `#labels` or `#rules` opens its fold.
+- **Questions** (`#faq`), folded: how the pay is worked out (`#rules`), the calendar labels (`#labels`), the whole watch, where information is kept, changing your setup, changing phones, official or not. A link to `#labels` or `#rules` opens its fold.
 - The footer has **Share this page** (the phone's share sheet, or copy the link), the contact and the disclaimers.
 - Shared links show a preview card (`screens/og.jpg`); the app's own link shows it too (`index.html`'s Open Graph tags).
 
-In the app, **How to use** (in every footer, and in Settings) opens the **About** screen: the same three steps, a link to this page (**Picture guide**), **Share the app**, one fold per question, then the credit and disclaimers. Home's first-run card links here too. The manifest carries the same screenshots, which Android shows when installing.
+In the app, **How to use** (in every footer, and at the foot of Settings) opens the **About** screen: the same three steps, a link to this page (**Picture guide**), **Share the app**, **Set up again**, one fold per question (finding your way round, adding and changing shifts, if your setup is wrong, and the rest), then the credit and disclaimers. Home's card for an empty period links here too. The manifest carries the same screenshots, which Android shows when installing.
 
 ### Screenshots
 
@@ -98,6 +98,17 @@ Feel:
 
 Since iOS 26, Safari and Home Screen apps ignore `theme-color` and colour the status bar from a fixed, full-width, opaque layer along the top of the screen, laying a soft blur there when they find none. `index.html` (and `welcome.html`) give them one: `.nsc-statusbar`, a plain strip the page's colour under the status bar and Dynamic Island, kept in step with the theme by `app.jsx`. The sticky header alone didn't reliably count, and the blur smeared its logo and title.
 
+### Setting up (`onboarding.jsx`)
+
+A new person's first open starts on a **welcome**, then asks three things, one to a screen: how their shifts run (the rotation, from one day they work a 7AM; shift totals; or no set pattern), how far they travel (Short, Long or it varies) and their monthly pay, which can be left blank. The last screen shows what the answers come to and the next shift, and each answer can be tapped to change it. **Nothing is saved until its button is pressed**, and the phone's Back button goes back one screen at a time.
+
+- **Who sees it:** only someone with nothing on the phone: no shifts, saved periods, watch, templates, rotation or monthly pay (`needsWelcome` in `cloud.jsx`). Anyone with a setup goes straight to Home after an update. **Look around first** skips it, and the phone remembers (`welcomed` in `nsc:ui`, never in a backup). **I already use it** signs in or restores a backup instead, and the welcome closes once there's data.
+- **Nothing is chosen for a new person.** The 7AM day and the taxi distance start empty and Continue waits for them, since a default there is easily left wrong.
+- **On an iPhone in Safari** the welcome says to add the app to the Home Screen first: iOS keeps a Home Screen app's data apart from Safari's, so a setup made in Safari isn't there when the icon is opened.
+- **Set up again** (at the foot of Settings on every tab, and on How to use) goes back to the same questions, filled in with the answers as they are. It opens on what changes and what stays, and **Keep my setup** or Cancel leaves everything alone. Finishing changes the pay period today is in, the rotation from that period on, the taxi distance and the monthly pay. History, other periods' shifts, the watch, rates, tax and templates aren't touched, and Undo puts the old setup back.
+- **What it does to days already on the calendar** (`setupPlan` in `helpers.jsx`): a day still exactly as the last setup made it is filled in again; a day the person added or changed (leave, a swap, an extra shift, hours, an overtime mark) stays, unless they switch that off. Shift totals replace the whole period, and the screen says so first.
+- **Setup** on Home's calendar, and **Get started** on an empty period, ask the same questions for the period on screen.
+
 ### Look
 
 The rules the design follows, so new screens match (`styles.css` holds the tokens):
@@ -139,7 +150,8 @@ On an iPad (from 744px wide, an iPad mini held upright) the screens go two colum
 | `ytd.jsx`                  | The year on History, this one or the latest with results, with arrows to the others (count-up totals, hours, OT, holiday, extra shifts, monthly columns with readout, composition bar)                                                                                                              |
 | `snapshots.jsx`            | Snapshot history list, scrubbable trend line, deltas, detail view                                                                                                                                                                                                                                   |
 | `upcoming.jsx`             | The top of Home: the next seven days and the next four shifts, from the calendar and, for days not logged, the saved rotation (`upcomingRows` in `helpers.jsx`)                                                                                                                                     |
-| `home.jsx`                 | Home page: what's coming up, pay card, foldable calendar, pay settings (taxi, monthly pay, roster check), 3-step setup, one-tap rotation fill for a new period                                                                                                                                      |
+| `home.jsx`                 | Home page: what's coming up, pay card, foldable calendar, pay settings (taxi, monthly pay, roster check), one-tap rotation fill for a new period, and the rotation and totals pickers setup uses                                                                                                    |
+| `onboarding.jsx`           | The welcome on a first open, the setup questions and their last look, and Set up again                                                                                                                                                                                                              |
 | `crew.jsx`                 | Watch tab: several people on the same shift — shared watch calendar, per-person days/pay/taxi, watch totals, copy summary and CSV export                                                                                                                                                            |
 | `crewdoc.jsx`              | Watch as Word record sheets (.docx): one JFB Regular and Overtime Record Sheet per person, built in the browser with no library                                                                                                                                                                     |
 | `cloud.jsx`                | Save online: Neon Auth and Data API calls, this device's link to the online copy, and the sync rules (`syncPlan`). Plain JS, so `calc.test.js` loads it                                                                                                                                             |
@@ -167,18 +179,22 @@ State persists in `localStorage` under `nsc:v3`. Nothing leaves the device unles
 
 ### The simple way (Home)
 
-The app opens on **Home**. Tap **Get started** and answer three questions:
+The first time it opens, the app says what it's for. Tap **Get started** and answer three questions (**Look around first** goes straight to Home, which has the same button):
 
-1. **Your pay:** Monthly Basic and Compulsory Assignment (leave blank for allowances only).
-2. **Your commute:** Short or Long taxi distance.
-3. **Your shifts**, either:
-   - **My rotation:** tap any day you work a 7AM on the period calendar. The standard 7AM → 3PM → 10PM → off cycle fills the whole period from that day, including the days before it, and public holidays apply automatically (a holiday that falls on a weekend is kept on the weekday the Holidays Act moves it to, e.g. Labour Day 2026 on Monday 25 May).
-   - **My totals:** just the number of 3PM, 10PM and 7AM shifts (plus any same-day 3PM + 10PM days). Shifts are spread across the period's regular (non-holiday) days for the math, with no 10PM on the night before a holiday (it would run into it); holiday pay isn't included from totals.
+1. **How your shifts run:**
+   - **On the rotation:** tap any day you work a 7AM on the period calendar. The standard 7AM → 3PM → 10PM → off cycle fills the whole period from that day, including the days before it, and public holidays apply automatically (a holiday that falls on a weekend is kept on the weekday the Holidays Act moves it to, e.g. Labour Day 2026 on Monday 25 May).
+   - **I know my totals:** just the number of 3PM, 10PM and 7AM shifts (plus any same-day 3PM + 10PM days). Shifts are spread across the period's regular (non-holiday) days for the math, with no 10PM on the night before a holiday (it would run into it); holiday pay isn't included from totals.
+   - **No set pattern:** the calendar starts empty and you add each day yourself.
+2. **How far you travel:** Short or Long taxi, or **It varies** to set it on each shift.
+3. **Your monthly pay:** Monthly Basic and Compulsory Assignment (leave blank for allowances only). It shows what an hour, an hour of overtime and a holiday hour come to, so a wrong figure is easy to spot.
 
-   - If this period already has days logged, **My rotation** keeps them and only fills the empty days (Auto-fill does the same). Kept shifts that fall outside the new rotation show as extra, and the setup tells you how many before you finish. Switch keep off to replace the period instead. **My totals** always replaces the period.
-   - Choosing **My rotation** saves it for this pay period and the ones after it, until you change it. Changing the rotation (or choosing **My totals**, or **Stop** under the calendar) only affects the period you're on and later ones: earlier periods keep the rotation they had, so their off days, extra shifts and record-sheet columns don't move. The 4-day cycle (7AM → 3PM → 10PM → **Off**) runs on across pay periods, so the calendar marks your off days and shows any shift outside the rotation as an **extra** shift in amber with a `+` (e.g. `+3PM`). **My totals** doesn't follow a rotation, so it clears it from that period on.
+If this period already has days on it, the ones the last setup filled in are filled in again and the ones you added or changed stay (see [Setting up](#setting-up-onboardingjsx)). Kept shifts that fall outside the new rotation show as extra, and setup tells you how many before you finish. Switch keep off to replace the period instead. **I know my totals** always replaces the period.
 
-The live estimate updates as you answer and stays pinned to the bottom of the screen with the **Next** / **See my pay** buttons (the tab bar hides during setup). **See my pay** fills the calendar on Home with your answers, and everything on Home works from that calendar. Tap **Setup** above the calendar to answer the questions again, or tap days to fine-tune them.
+Choosing **On the rotation** saves it for this pay period and the ones after it, until you change it. Changing the rotation (or choosing either of the others, or **Stop** under the calendar) only affects the period you're on and later ones: earlier periods keep the rotation they had, so their off days, extra shifts and record-sheet columns don't move. The 4-day cycle (7AM → 3PM → 10PM → **Off**) runs on across pay periods, so the calendar marks your off days and shows any shift outside the rotation as an **extra** shift in amber with a `+` (e.g. `+3PM`). The other two don't follow a rotation, so they clear it from that period on.
+
+The last screen shows what your answers come to and your next shift. Tap an answer to change it. Nothing is saved until you press the button at its foot, which fills the calendar on Home; everything on Home works from that calendar. Tap days to fine-tune them.
+
+Don't like the setup you made? **Set up again** (at the foot of Settings, and on How to use) takes you back to the questions. It shows what changes and what stays first, you can back out at any point, and **Undo** puts the old setup back. **Setup** above the calendar asks the same questions for the period on screen.
 
 If you leave your monthly pay blank, the big number is labelled **Estimated allowances** (not gross pay), with a link to add your pay. No after-tax figure is shown until a monthly basic is set: deductions depend on your whole month's pay, so taxing allowances alone would overstate your take-home.
 
@@ -186,13 +202,13 @@ After setup, Home opens on **Upcoming**: the next seven days in one strip and th
 
 Below it is your pay, then **Your shifts** (the calendar): tap any day to fix it (leave, a swap, an extra shift). Today is marked on every calendar. When a new pay period starts and a rotation is saved, Home offers **Fill my rotation**, one tap to carry the cycle into the new period.
 
-The phone's **Back** button closes an open dialog or the Home setup first, then returns to Home from any other screen. Bottom sheets (the day editor, a saved result) can also be pulled down to close. The app always opens on today's pay period, and if it was left open in the background into a new pay period it moves on to the new one when you come back (unless you'd browsed to another period on purpose).
+The phone's **Back** button closes an open dialog first, goes back a screen at a time in setup, then returns to Home from any other screen. Bottom sheets (the day editor, a saved result) can also be pulled down to close. The app always opens on today's pay period, and if it was left open in the background into a new pay period it moves on to the new one when you come back (unless you'd browsed to another period on purpose).
 
 ### Day by day (Home)
 
 The bottom bar has three tabs: **Home**, **Watch** and **History**. Home is one page, top to bottom: your pay, **Your shifts** (the calendar) and your pay settings. Settings (gear icon) holds rates, tax, past rates, theme and **Backup**. **About** (**How to use** in the footer, or Settings) has the three steps, the pay rules with the current rates, a key to the shift labels, the common questions and the disclaimers.
 
-1. **Check your rates** in Settings. The defaults are the current JFB rates; the setup wizard shows which rates it's using. Settings save as you type.
+1. **Check your rates** in Settings. The defaults are the current JFB rates; setup shows which rates it's using. Settings save as you type.
 2. **Log your shifts on the calendar** (**Your shifts** on Home). Tap an empty day and pick 7AM, 3PM, 10PM or Straight Day to add it in one more tap (marked extra if your rotation has you off; **More options** opens the full day). Tap a day with shifts to toggle 7AM / 3PM / 10PM / Straight Day, change a shift's time worked (hours and minutes), type overtime after a Straight Day, mark whether a shift is an overtime shift, and override holiday status. Coloured chips show shift type. Tap **Your shifts** to fold the calendar down to one line (it shows the shift count and hours); it stays folded or open on that device.
    - The day editor's **Clear day** and **Done** stay pinned to its foot however many shifts are open, and the arrows beside Done step to the previous or next day of the period without closing it (the left and right arrow keys too, on a keyboard).
    - **Leave, orderly or exchange** (under each ticked shift → Change), grouped by what it does to pay: _Worked_ (Regular, Orderly, Exchange for), _Leave_ (Vacation, Departmental, Sick, Time off) and _Swapped out_ (Exchange leave). Leave shows on the calendar as a grey chip with its code (VL, DL, SL, TO); exchange leave as a grey **EXL** chip, struck through; orderly and exchange for as **ORD** / **EXF** in the shift's colour. The pay card gets a **Leave & duties** row that opens to list them, and **About** has a key to every label.
@@ -200,8 +216,8 @@ The bottom bar has three tabs: **Home**, **Watch** and **History**. Home is one 
    - **Short** or **Long**: one distance for every shift this period.
    - **Varies**: set Short/Long per shift in the day editor. New shifts start with the distance you had selected. Long shifts show a striped bar.
 4. **Use shortcuts when you can** (the buttons above the calendar).
-   - **Auto-fill**: rotation fill (tap any day you work a 7AM, as in the Home setup), single-shift patterns (Straight Day included), partial periods, keep existing days. A rotation fill saves the rotation. A filled day keeps a public holiday setting you changed by hand, with keep off too (Templates do the same); only a rotation with keep off, which replaces the whole period, clears them.
-   - **Setup**: the three setup questions again.
+   - **Auto-fill**: rotation fill (tap any day you work a 7AM, as in setup), single-shift patterns (Straight Day included), partial periods, keep existing days. A rotation fill saves the rotation. A filled day keeps a public holiday setting you changed by hand, with keep off too (Templates do the same); only a rotation with keep off, which replaces the whole period, clears them.
+   - **Setup**: the setup questions again, for the period on screen.
    - **Templates**: save the current week pattern and apply it to any period with one tap.
    - **Long-press a day** with shifts to copy it, then tap empty days to paste.
 5. **Read the result** at the top of Home. Swipe the pay card sideways (or use the arrows) for the next or previous pay period. Tap **Allowances**, **Base pay** or **Extra hours** to open its lines, and `ƒ` on a line to see the math. Tap **after tax** under the total for the deductions. Once the total scrolls away (while you work on the calendar) it floats above the tab bar; tap it to jump back up. **Shift breakdown**, under the calendar, has each shift type and (under **Every shift**) each shift on its own line.

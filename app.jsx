@@ -116,7 +116,12 @@ function App() {
   const [templatesOpen, setTemplatesOpen] = useState(false);
   const [reconcileTarget, setReconcileTarget] = useState(null);
   const [clipboard, setClipboard] = useState(null);
-  const [wizardOpen, setWizardOpen] = useState(false);
+  // Setting up (onboarding.jsx): { kind, period, opened }, in place of the
+  // screens while it's open. A new person's first open starts there; anyone
+  // with something saved goes straight to Home, and so does whoever chose to
+  // look around first (welcomed, kept on this phone only).
+  const [welcomed, setWelcomed] = useUiPref("welcomed", false);
+  const [setup, setSetup] = useState(() => (!welcomed && needsWelcome(initial) ? { kind: "first", period: periodFor(new Date()) } : null));
   // Whether Home's own total is on screen: null until it has been measured,
   // so the floating total doesn't flash in on arrival.
   const [heroVisible, setHeroVisible] = useState(null);
@@ -148,12 +153,14 @@ function App() {
   // What every calculation runs on: the period's rates, plus how overtime is
   // counted (hours or minutes), which isn't a rate and so isn't in Past rates.
   const calcRates = useMemo(() => ({ ...effectiveRates, otUnit }), [effectiveRates, otUnit]);
-  const ratesEffectiveLabel = useMemo(() => {
-    const e = rateEntryAt(period, ratesHistory);
+  const ratesLabel = (p) => {
+    const e = rateEntryAt(p, ratesHistory);
     return e
       ? "Rates effective " + fmtDate(effDate(e.effectiveFrom), { month: "short", year: "numeric" })
       : "Current rates";
-  }, [ratesHistory, period]);
+  };
+  const ratesEffectiveLabel = useMemo(() => ratesLabel(period), [ratesHistory, period]);
+  const setupRatesLabel = setup ? ratesLabel(setup.period) : "";
 
   // The app is on screen: the loading screen settles its icon and opens
   // onto the page (index.html).
@@ -469,22 +476,67 @@ function App() {
     copyText(summaryText(totals, periodLabel(period), net), "Summary copied");
   };
 
-  /* Home setup: the wizard hands over generated entries; the calculator's own
-     state and engine do the rest. replace clears only this period's days. */
-  const applySimpleSetup = ({ fill, replace, basePay: bp, dist, counts: c, anchor, keepTaxi }) => {
-    setEntries((prev) => mergePeriodFill(prev, period, fill, replace));
-    // Rotation answers save the rotation; totals don't follow one, so clear
-    // it. Either way only from this period on: earlier periods keep theirs.
-    if (anchor !== undefined) setRotations((r) => setRotationFrom(r, period, anchor));
-    setBasePay(bp);
-    // keepTaxi (Home's one-tap rotation fill): no taxi question was asked,
-    // so the Short / Long / Varies choice stays as it was.
-    if (!keepTaxi) {
-      setBasicDistance(dist);
-      setDefaultDist(dist);
-      if (replace) setMode("basic");
-    }
-    if (c) setCounts(c);
+  /* Setup. Nothing changes until it's finished, and doing it over can be
+     undone: that puts back this period's days and the old answers, and
+     leaves alone anything changed elsewhere since. */
+  const setupPlace = useRef(null);
+  const openSetup = (kind) => {
+    setupPlace.current = { top: window.scrollY };
+    setSetup({ kind: kind === "again" && needsWelcome(dataState) ? "first" : kind, opened: true,
+      period: kind === "period" ? period : periodFor(new Date()) });
+  };
+  const closeSetup = () => {
+    setupPlace.current = setupPlace.current || { top: 0 };
+    setWelcomed(true);
+    setSetup(null);
+  };
+  // Back where it was opened from, or at the top of Home once it's done.
+  useLayoutEffect(() => {
+    if (setup || !setupPlace.current) return;
+    window.scrollTo?.(0, setupPlace.current.top);
+    setupPlace.current = null;
+  }, [setup]);
+  const finishSetup = (plan, answers) => {
+    const p = setup.period, had = setup.kind !== "first";
+    const before = { counts, basePay, basicDistance, defaultDist, mode, rotations, onboarded };
+    const days = {};
+    for (const d of periodDays(p)) if (entries[ymd(d)]) days[ymd(d)] = entries[ymd(d)];
+    const write = (v, put) => {
+      setEntries(put);
+      setCounts(v.counts);
+      setBasePay(v.basePay);
+      setBasicDistance(v.basicDistance);
+      setDefaultDist(v.defaultDist);
+      setMode(v.mode);
+      setRotations(v.rotations);
+      setOnboarded(v.onboarded);
+    };
+    write({
+      counts: plan.counts, basePay: { monthly: answers.monthly, compulsory: answers.compulsory },
+      basicDistance: plan.mode === "advanced" ? basicDistance : plan.dist, defaultDist: plan.dist,
+      mode: plan.mode, rotations: plan.rotations, onboarded: true,
+    }, () => plan.entries);
+    setPeriodAnchor(ymd(p.start));
+    setupPlace.current = { top: 0 };
+    closeSetup();
+    places.current.home = 0;
+    if (viewRef.current !== "home") go("home");
+    if (had) showToast("New setup saved", { action: { label: "Undo", onClick: () => write(before, (cur) => ({ ...clearPeriodEntries(cur, p), ...days })) } });
+  };
+  // An online copy or a backup loaded from the welcome: there's nothing left
+  // to set up.
+  useEffect(() => {
+    if (setup && setup.kind === "first" && !needsWelcome(dataState)) closeSetup();
+  }, [dataState]);
+  const setupNow = useMemo(() => setup && {
+    period: setup.period, entries, plan: rotations, counts, mode, defaultDist, basicDistance, basePay, tax, onboarded,
+    rates: { ...ratesAt(setup.period, ratesHistory, rates), otUnit },
+  }, [setup, entries, rotations, counts, mode, defaultDist, basicDistance, basePay, tax, onboarded, ratesHistory, rates, otUnit]);
+
+  /* One tap on Home fills a new period from the saved rotation. */
+  const fillRotation = (fill) => {
+    setEntries((prev) => mergePeriodFill(prev, period, fill, false));
+    setCounts({ pm3: "", pm10: "", am7: "" });
     setOnboarded(true);
   };
 
@@ -582,7 +634,7 @@ function App() {
 
   const applyAutofill = (opts) => {
     // Rotation: the tapped 7AM day anchors the cycle across the whole period
-    // and is saved, just as the Home setup does.
+    // and is saved, just as setup does.
     // fromKey: the rotation changed partway through the period. Only that
     // day and after are filled and saved; earlier days keep their rotation.
     const fill = opts.pattern === "rotation"
@@ -591,7 +643,7 @@ function App() {
     if (opts.pattern === "rotation") {
       setRotations((r) => setRotationFrom(r, period, opts.am7Key, opts.fromKey));
       // A rotation covers the whole period (or the rest of it), so without
-      // "keep" it replaces those days like the Home setup does; otherwise
+      // "keep" it replaces those days; otherwise
       // shifts left on the new off days would linger as extras and still be
       // paid.
       setEntries((prev) => mergePeriodFill(prev, period, fill, !opts.preserve, opts.fromKey));
@@ -652,7 +704,8 @@ function App() {
     pay: () => scrollToSection(() => document.getElementById("pay-section")),
     // An empty day on Home's calendar: add a shift in one more tap.
     quickAdd: (d) => setQuickDay(ymd(d)),
-    apply: applySimpleSetup,
+    fillRotation,
+    setup: () => openSetup("period"),
     autofill: () => setAutofillOpen(true),
     templates: () => setTemplatesOpen(true),
     clearRotation: () => {
@@ -675,12 +728,22 @@ function App() {
 
   return (
     <div data-screen-label={view === "history" ? "History" : view === "about" ? "About" : view === "crew" ? "Watch" : "Home"}
-         style={{ position: "relative", paddingBottom: "calc(var(--dock-h) + var(--dock-gap) + 68px)" }}>
+         style={{ position: "relative", paddingBottom: setup ? 0 : "calc(var(--dock-h) + var(--dock-gap) + 68px)" }}>
       <div className="nsc-wash" aria-hidden />
-      <Header title={view === "history" ? "History" : view === "about" ? "Help" : view === "crew" ? "Watch" : "Night Shift"} small={view === "home" || view === "crew" ? periodLabel(period) : null}
-        onSettings={() => setSettingsOpen(true)} cloud={cloud} onCloud={openCloud} />
+      {setup && (
+        <Onboarding
+          kind={setup.kind} opened={!!setup.opened} now={setupNow}
+          keeps={{ saved: snapshots.length, people: crew.members.length, online: !!cloud.meta.user }}
+          ratesEffective={setupRatesLabel}
+          onFinish={finishSetup} onLeave={closeSetup}
+          onSignIn={() => setCloudOpen("in")} onRestore={importJson} onBackup={exportJson}
+          onOpenSettings={h.openSettings}
+        />
+      )}
+      {!setup && <Header title={view === "history" ? "History" : view === "about" ? "Help" : view === "crew" ? "Watch" : "Night Shift"} small={view === "home" || view === "crew" ? periodLabel(period) : null}
+        onSettings={() => setSettingsOpen(true)} cloud={cloud} onCloud={openCloud} />}
 
-      {view === "home" && (
+      {!setup && view === "home" && (
         <HomeScreen
           today={today}
           period={period} entries={entries} mode={mode}
@@ -693,7 +756,6 @@ function App() {
           rotationAnchor={rotations}
           saveStatus={saveStatus}
           clipboard={clipboard}
-          onWizardChange={setWizardOpen}
           onHeroVisible={setHeroVisible}
           onOpenDay={h.openDay}
           onQuickAdd={h.quickAdd}
@@ -701,7 +763,8 @@ function App() {
           onLandPeriod={h.landPeriod}
           totalsOf={h.totalsOf}
           onShowPeriod={h.showPeriod}
-          onApply={h.apply}
+          onFillRotation={h.fillRotation}
+          onSetup={h.setup}
           onAutofill={h.autofill}
           onTemplates={h.templates}
           onClearRotation={h.clearRotation}
@@ -714,7 +777,7 @@ function App() {
         />
       )}
 
-      {view === "crew" && (
+      {!setup && view === "crew" && (
         <CrewScreen
           today={today}
           period={period}
@@ -727,7 +790,7 @@ function App() {
         />
       )}
 
-      {view === "history" && (
+      {!setup && view === "history" && (
         <HistoryScreen
           snapshots={snapshots}
           crewHistory={crewHistory}
@@ -739,11 +802,10 @@ function App() {
         />
       )}
 
-      {view === "about" && <AboutView onBack={() => go("home")} rates={calcRates} />}
+      {!setup && view === "about" && <AboutView onBack={() => go("home")} rates={calcRates} onSetup={() => openSetup("again")} />}
 
-      {/* One footnote for every screen (hidden while Home setup is open, so
-          the wizard's bottom bar stays the last thing on screen). */}
-      {!(view === "home" && wizardOpen) && view !== "about" && (
+      {/* One footnote for every screen. */}
+      {!setup && view !== "about" && (
         <Footer
           ratesEffective={ratesEffectiveLabel}
           onOpenSettings={h.openSettings}
@@ -751,7 +813,7 @@ function App() {
         />
       )}
 
-      {!(view === "home" && wizardOpen) && <TaskbarMemo
+      {!setup && <TaskbarMemo
         activeTab={view}
         onTab={h.go}
         total={totals.grand}
@@ -810,7 +872,8 @@ function App() {
           cloud={cloud}
           onCloud={openCloud}
           reminders={reminders}
-          onAbout={() => go("about")}
+          onAbout={setup ? null : () => go("about")}
+          onSetup={setup ? null : () => openSetup("again")}
           onClose={() => setSettingsOpen(false)}
         />
       )}
@@ -834,7 +897,7 @@ function App() {
         />
       )}
 
-      {cloudOpen && <CloudModal cloud={cloud} onClose={() => setCloudOpen(false)} />}
+      {cloudOpen && <CloudModal cloud={cloud} onClose={() => setCloudOpen(false)} returning={cloudOpen === "in"} />}
       {cloud.askOpen && cloud.conflict && <CloudConflictModal cloud={cloud} onExport={exportJson} />}
 
       <ToastHost />
@@ -974,7 +1037,7 @@ function HomeTabs({ onCalendar }) {
 /* How to use the app, short enough to read standing up: three steps in the
    open, then one fold per question. The credit and disclaimers mirror the
    README's. The welcome page has the same steps with pictures. */
-function AboutView({ onBack, rates }) {
+function AboutView({ onBack, rates, onSetup }) {
   useScreenHead({ small: "How to use the app", back: { to: "Home", go: onBack } });
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Night Shift Calculator")}`;
   const [openGuide, setOpenGuide] = useState(null);
@@ -988,9 +1051,9 @@ function AboutView({ onBack, rates }) {
 
       <Card tone="cream">
         <GuideSteps steps={[
-          ["Set up once", <>Tap {b("Get started")} on Home. Enter your basic pay, your taxi distance and one day you work a 7AM. The rest of the period fills in.</>],
-          ["Correct the odd day", <>Tap a day on the calendar to add an extra shift, leave or a swap. Public holidays are already marked.</>],
-          ["Save it, then check your slip", <>Tap {b("Save to History")}. When the pay slip comes, open the period there and compare it line by line.</>],
+          ["Set up once", <>Say how your shifts run, how far you travel and what your basic pay is. The whole pay period fills in, and the next one is a single tap.</>],
+          ["Change the days that were different", <>Tap a day, or {b("+")} beside the tabs, for an extra shift, leave or a swap. Public holidays are already marked.</>],
+          ["Save it, then check your slip", <>Under {b("Pay")}, tap {b("Save to History")}. When the pay slip comes, open the period in History and compare it line by line.</>],
         ]} />
         <div style={{ display: "flex", gap: 8, marginTop: 22, flexWrap: "wrap" }}>
           <a href={GUIDE_URL} style={{ ...primaryBtn(), flex: "1 1 130px", textAlign: "center", textDecoration: "none" }}>Picture guide</a>
@@ -998,8 +1061,20 @@ function AboutView({ onBack, rates }) {
         </div>
       </Card>
 
+      <div className="nsc-group" style={{ background: "var(--bg-1)", padding: "0 20px", marginBottom: 12 }}>
+        <SettingsLink icon="undo" title="Set up again" detail="Not happy with your setup? Go back to the first questions." onClick={onSetup} />
+      </div>
+
       <Card style={{ paddingTop: 6, paddingBottom: 6 }}>
-        <GuideSection {...fold("rules")} title="How the pay is worked out">
+        <GuideSection {...fold("round")} icon="day" title="Finding your way round">
+          <GuideRule label="Home" value={<>What's coming up, then your pay, then the calendar. On a phone, the names along the top go straight to each part.</>} />
+          <GuideRule label={<>The {b("+")} button</>} value="Adds a shift to the day picked in the week along the top, or opens the one that's there." />
+          <GuideRule label="Your total" value="Floats over the tabs once the pay card is out of sight. Tap it to go back to it." />
+          <GuideRule label="The tabs" value="Tuck into a circle as you scroll down. Scroll up, or tap the circle, to bring them back." />
+          <GuideRule label="History" value="Every period you've saved, the year so far, and your pay slip checks. Swipe a period left to delete it." />
+        </GuideSection>
+
+        <GuideSection {...fold("rules")} icon="sigma" title="How the pay is worked out">
           <GuideRule label="3PM shift" value={`SP1 ${fmt(r.sp1)}, meal ${fmt(r.meal)} and taxi`} />
           <GuideRule label="10PM shift" value={`SP2 ${fmt(r.sp2)}, meal ${fmt(r.meal)} and taxi`} />
           <GuideRule label="Taxi" value={`${fmt(r.taxiShort)} Short or ${fmt(r.taxiLong)} Long. None on a day with both a 3PM and a 10PM.`} />
@@ -1011,7 +1086,7 @@ function AboutView({ onBack, rates }) {
           <GuideRule label="After tax" value="NIS, NHT, Education Tax and PAYE, on everything but meal and taxi." />
         </GuideSection>
 
-        <GuideSection {...fold("labels")} title="What the calendar labels mean">
+        <GuideSection {...fold("labels")} icon="calendar" title="What the calendar labels mean">
           <LabelRow chip={<ShiftChip k="pm3" />} title="A shift" detail="Green 7AM, blue 3PM, plum 10PM. SD, in teal, is a Straight Day, 8:30AM to 4:30PM." />
           <LabelRow chip={<ShiftChip k="pm3" extra />} title="Extra shift" detail="Outside your rotation. Its hours are already in your total, so it isn't paid twice." />
           <LabelRow chip={<ShiftChip k="pm3" duty="vacation" />} title="Leave: VL, DL, SL, TO" detail="Hours count as ordinary hours. No allowances." />
@@ -1020,7 +1095,8 @@ function AboutView({ onBack, rates }) {
           <LabelRow chip={<span style={{ display: "block", width: 7, height: 7, borderRadius: "50%", background: "var(--holiday)", margin: "7px auto 0" }} />} title="Public holiday" detail="Hours worked that day pay double." />
         </GuideSection>
 
-        <GuideSection {...fold("calendar")} title="Calendar shortcuts">
+        <GuideSection {...fold("calendar")} icon="calendarAdd" title="Adding and changing shifts">
+          <GuideRule label="An empty day" value="Tap it on the calendar, then tap the shift. It's marked extra if your rotation has you off." />
           <GuideRule label="Upcoming" value="Tap a day to list what follows it, or a shift to change it. Days not logged yet follow your rotation and say Planned." />
           <GuideRule label="Auto-fill" value="Fills a rotation or one shift type. Use Partway through if your rotation changed mid-period." />
           <GuideRule label="Templates" value="Keeps a week's pattern to use again." />
@@ -1028,25 +1104,32 @@ function AboutView({ onBack, rates }) {
           <GuideRule label="More options" value="Hours worked, overtime after a Straight Day, leave and exchanges for that day." />
         </GuideSection>
 
-        <GuideSection {...fold("watch")} title="Pay for your whole watch">
+        <GuideSection {...fold("again")} icon="undo" title="If your setup is wrong">
+          <GuideRule label="Set up again" value={"Above, or in Settings. It fills in this pay period again from new answers. Days you changed yourself can stay, and so do History, your watch and your rates. You can undo it."} />
+          <GuideRule label="New rotation" value={<>If it changed partway through the period, use {b("Auto-fill")} on the calendar, then {b("Partway through")}.</>} />
+          <GuideRule label="One period" value={<>{b(<>Settings<To />Backup<To />Reset this period</>)} empties it and keeps your pay and rotation.</>} />
+        </GuideSection>
+
+        <GuideSection {...fold("watch")} icon="people" title="Pay for your whole watch">
           <GuideText>Open the {b("Watch")} tab, fill the watch's rotation and add each person. Tap a person to set their pay, leave and extra shifts. {b("Word record sheets")} makes a JFB Regular and Overtime Record Sheet for everyone.</GuideText>
         </GuideSection>
 
-        <GuideSection {...fold("rates")} title="When the rates change">
+        <GuideSection {...fold("rates")} icon="wallet" title="When the rates change">
           <GuideText>Before you change anything, open {b(<>Settings<To />Past rates</>)} and save the current rates, dated before your earliest period. Then type the new rates under {b("Rates")} and save them again with the date they start. Each period uses the rates in force on its first day.</GuideText>
         </GuideSection>
 
-        <GuideSection {...fold("phone")} title="New phone, or two phones">
+        <GuideSection {...fold("phone")} icon="save" title="New phone, or two phones">
           <GuideText>Go to {b(<>Settings<To />Backup</>)}. Either save a backup file and restore it on the new phone, or use {b("Save online")} to sign in with an email and have the same data on both.</GuideText>
         </GuideSection>
 
-        <GuideSection {...fold("install")} title="Put it on your Home Screen">
+        <GuideSection {...fold("install")} icon="plus" title="Put it on your Home Screen">
           <GuideRule label="iPhone, iPad" value={<>In Safari, tap {b("Share")}, then {b("Add to Home Screen")}.</>} />
           <GuideRule label="Android" value={<><a href={ANDROID_APK_URL} style={{ color: "var(--ink)" }}>Download the Android app</a>, or in Chrome tap {b("⋮")}, then {b("Install app")}.</>} />
           <GuideText>It works without data and updates itself when you're online. Shift reminders are in Settings<To />Backup.</GuideText>
+          <GuideText><div style={{ marginTop: 10 }}>{b("On an iPhone, add it before you set it up.")} The app on your Home Screen keeps its own data, apart from Safari's. Already set up in Safari? Save a backup there and restore it in the app.</div></GuideText>
         </GuideSection>
 
-        <GuideSection {...fold("wrong")} title="A number looks wrong" last>
+        <GuideSection {...fold("wrong")} icon="check" title="A number looks wrong" last>
           <GuideText>Tap any line marked <em>ƒ</em> to see its working, then check your rates in Settings. If a public holiday is wrong, open that day and change it. Still wrong? <a href={mailto} style={{ color: "var(--ink)" }}>Email me</a> the pay period and a screenshot.</GuideText>
         </GuideSection>
       </Card>
@@ -1074,14 +1157,15 @@ function AboutView({ onBack, rates }) {
 
 /* One question in About: a row that folds open. Only one is open at a time,
    so the page stays short. */
-function GuideSection({ open, onToggle, title, last, children }) {
+function GuideSection({ icon, open, onToggle, title, last, children }) {
   return (
     <div style={{ borderBottom: last ? "none" : "1px solid var(--line-soft)" }}>
       <button onClick={onToggle} aria-expanded={open} className="nsc-fold-btn" style={{
         display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 56, padding: "8px 0",
         background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
-        textAlign: "left", fontFamily: "inherit", fontSize: 15, fontWeight: 500,
+        textAlign: "left", fontFamily: "inherit", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em",
       }}>
+        <span className="nsc-disc" style={{ marginRight: 2 }}><LineIcon name={icon} /></span>
         <span style={{ flex: 1, minWidth: 0 }}>{title}</span>
         <FoldChevron open={open} />
       </button>

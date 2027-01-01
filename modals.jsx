@@ -492,7 +492,7 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
 }
 
 /* ============ Settings ============ */
-function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, solidBars, setSolidBars, otUnit, setOtUnit, ratesEffective, period, onExportICS, onReset, onClearHistory, onExport, onImport, cloud, onCloud, reminders, onAbout, onClose }) {
+function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, solidBars, setSolidBars, otUnit, setOtUnit, ratesEffective, period, onExportICS, onReset, onClearHistory, onExport, onImport, cloud, onCloud, reminders, onAbout, onSetup, onClose }) {
   const [tab, setTab] = useStateM("rates");
   // About (or the Save online sheet) opens once Settings has closed (with
   // its exit, and its Back entry gone), so its own entry lands where Back
@@ -525,10 +525,32 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
           )}
           <DataTab onExport={onExport} onImport={onImport} onExportICS={onExportICS} onReset={onReset} onClearHistory={onClearHistory} online={!!cloud?.meta.user} />
         </div>
-        <div style={{ marginTop: 16, paddingTop: 4, textAlign: "center" }}>
-          <button onClick={() => closeThen(onAbout)} style={linkBtn(13)}>How to use and about</button>
-        </div>
+        {/* On every tab. Not while setup itself has Settings open (Check rates). */}
+        {(onSetup || onAbout) && (
+          <div className="nsc-group" style={{ marginTop: 20 }}>
+            {onSetup && <SettingsLink icon="undo" title="Set up again" detail="Back to the first questions. You see what changes first." onClick={() => closeThen(onSetup)} />}
+            {onAbout && <SettingsLink icon="doc" title="How to use the app" detail="Steps, shortcuts and about" onClick={() => closeThen(onAbout)} />}
+          </div>
+        )}
     </ModalFrame>
+  );
+}
+
+/* A row that leaves Settings for a page of its own. */
+function SettingsLink({ icon, title, detail, onClick }) {
+  return (
+    <button onClick={onClick} style={{
+      display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "13px 0",
+      background: "transparent", border: "none", borderBottom: "1px solid var(--line-soft)",
+      color: "var(--ink)", cursor: "pointer", fontFamily: "inherit",
+    }}>
+      <span className="nsc-disc"><LineIcon name={icon} /></span>
+      <span style={{ minWidth: 0, flex: 1 }}>
+        <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</span>
+        <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>{detail}</span>
+      </span>
+      <span aria-hidden style={{ display: "inline-flex", color: "var(--ink-faint)" }}><ChevronIcon size={13} /></span>
+    </button>
   );
 }
 
@@ -892,7 +914,7 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
   const days = periodDays(period);
   const [startKey, setStartKey] = useStateM(ymd(period.start));
   // Rotation: any day the person works a 7AM, picked on the same calendar as
-  // the Home setup. Starts from the saved rotation when there is one.
+  // setup. Starts from the saved rotation when there is one.
   const [am7Key, setAm7Key] = useStateM(() => am7InPeriod(period, rotationAnchor) || ymd(period.start));
   const [pattern, setPattern] = useStateM("rotation");
   const [span, setSpan] = useStateM("rest");
@@ -1036,4 +1058,4 @@ const selectStyle = {
   borderRadius: "var(--r-field)", minHeight: 48, padding: "11px 15px", color: "var(--ink)", fontSize: 16, fontFamily: "inherit",
 };
 
-Object.assign(window, { DayModal, QuickAddSheet, SettingsModal, AutofillModal });
+Object.assign(window, { DayModal, QuickAddSheet, SettingsModal, SettingsLink, AutofillModal });

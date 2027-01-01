@@ -304,13 +304,13 @@ const DEFAULT_RATES = {
 };
 const STORAGE = "nsc:v3";
 // Shown in the footer on every screen. Bump with each release (see README).
-const APP_VERSION = "6.8";
+const APP_VERSION = "6.9";
 // One credit line and contact address, shared by every footer and About.
 const APP_CREDIT = "Workflow Coaching and Optimisation · Portland Division";
 const CONTACT_EMAIL = "ripponmarshall@yahoo.com";
 // The welcome page (welcome.html, beside index.html): what the app does and
 // how to start, with screenshots, for anyone deciding whether to use it.
-// About and Home's first-run card link to it, and Share the app sends it.
+// About and the welcome screen link to it, and Share the app sends it.
 const GUIDE_URL = "welcome.html";
 // The Android app: the latest build on the repo's Releases page.
 const ANDROID_APK_URL = "https://github.com/ripponmarshall-netizen/night-shift-calculator/releases/latest/download/NightShiftCalculator.apk";
@@ -1000,6 +1000,86 @@ function mergePeriodFill(entries, period, fill, replace, fromKey) {
     if (cur && cur.holiday != null && !out[k]) out[k] = { ...blankDay(), holiday: cur.holiday };
   }
   return fillDays(out, fill, false);
+}
+
+/* ----- setting up (onboarding.jsx) -----
+   Setup fills a pay period from the person's answers, and can be done over.
+   Doing it over has to undo what the last setup put on the calendar without
+   touching what the person logged themselves, so a day counts as setup's own
+   only while it's exactly as setup would have made it: the same shifts, with
+   no hours, leave, swap or overtime mark set by hand, and (when the distance
+   is set shift by shift: dist) the same taxi distance. A holiday changed by
+   hand belongs to the date, not its shifts, so it doesn't count here. */
+function setupMadeDays(entries, period, plan, counts, dist) {
+  const n = (v) => Number(v) > 0;
+  let made = {}, by = null;
+  if (hasRotationIn(plan, period)) {
+    made = planEntries(period, plan, "S");
+    by = "rotation";
+  } else if (counts && (n(counts.pm3) || n(counts.pm10) || n(counts.am7))) {
+    // Shift counts alone: how many days had a 3PM and a 10PM isn't kept, so
+    // read it off the calendar.
+    const pairs = periodDays(period).filter((d) => { const e = entries[ymd(d)]; return !!e && e.pm3 && e.pm10; }).length;
+    made = totalsEntries(period, { ...counts, pairs }, "S");
+    by = "totals";
+  }
+  const holds = (o) => !!o && Object.values(o).some((v) => v != null && v !== "" && v !== false);
+  const days = Object.keys(made).filter((k) => {
+    const e = entries[k];
+    return !!e && SHIFT_KEYS.every((s) => !!e[s] === !!made[k][s])
+      && !holds(e.hours) && !holds(e.duty) && !holds({ v: e.sdOt })
+      && !SHIFT_KEYS.some((s) => otSet(e, s) != null)
+      && (!dist || SHIFT_KEYS.every((s) => !e[s] || !e.dist || (e.dist[s] || "S") === dist));
+  });
+  return { days, by };
+}
+
+/* What setup's answers do to one pay period.
+   now: { entries, period, plan, counts, mode, defaultDist }, as saved.
+   answers: { method, am7Key, totals, dist, keep }
+     method  "rotation" (am7Key: a day they work a 7AM), "totals" (shift
+             counts) or "days" (they'll log each day themselves)
+     dist    "S", "L" or "mixed" (set on each shift)
+     keep    leave the days they changed by hand as they are. Totals always
+             take the whole period: kept days would be counted on top.
+   Returns the new entries, roster counts and rotation plan, with the days
+   setup refilled (refilled) and the ones changed by hand (changed), which
+   are in the new entries only if kept. Other periods are never touched. */
+function setupPlan(now, answers) {
+  const { entries, period, plan, counts, mode, defaultDist } = now;
+  const { method, am7Key, totals } = answers;
+  const varies = answers.dist === "mixed";
+  const dist = varies ? defaultDist || "S" : answers.dist || "S";
+  const was = setupMadeDays(entries, period, plan, counts, mode === "advanced" ? defaultDist || "S" : null);
+  const mine = new Set(was.days);
+  const kept = method !== "totals" && answers.keep !== false;
+  const out = { ...entries };
+  const changed = [];
+  for (const d of periodDays(period)) {
+    const k = ymd(d), cur = out[k];
+    if (!cur) continue;
+    if (!hasShifts(cur)) continue;
+    if (!mine.has(k)) {
+      changed.push(k);
+      if (kept) continue;
+    }
+    if (cur.holiday != null) out[k] = { ...blankDay(), holiday: cur.holiday };
+    else delete out[k];
+  }
+  const fill = method === "rotation" ? (am7Key ? rotationEntries(period, am7Key, dist) : {})
+    : method === "totals" ? totalsEntries(period, totals, dist) : {};
+  const n = (v) => String(Math.max(0, Math.trunc(Number(v) || 0)));
+  const blank = { pm3: "", pm10: "", am7: "" };
+  return {
+    entries: fillDays(out, fill, true),
+    // Counts from the roster stay, as they're about the period and not the
+    // setup, unless the last setup was what put them there.
+    counts: method === "totals" ? { pm3: n(totals.pm3), pm10: n(totals.pm10), am7: n(totals.am7) }
+      : kept && was.by !== "totals" ? { ...blank, ...counts } : blank,
+    rotations: setRotationFrom(plan, period, method === "rotation" ? am7Key : null),
+    mode: varies ? "advanced" : "basic",
+    dist, refilled: was.days, changed, kept,
+  };
 }
 
 /* ----- aggregate (calculation engine) ----- */
@@ -2021,7 +2101,7 @@ const _exports = {
   easterSunday, jamaicaHolidays, holidayName, isJamaicaHoliday, holidaysInPeriod,
   numFmt, fmtDate, fmt, fmtShort, fmtH, fmtH0, fmtHM, fmtHMc, fmtDur, OT_UNITS, inMinutes, summaryText,
   blankDay, sanitizeEntries, clearPeriodEntries, autofillPattern, aggregate,
-  rotationEntries, planEntries, totalsError, totalsEntries, fillDays, mergePeriodFill,
+  rotationEntries, planEntries, setupMadeDays, setupPlan, totalsError, totalsEntries, fillDays, mergePeriodFill,
   ROTATION_SLOTS, rotationSlot, extraShiftKeys, rotationStats, am7InPeriod,
   anchorAt, periodRotation, latestAnchor, sanitizeRotations, setRotationFrom, copyRotation, rotationChangesIn, hasRotationIn,
   sanitizeRates, sanitizeRatesHistory, sanitizeTemplates, sanitizeSnapshots,
