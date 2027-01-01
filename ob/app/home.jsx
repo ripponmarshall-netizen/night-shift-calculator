@@ -197,7 +197,7 @@ function HomeWelcome({ period, onShiftPeriod, onLandPeriod, onStart, onLogByDay,
         {firstRun ? "Your night shift pay, worked out." : "Nothing logged for this period"}
       </h2>
       <p style={{ margin: "14px 0 0", fontSize: 16, color: "var(--ink-dim)", lineHeight: 1.5 }}>
-        Answer three questions, your shifts, your taxi and your pay, and the calendar and totals fill in.
+        Say how your shifts run, how far you travel and what you're paid. The calendar and totals fill in.
       </p>
       <button onClick={onStart} style={{ ...primaryBtn(), width: "100%", padding: "17px 20px", fontSize: 16, marginTop: 26 }}>
         Get started
