@@ -76,7 +76,7 @@
   addEventListener("message", (e) => {
     const d = e.data || {};
     if (d.look) { if (d.look === "now") root.removeAttribute("data-look"); else root.setAttribute("data-look", d.look); dress(); }
-    if (d.theme) root.setAttribute("data-theme", d.theme);
+    if (d.theme) { root.setAttribute("data-theme", d.theme); document.body.setAttribute("data-theme", d.theme); }
     if (d.tap) press(d.tap)();
     if (d.y != null) scrollTo({ top: d.y, behavior: "instant" });
   });

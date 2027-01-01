@@ -3,7 +3,8 @@
    html[data-look="full"]  the extra steps I'd skip, so they can be judged */
 
 /* ----- type: the phone's own font. Nothing is downloaded or shipped ----- */
-html[data-look] {
+html[data-look],
+html[data-look] body[data-theme] {
   --sys: -apple-system, "Inter", system-ui, "Roboto", sans-serif;
   --round: ui-rounded, "SF Pro Rounded", "Nunito", -apple-system, system-ui, sans-serif;
   --r-card: 26px;
@@ -22,7 +23,8 @@ html[data-look] body { font-family: var(--sys); }
 /* ----- Apple's system backgrounds. The greys for text are its high-contrast
    ones: the standard secondary grey is under 4.5:1 on white ----- */
 html[data-look][data-theme="light"],
-html[data-look] [data-theme="light"] {
+html[data-look] body[data-theme="light"],
+html[data-look] span[data-theme="light"] {
   --bg: #f2f2f7;
   --bg-1: #ffffff;
   --bg-2: #f2f2f7;
@@ -44,7 +46,8 @@ html[data-look] [data-theme="light"] {
   --sheet: #f2f2f7;
 }
 html[data-look][data-theme="dark"],
-html[data-look] [data-theme="dark"] {
+html[data-look] body[data-theme="dark"],
+html[data-look] span[data-theme="dark"] {
   --bg: #000000;
   --bg-1: #1c1c1e;
   --bg-2: #2c2c2e;
@@ -71,7 +74,8 @@ html[data-look] [data-theme="dark"] {
   --sheet: #1c1c1e;
 }
 /* On the white day strip the marks use their everyday colours. */
-html[data-look] {
+html[data-look],
+html[data-look] body[data-theme] {
   --am-on: var(--am);
   --sp1-on: var(--sp1);
   --sp2-on: var(--sp2);
@@ -83,7 +87,7 @@ html[data-look] {
 .ap-title, .ap-tools { display: none; }
 html[data-look] .nsc-header-logo,
 html[data-look] .nsc-header-title,
-html[data-look] .nsc-header-row > button[aria-label="Settings"] { display: none; }
+html[data-look] .nsc-header-row > button[aria-label="Settings"] { display: none !important; }
 html[data-look] .nsc-header-row { --pad: 8px; gap: 8px; min-height: 60px; }
 html[data-look] .is-small > .nsc-header-row { --pad: 3px; min-height: 50px; }
 html[data-look] .ap-title {
@@ -126,7 +130,11 @@ html[data-look] .nsc-dock, html[data-look] .total-chip {
 @media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
   html[data-look] .nsc-dock, html[data-look] .total-chip { background: var(--float) !important; -webkit-backdrop-filter: none; backdrop-filter: none; }
 }
-html[data-look] .nsc-tabbar { padding-inline: 20px; }
+/* A layer named for view transitions cuts the glass inside it off from the
+   page, so the name goes on the glass itself. */
+html[data-look] .nsc-tabbar { padding-inline: 20px; view-transition-name: none; }
+html[data-look] .nsc-dock { view-transition-name: nsc-tabbar; }
+html[data-look][data-vt="theme"] .nsc-dock { view-transition-name: none; }
 html[data-look] .nsc-tabbar::before { height: calc(var(--dock-h) + var(--dock-gap)); background: linear-gradient(to top, color-mix(in srgb, var(--bg) 82%, transparent), color-mix(in srgb, var(--bg) 0%, transparent)); }
 html[data-look] .nsc-dock { padding: 4px; max-width: 400px; margin: 0 auto 0 0; width: 100%; transition: width var(--calm); overflow: hidden; }
 html[data-look] .nsc-dock > [role="tablist"] { transition: grid-template-columns var(--calm); }
@@ -152,7 +160,7 @@ html[data-look].ap-min .nsc-tab[aria-selected="false"] { opacity: 0; padding: 0;
 
 /* ----- cards and lists ----- */
 @supports (corner-shape: squircle) {
-  html[data-look] { --r-card: 36px; --r-tile: 25px; --r-field: 20px; }
+  html[data-look], html[data-look] body[data-theme] { --r-card: 36px; --r-tile: 25px; --r-field: 20px; }
   html[data-look] :is(.nsc-card, .nsc-tile, .nsc-panel, .nsc-inset, .nsc-field, .nsc-up-week, .nsc-up-list, .nsc-sheet, .nsc-disc, .nsc-day, [style*="--r-tile"]) { corner-shape: squircle; }
 }
 html[data-look] .nsc-h { font-size: 20px; font-weight: 600; letter-spacing: -0.02em; }
@@ -237,8 +245,8 @@ html[data-look] .nsc-sheet.is-tall button:has(> .nsc-disc):only-of-type { border
 
 /* ===== the full version: also everything I'd leave out ===== */
 /* Blue for anything tappable, though blue already means a 3PM shift here. */
-html[data-look="full"] { --accent: #0088ff; --accent-ink: #ffffff; --switch-on: #34c759; --wash-1: transparent; --wash-2: transparent; --cell-line: transparent; }
-html[data-look="full"][data-theme="dark"] { --accent: #0091ff; --switch-on: #30d158; }
+html[data-look="full"][data-theme], html[data-look="full"] body[data-theme] { --accent: #0088ff; --accent-ink: #ffffff; --switch-on: #34c759; --wash-1: transparent; --wash-2: transparent; --cell-line: transparent; }
+html[data-look="full"][data-theme="dark"], html[data-look="full"] body[data-theme="dark"] { --accent: #0091ff; --switch-on: #30d158; }
 html[data-look="full"] .nsc-tab[aria-selected="true"] { color: var(--accent); }
 html[data-look="full"] .nsc-header-row button:not(.is-prime button), html[data-look="full"] .nsc-tools button { color: var(--accent) !important; }
 /* The pastel cards go white. */
@@ -257,5 +265,5 @@ html[data-look="full"] .nsc-disc.is-rose { background: #ff383c !important; }
 html[data-look="full"] :is(.is-cream, .is-mint, .is-lav, .is-sky, .is-rose) > svg { color: #fff; stroke-width: 2; }
 /* A glass top bar the page runs under. */
 html[data-look="full"] .nsc-statusbar { background: none; }
-html[data-look="full"] .nsc-header { background: none; }
+html[data-look="full"] .nsc-header { background: none; view-transition-name: none; }
 html[data-look="full"] .nsc-header::after { inset: 0 0 -14px; height: auto; z-index: -1; opacity: 1; background: linear-gradient(color-mix(in srgb, var(--bg) 62%, transparent) 55%, transparent); -webkit-backdrop-filter: blur(14px) saturate(160%); backdrop-filter: blur(14px) saturate(160%); -webkit-mask-image: linear-gradient(#000 62%, transparent); mask-image: linear-gradient(#000 62%, transparent); }
