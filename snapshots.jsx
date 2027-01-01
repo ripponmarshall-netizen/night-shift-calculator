@@ -44,7 +44,7 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
       <div>
         <Card>
           <SectionHead title={crewCard ? "Your saved periods" : "Saved periods"} subtitle={list.length ? `${list.length} saved` : null} right={
-            list.length > 0 && <button onClick={onClear} style={{ ...ghostBtn(), padding: "10px 16px", fontSize: 14 }}>Clear all</button>
+            list.length > 0 && <button onClick={onClear} style={{ ...ghostBtn(), padding: "13px 16px", fontSize: 14 }}>Clear all</button>
           } />
 
           {/* Sparkline */}

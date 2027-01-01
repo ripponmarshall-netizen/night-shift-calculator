@@ -61,7 +61,7 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
         </div>
         {hasNet && (
           <button onClick={() => setShowNet((v) => !v)} aria-expanded={showNet} className="nsc-fold-btn" style={{
-            display: "inline-flex", alignItems: "center", gap: 7, marginTop: 10, padding: "3px 0",
+            display: "inline-flex", alignItems: "center", gap: 7, margin: "0 0 -10px", padding: "13px 0",
             background: "transparent", border: "none", color: "var(--ink-dim)", fontSize: 15, cursor: "pointer", fontFamily: "inherit",
           }}>
             <span>About <span className="mono" style={{ color: "var(--ink)", fontWeight: 500 }}>{fmt(net)}</span> after tax</span>
