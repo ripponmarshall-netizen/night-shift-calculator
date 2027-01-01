@@ -91,7 +91,10 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
               style={{
                 "--i": leadBlanks + di,
                 position: "relative",
-                minHeight: 60,
+                // Every row the same height whatever its days hold, so adding
+                // a shift never moves the calendar. Two shifts share the room
+                // one has; only three on a day make a row taller.
+                minHeight: 72,
                 borderRadius: 14,
                 // Each day in its own outlined square, today's in ink. The
                 // outline also marks the day being copied, the days it can
@@ -104,11 +107,11 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
                 }`,
                 background: isClipboardSource ? "var(--fill)" : "transparent",
                 color: "var(--ink)",
-                padding: "2px 2px 4px",
+                padding: "2px 2px 3px",
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "stretch",
-                gap: 3,
+                gap: 1,
                 cursor: "pointer",
                 transition: "background 0.2s, border-color 0.2s, var(--press)",
                 overflow: "hidden",
@@ -122,14 +125,14 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
                 <TodayDate date={d} today={isToday} size={13.5} />
                 {isHol && <span title={holidayName(d) || "Holiday"} style={{ position: "absolute", left: "min(calc(50% + 11px), calc(100% - 8px))", top: 5, width: 6, height: 6, borderRadius: "50%", background: "var(--holiday)" }} />}
               </div>
-              <div style={{ display: "flex", flexDirection: "column", gap: 2, flex: 1 }}>
+              <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
                 {SHIFTS.filter((s) => e?.[s.k]).map((s) => (
-                  <ShiftChip key={s.k} k={s.k} extra={extras.includes(s.k)} duty={shiftDuty(e, s.k)} long={mode === "advanced" && e.dist?.[s.k] === "L"} />
+                  <ShiftChip key={s.k} k={s.k} extra={extras.includes(s.k)} duty={shiftDuty(e, s.k)} long={mode === "advanced" && e.dist?.[s.k] === "L"} slim={shiftList.length > 1} />
                 ))}
-                {isOff && <span style={{ fontSize: 11, lineHeight: "20px", color: "var(--ink-faint)", textAlign: "center" }}>Off</span>}
+                {isOff && <span style={{ fontSize: 11.5, lineHeight: "20px", color: "var(--ink-faint)", textAlign: "center" }}>Off</span>}
               </div>
               {(partial || holidayHrs > 0) && (
-                <div className="mono" style={{ fontSize: 10, color: "var(--ink-faint)", textAlign: "center", whiteSpace: "nowrap" }}>
+                <div className="mono" style={{ fontSize: "clamp(9px, 2.7vw, 11px)", lineHeight: "12px", color: "var(--ink-faint)", textAlign: "center", whiteSpace: "nowrap" }}>
                   {/* Compact (13h40) so a cell never wraps it on a narrow phone. */}
                   {inMinutes(totals.rates) ? fmtHMc(hours) : `${fmtH0(hours)}h`}{holidayHrs > 0 ? "*" : ""}
                 </div>
@@ -151,7 +154,7 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
         {exchForCount > 0 && <Legend code="EXF" label="Exchange for" />}
         {exchLeaveCount > 0 && <Legend code="EXL" label="Exchange leave" />}
         {/* The counts are in the card's header (and Home's pay card). */}
-        {!compact && shiftCount > 0 && <div style={{ fontSize: 12, color: "var(--ink-faint)" }}>Hold a day to copy it</div>}
+        {!compact && shiftCount > 0 && <div style={{ fontSize: 13, color: "var(--ink-faint)" }}>Hold a day to copy it</div>}
       </div>
     </>
   );
@@ -175,7 +178,7 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
             <span>{period.start.getFullYear() === period.end.getFullYear() ? period.end.getFullYear() : `${period.start.getFullYear()}–${String(period.end.getFullYear()).slice(2)}`}</span>
           </span>
           {/* What the grid holds, so a folded calendar still says it. */}
-          <span style={{ display: "block", fontSize: 13.5, color: "var(--ink-faint)", marginTop: 3 }}>
+          <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 3 }}>
             {shiftCount > 0 ? <>
               <span className="mono">{shiftCount}</span> shift{shiftCount === 1 ? "" : "s"} · <span className="mono">{fmtDur(totals.totalHours, totals.rates)}</span>
               {extra > 0 && <> · <span className="mono" style={{ color: "var(--extra)" }}>{extra} extra</span></>}
@@ -231,7 +234,7 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
 
       {hasRotationIn(rotationAnchor, period) && (
         <div style={{ display: "flex", alignItems: "baseline", gap: 12, margin: "0 20px", padding: "14px 0", borderTop: "1px solid var(--line-soft)", fontSize: 13, lineHeight: 1.5, color: "var(--ink-dim)" }}>
-          <span style={{ flex: 1 }}>Rotation 7AM → 3PM → 10PM → Off.{rotationChangesIn(rotationAnchor, period).map((r) => (
+          <span style={{ flex: 1 }}>Rotation 7AM<To />3PM<To />10PM<To />Off.{rotationChangesIn(rotationAnchor, period).map((r) => (
             <React.Fragment key={r.from}> {r.anchor ? "Changes" : "Stops"} on {fmtDate(fromYmd(r.from), { weekday: "short", month: "short", day: "numeric" })}.</React.Fragment>
           ))} Shifts outside it count as <span style={{ color: "var(--extra)", fontWeight: 600 }}>extra</span>.</span>
           <button onClick={onClearRotation} style={{ ...linkBtn(), whiteSpace: "nowrap" }}>Stop</button>
@@ -258,8 +261,8 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
    amber with a "+". Leave is its code (VL, DL, SL, TO) on plain gray, since
    it earns no allowance; exchange leave (EXL) is struck out, since it isn't
    worked at all. Orderly (ORD) and exchange for (EXF) are worked shifts:
-   their code in the shift's colour. */
-function ShiftChip({ k, extra, long, duty }) {
+   their code in the shift's colour. slim: one of two on the same day. */
+function ShiftChip({ k, extra, long, duty, slim }) {
   const { label, color, bg } = SHIFTS.find((s) => s.k === k);
   const pay = duty ? DUTY_TYPES[duty].pay : "full";
   const off = pay !== "full";
@@ -272,7 +275,7 @@ function ShiftChip({ k, extra, long, duty }) {
       position: "relative", display: "block", textAlign: "center",
       // Shrinks a little on 320px phones so "10PM" fits a seventh of the width.
       fontSize: wide ? "clamp(8px, 2.6vw, 11px)" : "clamp(9px, 2.95vw, 11.5px)",
-      fontWeight: 600, lineHeight: "20px", letterSpacing: wide ? "-0.05em" : "-0.02em",
+      fontWeight: 600, lineHeight: slim ? "14px" : "20px", letterSpacing: wide ? "-0.05em" : "-0.02em",
       borderRadius: 999,
       background: off ? "var(--fill)" : extra ? "var(--extra-fill)" : bg,
       color: pay === "hours" ? "var(--ink-dim)" : pay === "none" ? "var(--ink-faint)" : extra ? "var(--extra-fill-ink)" : color,
@@ -369,7 +372,7 @@ function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive
 /* One entry in the key: a dot, or the mark as it appears on the calendar. */
 function Legend({ color, label, code, extra }) {
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--ink-faint)" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-faint)" }}>
       {code
         ? <span className="mono" style={{ fontSize: 11.5, fontWeight: 600, color: extra ? "var(--extra)" : "var(--ink-dim)" }}>{code}</span>
         : <span style={{ width: 7, height: 7, borderRadius: "50%", background: color }} />}

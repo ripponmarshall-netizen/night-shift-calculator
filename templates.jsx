@@ -55,7 +55,7 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
               }}>
                 <span className="nsc-disc is-lav" style={{ width: 64, height: 64, marginBottom: 14 }}><LineIcon name="doc" size={28} /></span>
                 <div className="nsc-h" style={{ color: "var(--ink)", marginBottom: 6 }}>No templates saved yet</div>
-                <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, maxWidth: 320, margin: "0 auto 18px" }}>
+                <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, maxWidth: 320, margin: "0 auto 18px" }}>
                   Fill in a typical week on the calendar, then save it here to reuse in any period.
                 </div>
                 <button onClick={() => setMode("save")} style={primaryBtn()}>Save current week</button>

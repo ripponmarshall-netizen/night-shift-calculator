@@ -19,7 +19,7 @@ function SectionHead({ title, subtitle, right }) {
     <div style={{ marginBottom: 16, display: "flex", alignItems: subtitle ? "flex-start" : "center", justifyContent: "space-between", gap: 10 }}>
       <div style={{ minWidth: 0 }}>
         <h3 className="nsc-h">{title}</h3>
-        {subtitle && <div style={{ fontSize: 13.5, color: "var(--ink-faint)", marginTop: 3 }}>{subtitle}</div>}
+        {subtitle && <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 3 }}>{subtitle}</div>}
       </div>
       {right}
     </div>
@@ -52,7 +52,7 @@ function Row({ label, value, muted, faint, top, onClick, formula }) {
     >
       <span style={{ fontSize: 14, color: faint ? "var(--ink-faint)" : "var(--ink-dim)", display: "flex", alignItems: "center", gap: 6 }}>
         {label}
-        {interactive && <span style={{ fontSize: 11, fontStyle: "italic", color: "var(--ink-faint)" }}>ƒ</span>}
+        {interactive && <span style={{ fontSize: 11.5, fontStyle: "italic", color: "var(--ink-faint)" }}>ƒ</span>}
       </span>
       <span className="mono" style={{ fontSize: 14, color: faint ? "var(--ink-faint)" : "var(--ink)" }}>{value}</span>
     </Tag>
@@ -161,10 +161,12 @@ function ghostBtn() {
     color: "var(--ink)", fontSize: 15, cursor: "pointer", fontWeight: 500, fontFamily: "inherit",
   };
 }
-/* Underlined text button (inline links, Change / Hide toggles). */
+/* Underlined text button (inline links, Change / Hide toggles). The padding
+   makes the area under the finger about 44px tall, and the margin takes the
+   same back, so the text sits where it would without it. */
 function linkBtn(fontSize = "inherit") {
   return {
-    background: "transparent", border: "none", padding: 0, color: "var(--ink-dim)",
+    background: "transparent", border: "none", padding: "13px 6px", margin: "-13px -6px", color: "var(--ink-dim)",
     fontSize, cursor: "pointer", fontFamily: "inherit",
     textDecoration: "underline", textDecorationColor: "var(--line)", textUnderlineOffset: 3,
   };
@@ -440,7 +442,7 @@ function ChartTip({ xPct, value, label, note }) {
       background: "var(--float)", boxShadow: "var(--shadow-float)",
     }}>
       <div className="mono" style={{ fontSize: 14, fontWeight: 600, color: "var(--ink)" }}>{value}</div>
-      <div style={{ fontSize: 12, color: "var(--ink-dim)", marginTop: 1 }}>{label}</div>
+      <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 1 }}>{label}</div>
       {note && <div style={{ marginTop: 2 }}>{note}</div>}
     </div>
   );
@@ -659,8 +661,8 @@ function ConfirmDialog({ title, body, confirmLabel, danger, onDone }) {
   const answer = (ok) => { resultRef.current = ok; close(); };
   return (
     <ModalFrame dismiss={{ ref: dialogRef, closing, close: () => answer(false) }} zIndex={95} maxWidth={380} role="alertdialog" label={title}>
-        <div className="nsc-h" style={{ fontSize: 21 }}>{title}</div>
-        {body && <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 8 }}>{body}</div>}
+        <div className="nsc-h" style={{ fontSize: 20 }}>{title}</div>
+        {body && <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 8 }}>{body}</div>}
         <div style={{ display: "flex", gap: 8, marginTop: 22 }}>
           <button onClick={() => answer(false)} style={{ ...ghostBtn(), flex: 1 }}>Cancel</button>
           <button onClick={() => answer(true)} style={danger
@@ -836,7 +838,7 @@ function ModalHead({ eyebrow, title, onClose, children }) {
     <div style={{ display: "flex", alignItems: eyebrow || children ? "flex-start" : "center", justifyContent: "space-between", gap: 12, marginBottom: 18 }}>
       <div style={{ minWidth: 0 }}>
         {eyebrow && <div className="label">{eyebrow}</div>}
-        <div className="nsc-h" style={{ fontSize: 24, fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.2, marginTop: eyebrow ? 3 : 0 }}>{title}</div>
+        <div className="nsc-h" style={{ fontSize: 26, fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.2, marginTop: eyebrow ? 3 : 0 }}>{title}</div>
         {children}
       </div>
       <button onClick={onClose} style={iconBtn()} aria-label="Close"><XIcon /></button>
@@ -882,6 +884,35 @@ function CopyIcon({ size = 17 }) {
       <rect x="8.5" y="8.5" width="12" height="12" rx="2.5" /><path d="M15.5 8.5V6a2.5 2.5 0 0 0-2.5-2.5H6A2.5 2.5 0 0 0 3.5 6v7A2.5 2.5 0 0 0 6 15.5h2.5" />
     </svg>
   );
+}
+
+/* Marks that sit in a line of text. Drawn, because Figtree has no tick,
+   arrow or triangle, and the phone would borrow them from another font.
+   Sized in em, so each follows the text it's in. */
+function TickMark({ style }) {
+  return (
+    <svg aria-hidden width="0.8em" height="0.8em" viewBox="0 0 12 12" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" style={{ marginRight: "0.35em", verticalAlign: "-0.03em", ...style }}>
+      <path d="M1.6 6.6l2.9 2.8 5.9-6.6" />
+    </svg>
+  );
+}
+function TrendMark({ up }) {
+  return (
+    <svg role="img" aria-label={up ? "Up" : "Down"} width="0.62em" height="0.62em" viewBox="0 0 10 10" fill="currentColor" style={{ marginRight: "0.38em", verticalAlign: "0.04em", transform: up ? undefined : "scaleY(-1)" }}>
+      <path d="M4.1 1.5a1.05 1.05 0 0 1 1.8 0l3.3 5.7a1.05 1.05 0 0 1-.9 1.6H1.7a1.05 1.05 0 0 1-.9-1.6z" />
+    </svg>
+  );
+}
+/* "7AM to 3PM to 10PM", "Settings to Backup". */
+function To() {
+  return (
+    <svg role="img" aria-label="to" width="0.85em" height="0.7em" viewBox="0 0 12 10" fill="none" stroke="currentColor" strokeWidth="1.3" strokeLinecap="round" strokeLinejoin="round" style={{ margin: "0 0.4em", verticalAlign: "0", opacity: 0.8 }}>
+      <path d="M1 5h9.6M7.2 1.6L10.8 5 7.2 8.4" />
+    </svg>
+  );
+}
+function HolidayDot() {
+  return <span aria-hidden style={{ display: "inline-block", width: 7, height: 7, borderRadius: "50%", background: "currentColor", marginRight: 7, verticalAlign: "0.08em" }} />;
 }
 
 /* LineIcon — the app's small drawings, by name: one weight of line, for the
@@ -989,7 +1020,7 @@ function DutySummary({ totals, style, bare }) {
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, flexWrap: "wrap" }}>
           {!bare && <span className="label">Leave & duties</span>}
           {hoursNote.length > 0 && (
-            <span style={{ fontSize: 12, color: bare ? "var(--ink-dim)" : "var(--ink-faint)" }}>
+            <span style={{ fontSize: 13, color: bare ? "var(--ink-dim)" : "var(--ink-faint)" }}>
               {hoursNote.map((n, i) => <React.Fragment key={i}>{i > 0 && " · "}{n}</React.Fragment>)}
             </span>
           )}
@@ -999,7 +1030,7 @@ function DutySummary({ totals, style, bare }) {
         <Row key={k} label={DUTY_TYPES[k].label} value={`× ${d[k]}`} />
       ))}
       {notes.map((n) => (
-        <div key={n} style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.45 }}>{n}</div>
+        <div key={n} style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.45 }}>{n}</div>
       ))}
     </div>
   );
@@ -1032,7 +1063,7 @@ function SaveRow({ status, onSave, onCopy }) {
     onSave();
     showToast(state === "none" ? "Saved to History" : "Saved result updated");
   };
-  const label = state === "saved" ? "Saved ✓" : state === "changed" ? "Save changes" : "Save to History";
+  const label = state === "saved" ? <>Saved <TickMark style={{ margin: "0 0 0 0.2em" }} /></> : state === "changed" ? "Save changes" : "Save to History";
   return (
     <div style={{ marginTop: 14 }}>
       {/* Side by side when both labels fit on one line; stacked on a
@@ -1091,7 +1122,7 @@ function AppFooter({ ratesEffective, onOpenSettings, onAbout }) {
   const link = linkBtn();
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Night Shift Calculator")}`;
   return (
-    <footer className="nsc-footer" style={{ maxWidth: 560, margin: "0 auto", padding: "10px 20px 0", textAlign: "center", fontSize: 12.5, color: "var(--ink-faint)", lineHeight: 1.6 }}>
+    <footer className="nsc-footer" style={{ maxWidth: 560, margin: "0 auto", padding: "10px 20px 0", textAlign: "center", fontSize: 13, color: "var(--ink-faint)", lineHeight: 1.6 }}>
       <div>Estimate only. Check it against your pay slip.</div>
       <div>
         <JfbLogo size={14} style={{ marginRight: 6, verticalAlign: "-2px" }} />
@@ -1312,7 +1343,7 @@ function useModalDismiss(onClose) {
 
 Object.assign(window, {
   Card, ScreenTitle, Cents, SectionHead, Row, Sub, SegToggle,
-  iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn,
+  iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
   ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
   AnimatedNumber, springTo, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
   openBackLayer, closeBackLayer, stepDay,

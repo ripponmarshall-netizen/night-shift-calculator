@@ -61,7 +61,7 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
         </div>
         {hasNet && (
           <button onClick={() => setShowNet((v) => !v)} aria-expanded={showNet} className="nsc-fold-btn" style={{
-            display: "inline-flex", alignItems: "center", gap: 7, marginTop: 10, padding: "3px 0",
+            display: "inline-flex", alignItems: "center", gap: 7, margin: "0 0 -10px", padding: "13px 0",
             background: "transparent", border: "none", color: "var(--ink-dim)", fontSize: 15, cursor: "pointer", fontFamily: "inherit",
           }}>
             <span>About <span className="mono" style={{ color: "var(--ink)", fontWeight: 500 }}>{fmt(net)}</span> after tax</span>
@@ -92,7 +92,7 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
               <span style={{ fontSize: 14, fontWeight: 500 }}>Estimated net</span>
               <span className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{fmt(net)}</span>
             </div>
-            <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 10, lineHeight: 1.5 }}>
+            <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 10, lineHeight: 1.5 }}>
               Meal and taxi ({fmt(taxBreak.exempt)}) are tax-free, so deductions are on {fmt(taxBreak.taxable)}. JM brackets: NIS, NHT, Education Tax, PAYE. Verify in Settings.
             </div>
           </div>
@@ -168,7 +168,7 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
         {dutyCount > 0 && (
           <>
             <button onClick={() => toggle("duty")} aria-expanded={openSec === "duty"} className="nsc-tile nsc-fold-btn" style={{
-              display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, marginTop: 6, fontSize: 14.5,
+              display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 48, marginTop: 6, fontSize: 14,
             }}>
               <LineIcon name="calendar" />
               <span style={{ flex: 1, minWidth: 0 }}>Leave & duties</span>
@@ -224,7 +224,7 @@ function PartPanel({ open, title, value, children }) {
       <div className="nsc-panel">
         {children}
         <Sub label={title} value={fmt(value)} />
-        <div style={{ fontSize: 12.5, color: "var(--ink-faint)", padding: "4px 0 6px" }}>Tap a line marked ƒ to see how it's worked out.</div>
+        <div style={{ fontSize: 13, color: "var(--ink-faint)", padding: "4px 0 6px" }}>Tap a line marked ƒ to see how it's worked out.</div>
       </div>
     </Collapse>
   );
@@ -236,7 +236,7 @@ function MathPopover({ label, formula, value, unit, rates, onClose }) {
   return (
     <ModalFrame dismiss={dismiss} zIndex={80} maxWidth={380} label={label}>
         <div className="label">How this is calculated</div>
-        <div className="nsc-h" style={{ fontSize: 22, marginTop: 4 }}>{label}</div>
+        <div className="nsc-h" style={{ fontSize: 20, marginTop: 4 }}>{label}</div>
         <pre className="mono" style={{
           margin: "16px 0 0", padding: 16,
           background: "var(--fill)", border: "none",
@@ -246,7 +246,7 @@ function MathPopover({ label, formula, value, unit, rates, onClose }) {
         }}>{formula}</pre>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 18 }}>
           <span className="label">Result</span>
-          <span className="mono" style={{ fontSize: 28, fontWeight: 400, letterSpacing: "-0.035em" }}>{unit === "hm" || (unit === "h" && inMinutes(rates)) ? fmtHM(value) : unit === "h" ? `${fmtH(value)}h` : fmt(value)}</span>
+          <span className="mono" style={{ fontSize: 26, fontWeight: 400, letterSpacing: "-0.035em" }}>{unit === "hm" || (unit === "h" && inMinutes(rates)) ? fmtHM(value) : unit === "h" ? `${fmtH(value)}h` : fmt(value)}</span>
         </div>
         <button onClick={close} style={{ ...primaryBtn(), width: "100%", marginTop: 18 }}>Got it</button>
     </ModalFrame>

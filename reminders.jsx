@@ -19,7 +19,7 @@ const REMINDERS_DELAY = 3000;
 // Saved again this often even with no change, so the list keeps reaching
 // four weeks ahead.
 const REMINDERS_REFRESH = 20 * 3600000;
-const REMINDERS_DENIED = "Notifications are off for this app. Turn them on in your phone's Settings → Notifications, then try again.";
+const REMINDERS_DENIED = "Notifications are off for this app. Turn them on in your phone's Settings, under Notifications, then try again.";
 const REMINDERS_FAILED = "Couldn't set up notifications on this phone. Turn reminders off and on again.";
 
 /* { on, sig, at }: whether this phone has reminders on, and a hash of the
@@ -270,7 +270,7 @@ function nextReminderText(r) {
 function RemindersCard({ reminders: r, onCloud }) {
   const ready = r.support === "ok" && r.signedIn;
   let detail;
-  if (r.support === "install") detail = "On iPhone, add the app to your Home Screen first (Share → Add to Home Screen), then turn this on from there.";
+  if (r.support === "install") detail = "On iPhone, add the app to your Home Screen first (Share, then Add to Home Screen), then turn this on from there.";
   else if (r.support === "none") detail = "This browser can't show notifications.";
   else if (!r.signedIn) detail = r.on ? "Sign in again to keep your reminders up to date." : "A notification an hour before each shift. Sign in to Save online first.";
   else if (r.on) detail = r.list.length ? `Next: ${nextReminderText(r.list[0])}` : "On. No shifts in the next four weeks.";

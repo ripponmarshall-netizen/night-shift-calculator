@@ -87,7 +87,7 @@ function QuickAddSheet({ dayKey, entry, slot, defaultDist, onAdd, onUndo, onClos
   return (
     <ModalFrame dismiss={dismiss} sheet zIndex={60} maxWidth={540} label={`Add a shift on ${title}`} style={{ "--modal-pad": "16px" }}>
       <ModalHead eyebrow="Add a shift" title={title} onClose={close}>
-        {holName && <div style={{ fontSize: 14, color: "var(--holiday)", marginTop: 4 }}>● {holName}</div>}
+        {holName && <div style={{ fontSize: 14, color: "var(--holiday)", marginTop: 4 }}><HolidayDot />{holName}</div>}
         {slot && (
           <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 4 }}>
             {slot === "off" ? "Off day, so a shift here is extra" : `${SHIFT_LABEL[slot]} day on your rotation`}
@@ -106,7 +106,7 @@ function QuickAddSheet({ dayKey, entry, slot, defaultDist, onAdd, onUndo, onClos
             }}>
               <span aria-hidden style={{ width: 11, height: 11, borderRadius: "50%", background: sh.mark, flexShrink: 0 }} />
               <span>
-                <span style={{ display: "block", fontSize: 19, fontWeight: 500, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{SHIFT_LABEL[sh.k]}</span>
+                <span style={{ display: "block", fontSize: 20, fontWeight: 500, letterSpacing: "-0.02em", whiteSpace: "nowrap" }}>{SHIFT_LABEL[sh.k]}</span>
                 <span style={{ display: "block", fontSize: 13, color: "var(--ink-dim)", lineHeight: 1.35, marginTop: 2 }}>{sh.hours}</span>
               </span>
               <Haptic />
@@ -179,7 +179,7 @@ function DayEditor({ dayKey, entry, mode, slot, defaultDist, onChange, close }) 
   return (
     <>
         <ModalHead eyebrow="Edit day" title={title} onClose={close}>
-          {autoHolName && <div style={{ fontSize: 14, color: "var(--holiday)", marginTop: 4 }}>● {autoHolName}</div>}
+          {autoHolName && <div style={{ fontSize: 14, color: "var(--holiday)", marginTop: 4 }}><HolidayDot />{autoHolName}</div>}
           {slot && (
             <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 4 }}>
               {slot === "off" ? "Off day on your rotation" : `${SHIFT_LABEL[slot]} day on your rotation`}
@@ -294,7 +294,7 @@ function OvertimeRow({ k, entry, slot, onChange }) {
   return (
     <label style={{ ...optionRow, cursor: "pointer" }}>
       <span style={{ flex: 1, minWidth: 0 }}>
-        <span style={{ display: "block", fontSize: 14.5 }}>Extra shift</span>
+        <span style={{ display: "block", fontSize: 14 }}>Extra shift</span>
         <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 1 }}>{why}</span>
       </span>
       <input type="checkbox" className="nsc-switch" checked={on}
@@ -332,7 +332,7 @@ function DutyRow({ value, onChange, shift }) {
     <div>
       <div style={optionRow}>
         <span>
-          <span style={{ display: "block", fontSize: 14.5 }}>Leave, orderly or exchange</span>
+          <span style={{ display: "block", fontSize: 14 }}>Leave, orderly or exchange</span>
           <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 1 }}>{value ? DUTY_TYPES[value].label : "None, a regular shift"}</span>
         </span>
         <button onClick={() => setOpen((o) => !o)} aria-expanded={open} style={linkBtn(14)}>{open ? "Hide" : "Change"}</button>
@@ -386,14 +386,14 @@ function DayToggle({ label, hours, color, active, extra, duty, onClick }) {
     }}>
       <span className={"nsc-check" + (active ? " is-on" : "")} style={{
         width: 28, height: 28, borderRadius: "50%", flexShrink: 0,
-        border: `1.5px solid ${active ? color : "var(--line)"}`,
+        border: `1.5px solid ${active ? color : "var(--ring)"}`,
         background: active ? color : "transparent",
         display: "flex", alignItems: "center", justifyContent: "center",
       }}>
         {active && <svg width="14" height="14" viewBox="0 0 12 12" fill="none"><path className="nsc-tick" d="M2 6.5L4.8 9L10 3.5" stroke={extra ? "var(--extra-fill-ink)" : "var(--bg-1)"} strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/></svg>}
       </span>
       <div style={{ flex: 1 }}>
-        <div style={{ fontSize: 16.5, fontWeight: 500, letterSpacing: "-0.01em" }}>
+        <div style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>
           {label}
           {extra && active && <span style={{ marginLeft: 8, fontSize: 13, fontWeight: 600, color: "var(--extra)" }}>Extra</span>}
           {active && duty && (
@@ -412,7 +412,7 @@ function DayToggle({ label, hours, color, active, extra, duty, onClick }) {
 function DistRow({ value, onChange }) {
   return (
     <div style={optionRow}>
-      <span style={{ fontSize: 14.5 }}>Taxi</span>
+      <span style={{ fontSize: 14 }}>Taxi</span>
       <SegToggle small options={[{ v: "S", l: "Short" }, { v: "L", l: "Long" }]} value={value} onChange={onChange} />
     </div>
   );
@@ -460,7 +460,7 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
     onChange(out);
   };
   const box = { width: 50, minHeight: 44, borderRadius: 14, padding: "8px 11px", textAlign: "right" };
-  const unit = { fontSize: 12.5, color: "var(--ink-faint)" };
+  const unit = { fontSize: 13, color: "var(--ink-faint)" };
   const stdMin = Math.round((std % 1) * 60);
   // Tapping a box selects what's in it, so typing replaces it (6 → 7)
   // instead of running on to 67. After the tap, or iOS drops the selection.
@@ -470,7 +470,7 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
   };
   return (
     <div style={{ ...optionRow, flexWrap: "wrap" }}>
-      <span style={{ fontSize: 14.5 }}>{label}</span>
+      <span style={{ fontSize: 14 }}>{label}</span>
       <span style={{ display: "inline-flex", alignItems: "center", gap: 6 }}>
         {/* Once minutes are typed, a blank hours box means 0 hours, so its
             placeholder says so instead of still showing the standard hours. */}
@@ -864,7 +864,7 @@ function RateInput({ label, value, onChange, error, unit }) {
           style={unit ? { [pre ? "paddingLeft" : "paddingRight"]: pre ? 28 : 34 } : undefined}
         />
       </div>
-      {error && <div style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 5 }}>{error}</div>}
+      {error && <div style={{ fontSize: 13, color: "var(--warn)", marginTop: 5 }}>{error}</div>}
     </div>
   );
 }
