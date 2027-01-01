@@ -1183,7 +1183,7 @@ function useSheet(sheetRef, scrimRef, dismiss, day) {
     // Out of a day on the calendar, and back into it: the whole sheet, scaled
     // to the day's box (nearly its shape), so nothing inside is laid out
     // again on the way. at: 0 open, 1 the day's box.
-    let grown = false, growing = null;
+    let grown = false, growing = null, squaring = 0;
     const grow = (from, to, cell, opts, done) => {
       el.style.transform = "";
       el.style.transformOrigin = "0 0";
@@ -1204,6 +1204,11 @@ function useSheet(sheetRef, scrimRef, dismiss, day) {
         scrim.animate(path.map((at) => ({ opacity: Math.max(0, Math.min(1, 1 - at)) })), timing),
       ];
       growing = small;
+      // Round at the foot too while it's clear of the screen's edge.
+      el.classList.add("is-growing");
+      clearTimeout(squaring);
+      const near = path.findIndex((at) => at < 0.05);
+      if (to === 0) squaring = setTimeout(() => el.classList.remove("is-growing"), Math.max(0, near) * 1000 / 60);
       running[0].onfinish = () => { done?.(); };
       return timing.duration;
     };
@@ -1226,6 +1231,8 @@ function useSheet(sheetRef, scrimRef, dismiss, day) {
         return grow(at, 1, cell, { spring: SPRING.calm, until: 975 });
       }
       if (growing) landed();
+      clearTimeout(squaring);
+      el.classList.remove("is-growing");
       hold();
       const h = height();
       return play({ to: h * 1.12, velocity: Math.max(fling, 0), spring: SPRING.leave, until: h });
@@ -1324,6 +1331,7 @@ function useSheet(sheetRef, scrimRef, dismiss, day) {
     vv?.addEventListener("scroll", onKeyboard);
     return () => {
       dismiss.exit.current = null;
+      clearTimeout(squaring);
       running?.forEach((an) => { an.onfinish = null; an.cancel(); });
       el.removeEventListener("touchstart", onStart);
       el.removeEventListener("touchmove", onMove);

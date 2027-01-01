@@ -1630,6 +1630,11 @@ button:focus-visible {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
+/* Growing out of a day on the calendar, or going back into it. */
+.nsc-modal.nsc-sheet.is-growing {
+  border-radius: 32px;
+  box-shadow: var(--shadow);
+}
 .nsc-modal.nsc-sheet.is-tall {
   height: min(var(--sheet-max), 780px);
   display: flex;
