@@ -7,7 +7,7 @@ const SEED={"mode":"basic","basicDistance":"S","defaultDist":"S","counts":{"pm3"
 const P=new URLSearchParams(location.hash.slice(1));
 const sha=P.get("sha"),H=+(P.get("h")||852),shots=(P.get("f")||"393:light,393:dark,320:light").split(",").map(s=>s.split(":"));
 addEventListener("hashchange",()=>location.reload());
-const T=P.get("t")?await_t():null;function await_t(){const x=new XMLHttpRequest();x.open("GET","../t.json",false);x.send();return JSON.parse(x.responseText)[P.get("t")]}
+const T=P.get("t")?await_t():null;function await_t(){const x=new XMLHttpRequest();x.open("GET","tests.json",false);x.send();return JSON.parse(x.responseText)[P.get("t")]}
 if(T&&T.patch)P.set("patch",T.patch);
 const dos=T?T.do.map(x=>x):(P.get("do")||"").split("|").map(x=>x.split(";").filter(Boolean));
 const out=document.getElementById("out"),host=document.getElementById("row"),sh=host.attachShadow({mode:"closed"}),row=document.createElement("div");row.style.cssText="display:flex;gap:12px;align-items:flex-start";{const st=document.createElement("style");st.textContent="iframe{border:0;border-radius:20px;background:#fff;flex:none}";sh.append(st,row)}const log=[];const say=s=>{log.push(s);out.textContent=log.join("\n")};

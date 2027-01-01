@@ -376,7 +376,7 @@ function ObCheck({ headRef, kind, period, draft, plan, preview, keeps, rates, ra
   const days = (n) => `${n} day${n === 1 ? "" : "s"}`;
   return (
     <>
-      <ObTitle headRef={headRef} title={kind === "first" ? "Ready when you are" : "Check your answers"} sub="Tap one to change it. Nothing is saved until you finish." />
+      <ObTitle headRef={headRef} title={kind === "first" ? "Ready when you are" : "Check your answers"} sub="Tap an answer to change it. Nothing is saved until you finish." />
       <Card tone="sage">
         <div className="label nsc-dot">{periodLabel(period)}</div>
         {shifts > 0 || monthly > 0 ? (
