@@ -8,7 +8,7 @@ const P=new URLSearchParams(location.hash.slice(1));
 const sha=P.get("sha"),H=+(P.get("h")||852),shots=(P.get("f")||"393:light,393:dark").split(",").map(s=>s.split(":"));
 addEventListener("hashchange",()=>location.reload());
 const dos=(P.get("do")||"").split("|").map(x=>x.split(";").filter(Boolean));
-const out=document.getElementById("out"),row=document.getElementById("row");const log=[];const say=s=>{log.push(s);out.textContent=log.join("\n")};
+const out=document.getElementById("out"),host=document.getElementById("row"),sh=host.attachShadow({mode:"closed"}),row=document.createElement("div");row.style.cssText="display:flex;gap:12px;align-items:flex-start";{const st=document.createElement("style");st.textContent="iframe{border:0;border-radius:20px;background:#fff;flex:none}";sh.append(st,row)}const log=[];const say=s=>{log.push(s);out.textContent=log.join("\n")};
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const vis=e=>{const r=e.getBoundingClientRect();return r.width>0&&r.height>0&&!e.closest("[inert]")};
 function find(d,t){const all=[...d.querySelectorAll("button,a,[role=tab],[role=radio],label,input,summary")].filter(vis);
@@ -41,7 +41,7 @@ function audit(w,d,name){const W=w.innerWidth,o=[];
  const small=[...d.querySelectorAll("button,a")].filter(vis).filter(e=>e.getBoundingClientRect().height<40).map(e=>(e.getAttribute("aria-label")||e.textContent).trim().slice(0,24)+" "+Math.round(e.getBoundingClientRect().height));
  const sizes=new Set();for(const e of d.querySelectorAll("body *"))if([...e.childNodes].some(n=>n.nodeType==3&&n.textContent.trim())&&vis(e))sizes.add(w.getComputedStyle(e).fontSize);
  say(name+": "+([...new Set(o)].join(" · ")||"no overflow")+" | small taps: "+(small.slice(0,12).join(", ")||"none")+" | sizes: "+[...sizes].sort((a,b)=>parseFloat(a)-parseFloat(b)).join(" "))}
-(async()=>{const errs=[];log.length=0;
+(async()=>{const errs=[];await wait(1200);log.length=0;
  let fi=-1;for(const [W,theme,...rest] of shots){fi++;const steps=dos[Math.min(fi,dos.length-1)];localStorage.clear();if(!P.has("empty"))localStorage.setItem("nsc:v3",JSON.stringify({...SEED,theme}));else localStorage.setItem("nsc:v3",JSON.stringify({theme}));
   if(P.has("patch"))try{const s=JSON.parse(localStorage.getItem("nsc:v3"));new Function("s",P.get("patch"))(s);localStorage.setItem("nsc:v3",JSON.stringify(s))}catch(e){say("patch "+e)}
   const f=document.createElement("iframe");f.width=W;f.setAttribute("aria-hidden","true");f.tabIndex=-1;f.height=H;row.append(f);f.src="/"+(P.get("repo")||"ripponmarshall-netizen/night-shift-calculator")+"/"+sha+"/index.html";
@@ -49,5 +49,5 @@ function audit(w,d,name){const W=w.innerWidth,o=[];
   if(!d||!d.querySelector("main")){say(W+theme+" did not start: "+(d?d.body.innerText.slice(0,200):"no access"));continue}
   w.addEventListener("error",e=>say("ERROR "+e.message));const ce=w.console.error;w.console.error=(...a)=>{say("console.error "+a.join(" ").slice(0,200));ce.apply(w.console,a)};
   {const st=d.createElement("style");st.textContent="html{scrollbar-width:none}::-webkit-scrollbar{display:none}";d.head.append(st)}await wait(900);for(const s of steps)await run(w,d,s);await wait(500);audit(w,d,W+" "+theme)}
- say("DONE")})();
+ say("ALLFINISHED")})();
 </script>
