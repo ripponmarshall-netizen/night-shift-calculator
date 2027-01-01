@@ -97,8 +97,8 @@ function Calendar({ page, onLandPeriod, totalsOf, period, entries, mode, onOpenD
                 position: "relative",
                 // Every row the same height whatever its days hold, so adding
                 // a shift never moves the calendar. Two shifts share the room
-                // one has; only three on a day make a row taller.
-                minHeight: 72,
+                // one has, with a line for the hours; only three make a row taller.
+                minHeight: 76,
                 borderRadius: 14,
                 // Each day in its own outlined square, today's in ink. The
                 // outline also marks the day being copied, the days it can
