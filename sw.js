@@ -1,7 +1,7 @@
 "use strict";
 
 // Bump this on each deploy to bust the cache
-const CACHE = "ns-calculator-v71";
+const CACHE = "ns-calculator-v72";
 // The app's compiled code, kept by index.html (its loader). It names its
 // own entries by a hash of the sources, so it outlives cache bumps here.
 const COMPILED_CACHE = "nsc-compiled";

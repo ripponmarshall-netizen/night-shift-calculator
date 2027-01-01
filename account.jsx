@@ -292,12 +292,12 @@ function CloudButton({ cloud, onOpen }) {
   if (!cloud.meta.user) return null;
   const { text, tone } = cloudStatusLine(cloud);
   return (
-    <button onClick={onOpen} title={text} aria-label={`Save online: ${text}`} style={{ ...iconBtn(), position: "relative" }}>
+    <button type="button" className="nsc-bar-btn" onClick={onOpen} title={text} aria-label={`Save online: ${text}`}>
       <CloudGlyph />
       {tone !== "ok" && (
         <span aria-hidden className={tone === "busy" ? "nsc-cloud-busy" : undefined} style={{
           position: "absolute", top: 9, right: 9, width: 8, height: 8, borderRadius: 999,
-          background: CLOUD_TONE[tone], boxShadow: "0 0 0 2px var(--disc)",
+          background: CLOUD_TONE[tone], boxShadow: "0 0 0 2px var(--bg-1)",
         }} />
       )}
     </button>

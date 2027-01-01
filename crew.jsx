@@ -165,7 +165,6 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
         />
       ) : (
         <main key="crew" className="nsc-view nsc-page is-split nsc-split" style={{ padding: "4px 16px 0" }}>
-          <ScreenTitle>Your watch</ScreenTitle>
           {/* On an iPad: the watch calendar pinned on the left, the people and totals beside it. */}
           <div className="is-pinned">
             <Card tone="sky" style={{ padding: 8 }}>
@@ -441,6 +440,7 @@ function CrewHistory({ list, onDelete }) {
 
 /* ----- one person ----- */
 function CrewPersonPage({ period, crew, member: m, dupe, rates, tax, onShiftPeriod, onBack, onChange, onOpenDay, onRemove }) {
+  useScreenHead({ small: m.name || "Unnamed", back: { to: "Watch", go: onBack } });
   const entries = useMemoW(() => memberEntries(crew.entries, m), [crew.entries, m]);
   const t = useMemoW(() => memberTotals(crew.entries, m, period, rates, crew.rotations), [crew.entries, m, period, rates, crew.rotations]);
   const diffs = memberDiffKeys(m, period);
@@ -461,12 +461,7 @@ function CrewPersonPage({ period, crew, member: m, dupe, rates, tax, onShiftPeri
   return (
     <main className="nsc-view nsc-page is-split" style={{ padding: "4px 16px 0" }}>
       <div>
-        {/* Back: a chevron and where it goes. */}
-        <button onClick={onBack} style={{
-          display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 20px 0 14px", borderRadius: 999,
-          background: "var(--disc)", border: "none", color: "var(--ink)", fontSize: 15, fontWeight: 500, cursor: "pointer",
-        }}><ChevronIcon dir="left" size={14} />Watch</button>
-        <ScreenTitle style={{ paddingTop: 16, overflowWrap: "anywhere" }}>{m.name || "Unnamed"}</ScreenTitle>
+        <ScreenTitle style={{ overflowWrap: "anywhere" }}>{m.name || "Unnamed"}</ScreenTitle>
       </div>
 
       {/* On an iPad: the calendar pinned on the left, the details and pay beside it. */}

@@ -31,8 +31,9 @@ function useNow() {
   return now;
 }
 
-/* onDay(day): a day or its card was tapped (Home decides what opens).
-   onCalendar(day): the month button. onRotation: fill a rotation, offered when
+/* Its name and two of its buttons sit in the header.
+   onDay(day): a day or its card was tapped, or + for the day picked (Home
+   decides what opens). onCalendar(day): the calendar button. onRotation: fill a rotation, offered when
    nothing is coming up. */
 function UpcomingShifts({ entries, plan, onDay, onCalendar, onRotation }) {
   const now = useNow();
@@ -57,18 +58,14 @@ function UpcomingShifts({ entries, plan, onDay, onCalendar, onRotation }) {
   const listRef = React.useRef(null);
   useReorder(listRef, rows.map(rowKey).join());
 
+  useScreenHead({
+    title: "Upcoming",
+    calendar: { label: `${fmtDate(day.date, { month: "long", year: "numeric" })}. Show the calendar`, go: () => onCalendar(day) },
+    add: { label: `${day.logged ? "Edit" : "Add a shift on"} ${fmtDate(day.date, { weekday: "long", month: "long", day: "numeric" })}`, go: () => onDay(day) },
+  });
+
   return (
     <section aria-label="Upcoming shifts" className="nsc-up">
-      <div className="nsc-up-head">
-        <h2 className="nsc-up-title">Upcoming</h2>
-        <button type="button" className="nsc-up-month" onClick={() => onCalendar(day)} aria-label={`${fmtDate(day.date, { month: "long", year: "numeric" })}. Show the calendar`}>
-          <LineIcon name="calendar" size={18} />{fmtDate(day.date, { month: "short", year: "numeric" })}
-        </button>
-        <button type="button" className="nsc-up-add" onClick={() => onDay(day)} aria-label={`${day.logged ? "Edit" : "Add a shift on"} ${fmtDate(day.date, { weekday: "long", month: "long", day: "numeric" })}`}>
-          <LineIcon name="calendarAdd" size={22} />
-        </button>
-      </div>
-
       <div className="nsc-up-week" role="group" aria-label="Next seven days">
         {/* The days' tiles, the ink that slides between them, then the days
             themselves: the ink passes under their words. */}

@@ -9,7 +9,25 @@ function Card({ children, style, id, tone, className }) {
   );
 }
 
-/* ScreenTitle — the large light heading a screen opens with. */
+/* screenHead — what the open screen puts in the header (Header in app.jsx):
+   its name, its buttons or its way back. The header keeps it in its own state,
+   so a change here doesn't draw the whole app again.
+   useScreenHead({ title, small, back: { to, go }, calendar: { label, go },
+   add: { label, go } }): all optional, and gone when the screen goes. */
+const screenHead = { show: null };
+function useScreenHead(head) {
+  const latest = useRefC(head);
+  latest.current = head;
+  const words = JSON.stringify(head);
+  React.useLayoutEffect(() => {
+    const now = { ...latest.current };
+    for (const k of ["back", "calendar", "add"]) if (now[k]) now[k] = { ...now[k], go: () => latest.current[k].go() };
+    screenHead.show?.(now);
+    return () => screenHead.show?.(null);
+  }, [words]);
+}
+
+/* ScreenTitle — the large heading of a page whose name isn't in the header. */
 function ScreenTitle({ children, style }) {
   return <h2 className="nsc-title" style={style}>{children}</h2>;
 }
@@ -1861,7 +1879,7 @@ function useModalDismiss(onClose) {
 }
 
 Object.assign(window, {
-  Card, ScreenTitle, Cents, SectionHead, Row, Sub, SegToggle,
+  Card, ScreenTitle, screenHead, useScreenHead, Cents, SectionHead, Row, Sub, SegToggle,
   iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
   ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
   AnimatedNumber, SPRING, springPath, useSlide, useReorder, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
