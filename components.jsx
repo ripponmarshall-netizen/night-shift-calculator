@@ -114,7 +114,9 @@ function SegToggle({ options, value, onChange, small, full, wrap, fit }) {
         const active = o.v === value;
         return (
           <button key={String(o.v)} data-seg role="radio" aria-checked={active} onClick={() => onChange(o.v)} style={{
-            padding: small ? (fit ? "9px 10px" : "8px 13px") : "10px 15px",
+            // Narrow enough for Settings' five tabs to share a 320px screen.
+            padding: fit ? "9px min(10px, 2.5vw - 3px)" : small ? "8px 13px" : "10px 15px",
+            minHeight: 40,
             // fit: options share each row; on a narrow phone they wrap into
             // even rows instead of running off the edge.
             flex: fit ? "1 1 auto" : undefined,
@@ -649,15 +651,17 @@ function ConfirmDialog({ title, body, confirmLabel, danger, onDone }) {
   );
 }
 
-/* ModalFrame — the dimmed backdrop and the dialog card every modal shares.
-   Pass the useModalDismiss() result as `dismiss`. sheet: a bottom sheet above
-   the tab bar; otherwise a centred dialog, or one hung from the top (top)
-   when its height changes as it's used. All scroll inside when tall. */
-function ModalFrame({ dismiss, sheet, top, zIndex = 70, maxWidth = 520, role = "dialog", label, style, children }) {
+/* ModalFrame — the frame every window uses, and there are two kinds. A sheet
+   (sheet) rises from the bottom of the screen, over the tab bar, and can be
+   pulled down to close: anything to fill in, pick from or read. An alert is
+   a small card in the middle that asks one thing. tall: a sheet that keeps
+   one height while its content changes (Settings' tabs), so nothing jumps
+   from under the finger. Both scroll inside when their content is tall. */
+function ModalFrame({ dismiss, sheet, tall, zIndex = 70, maxWidth = 520, role = "dialog", label, style, children }) {
   const { ref, closing, close } = dismiss;
-  const backdropRef = useRefC(null);
-  const flung = useSheetDrag(sheet ? ref : null, backdropRef, close);
-  const c = (closing ? " is-closing" : "") + (flung ? " is-flung" : "");
+  const scrimRef = useRefC(null);
+  useSheet(sheet ? ref : null, scrimRef, dismiss);
+  const c = closing ? " is-closing" : "";
   // Only a press that starts on the backdrop closes the modal. A text
   // selection dragged out of a field ends with a click on the backdrop too.
   const downOnBackdrop = useRefC(false);
@@ -665,12 +669,13 @@ function ModalFrame({ dismiss, sheet, top, zIndex = 70, maxWidth = 520, role = "
   // rising in (opacity and transform mid-animation) would otherwise show
   // through the dialog and become the box its fixed backdrop sits in.
   return ReactDOM.createPortal(
-    <div ref={backdropRef}
+    <div
       onPointerDown={(e) => { downOnBackdrop.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (e.target === e.currentTarget && downOnBackdrop.current) close(); }}
-      className={"nsc-backdrop" + (sheet ? " is-bottom" : top ? " is-top" : "") + c} style={{ zIndex }}>
+      className={"nsc-backdrop" + (sheet ? " is-bottom" : "") + c} style={{ zIndex }}>
+      {sheet && <span ref={scrimRef} className="nsc-scrim" aria-hidden />}
       <div ref={ref} tabIndex={-1} onClick={(e) => e.stopPropagation()} role={role} aria-modal="true" aria-label={label}
-        className={"nsc-modal " + (sheet ? "nsc-sheet" : "nsc-center") + c} style={{ maxWidth, ...style }}>
+        className={"nsc-modal " + (sheet ? "nsc-sheet" : "nsc-center") + (tall ? " is-tall" : "") + c} style={{ maxWidth, ...style }}>
         {sheet && <span className="nsc-grabber" aria-hidden />}
         {children}
       </div>
@@ -681,141 +686,198 @@ function ModalFrame({ dismiss, sheet, top, zIndex = 70, maxWidth = 520, role = "
 
 /* The app's springs as [stiffness, damping], mass 1: the same ones styles.css
    has as --glide, --touch, --lift and --calm. Change one here and there
-   together. */
-const SPRING = { glide: [300, 25], touch: [420, 26], lift: [520, 20], calm: [420, 36] };
+   together. leave is a sheet on its way out. */
+const SPRING = { glide: [300, 25], touch: [420, 26], lift: [520, 20], calm: [420, 36], leave: [220, 30] };
 
-/* springTo — move a value to `to` as a mass on a damped spring, starting at
-   `from` with `velocity` (units per second), calling onUpdate each frame
-   until it comes to rest. Returns a function that stops it. */
-function springTo({ from, to, velocity = 0, spring = SPRING.glide, onUpdate, onDone }) {
+/* springPath — where a mass on a spring is, 60 times a second, from `from`
+   to `to` starting at `velocity` (units per second), until it's at rest or
+   past `until`. Played as one Web Animation, the browser can run it on its
+   own, so it stays smooth while React is busy. */
+function springPath({ from, to, velocity = 0, spring = SPRING.glide, until }) {
   const [stiffness, damping] = spring;
-  let x = from, v = velocity, last = null, raf = 0;
-  const step = (now) => {
-    // Fixed small steps (semi-implicit Euler) keep it stable on a slow frame.
-    let dt = last == null ? 1 / 60 : Math.min(0.064, (now - last) / 1000);
-    last = now;
-    while (dt > 0) {
-      const h = Math.min(dt, 1 / 240);
-      v += (-stiffness * (x - to) - damping * v) * h;
-      x += v * h;
-      dt -= h;
+  const path = [from];
+  let x = from, v = velocity;
+  for (let i = 0; i < 90; i++) {
+    // Small steps (semi-implicit Euler) keep it accurate.
+    for (let j = 0; j < 8; j++) {
+      v += (-stiffness * (x - to) - damping * v) / 480;
+      x += v / 480;
     }
-    if (Math.abs(x - to) < 0.3 && Math.abs(v) < 8) { onUpdate(to); onDone?.(); return; }
-    onUpdate(x);
-    raf = requestAnimationFrame(step);
-  };
-  raf = requestAnimationFrame(step);
-  return () => cancelAnimationFrame(raf);
+    if (until != null && x >= until) { path.push(x); return path; }
+    if (Math.abs(x - to) < 0.3 && Math.abs(v) < 12) break;
+    path.push(x);
+  }
+  path.push(to);
+  return path;
 }
 
-/* useSheetDrag — pull a bottom sheet down to close it, as on iOS. Only
-   when the sheet is scrolled to its top and the finger moves mostly down;
-   otherwise the sheet scrolls as normal. The sheet follows the finger (with
-   rubber-band resistance if pulled up), the backdrop lightens with it, and
-   on release it reads the finger's speed: a quick flick or a pull past a
-   third of its height flings it away at that speed; anything less springs
-   it back into place, carrying the release velocity into the spring.
+/* Past its resting place a sheet resists, more the further it goes: under a
+   finger pulling it up, and on its own small bounce as it arrives. */
+const stretch = (y) => (y >= 0 ? y : -(1 - 1 / (1 + (-y * 0.55) / 120)) * 120);
+
+/* useSheet — how a bottom sheet moves, all of it on springs. It rises in
+   (--glide's spring), follows a finger that pulls it down by its top, and on
+   release reads the finger's speed: a quick flick or a pull past a third of
+   its height sends it off at that speed, anything less springs it back. It
+   leaves the way it came, and can be caught at any moment while it moves.
+   The dimmed page behind (scrim) follows its height exactly.
    Touch events, not pointer events: only a non-passive touchmove can stop
-   the page scrolling once the sheet has taken the gesture. Returns whether
-   the sheet has been flung (the modal then skips its exit keyframes). */
-function useSheetDrag(sheetRef, backdropRef, close) {
-  const [flung, setFlung] = useStateC(false);
-  const closeRef = useRefC(close);
-  closeRef.current = close;
-  useEffectC(() => {
+   the page scrolling once the sheet has taken the gesture.
+   With the on-screen keyboard up, the sheet stands on top of it. */
+function useSheet(sheetRef, scrimRef, dismiss) {
+  const live = useRefC(dismiss);
+  live.current = dismiss;
+  // Before paint, so the sheet is never seen in place first.
+  React.useLayoutEffect(() => {
     const el = sheetRef?.current;
     if (!el) return;
-    let start = null, dragging = false, offset = 0, samples = [], stopSpring = null, done = false;
-    const setY = (y) => {
-      offset = y;
-      el.style.transform = y ? `translateY(${y}px)` : "";
-      const bd = backdropRef.current;
-      if (bd) bd.style.opacity = y > 0 ? String(Math.max(0.25, 1 - y / (el.offsetHeight * 1.4))) : "";
+    const scrim = scrimRef.current;
+    const still = prefersReducedMotion() || !el.animate;
+    // y: how far below its place the sheet is. running: the animation moving it.
+    let y = 0, running = null, leaving = false;
+    const height = () => el.offsetHeight + 24;
+    const dim = (at) => Math.max(0, Math.min(1, 1 - at / height()));
+    const put = (at) => {
+      y = at;
+      el.style.transform = at ? `translateY(${stretch(at)}px)` : "";
+      scrim.style.opacity = at ? String(dim(at)) : "";
     };
+    // Stop wherever it is right now, and hold it there.
+    const hold = () => {
+      if (!running) return;
+      const m = getComputedStyle(el).transform.match(/matrix.*\((.+)\)/);
+      const now = m ? parseFloat(m[1].split(",")[5]) || 0 : 0;
+      running.forEach((a) => { a.onfinish = null; a.cancel(); });
+      running = null;
+      // put() stretches what's above its place, so undo that first.
+      put(now >= 0 ? now : (120 * now) / (120 + now) / 0.55);
+    };
+    const play = (opts, done) => {
+      const path = springPath({ from: y, ...opts });
+      const timing = { duration: ((path.length - 1) * 1000) / 60, easing: "linear" };
+      // Its resting style first: what shows once the animation is over.
+      put(path[path.length - 1]);
+      running = [
+        el.animate(path.map((at) => ({ transform: `translateY(${stretch(at).toFixed(2)}px)` })), timing),
+        scrim.animate(path.map((at) => ({ opacity: dim(at) })), timing),
+      ];
+      running[0].onfinish = () => { running = null; done?.(); };
+      return timing.duration;
+    };
+
+    // Called by close(): returns how long the sheet takes to leave, so the
+    // window is taken away as it goes out of sight.
+    let fling = 0;
+    dismiss.exit.current = () => {
+      leaving = true;
+      if (still) return 0;
+      hold();
+      const h = height();
+      return play({ to: h * 1.12, velocity: Math.max(fling, 0), spring: SPRING.leave, until: h });
+    };
+
+    if (!still) {
+      put(height());
+      play({ to: 0 });
+    }
+
+    let start = null, dragging = false, samples = [];
     const onStart = (e) => {
-      if (done || e.touches.length !== 1) { start = null; return; }
-      stopSpring?.(); stopSpring = null;
+      if (leaving || e.touches.length !== 1) { start = null; return; }
       const t = e.touches[0];
-      start = { x: t.clientX, y: t.clientY, base: offset };
+      // Caught mid-flight: it stops under the finger and goes with it.
+      const caught = !!running;
+      hold();
+      start = { x: t.clientX, y: t.clientY, base: y, caught, top: !!e.target.closest?.(".nsc-modal-head, .nsc-grabber") };
       dragging = false;
       samples = [{ y: t.clientY, t: e.timeStamp }];
     };
     const onMove = (e) => {
-      if (!start || done) return;
+      if (!start || leaving) return;
       const t = e.touches[0];
       const dx = t.clientX - start.x, dy = t.clientY - start.y;
       if (!dragging) {
+        const scrolled = el.scrollTop > 0 && !start.top && !start.caught;
         // At the top, a downward move would only rubber-band the sheet's
         // own scroll. Claim it from the first move: iOS won't let a scroll
         // that has already started be cancelled.
-        if (el.scrollTop <= 0 && dy > 0 && e.cancelable) e.preventDefault();
+        if ((start.caught || (!scrolled && dy > 0)) && e.cancelable) e.preventDefault();
         // Take the gesture only from the top of the content, moving down;
         // a sideways drag (a slider, a long label) is left alone.
-        if (el.scrollTop > 0 || dy < 8 || Math.abs(dy) < Math.abs(dx) * 1.2) {
-          if (Math.abs(dx) > 10 || dy < -8 || el.scrollTop > 0) start = null;
+        if (!start.caught && (scrolled || dy < 8 || Math.abs(dy) < Math.abs(dx) * 1.2)) {
+          if (Math.abs(dx) > 10 || dy < -8 || scrolled) start = null;
           return;
         }
         dragging = true;
         start.y = t.clientY; // no jump by the slop distance
-        // An unfinished entrance would fight the finger: skip to its end
-        // (leaving the exit keyframes free to play later).
-        el.getAnimations?.().forEach((an) => { try { an.finish(); } catch {} });
+        const typing = document.activeElement;
+        if (typing && el.contains(typing) && typing.matches("input, textarea")) typing.blur();
       }
       e.preventDefault();
-      const raw = start.base + (t.clientY - start.y);
-      // Pulled up past its resting place, the sheet resists more the further it goes.
-      setY(raw >= 0 ? raw : -(1 - 1 / (1 + (-raw * 0.55) / 120)) * 120);
+      put(start.base + (t.clientY - start.y));
       samples.push({ y: t.clientY, t: e.timeStamp });
       while (samples.length > 2 && e.timeStamp - samples[0].t > 90) samples.shift();
     };
     const onEnd = (e) => {
       if (!start) return;
+      const was = start;
       start = null;
-      if (!dragging) return;
-      dragging = false;
-      const a = samples[0], b = samples[samples.length - 1];
-      const ms = Math.max(1, (b?.t ?? 0) - (a?.t ?? 0));
-      // Lifted after holding still: no fling left in it.
-      const stale = e.timeStamp - (b?.t ?? 0) > 80;
-      const v = stale ? 0 : ((b?.y ?? 0) - (a?.y ?? 0)) / ms; // px per ms
-      const h = el.offsetHeight;
-      if (offset > 0 && (v > 0.5 || offset > h / 3)) {
-        done = true;
-        setFlung(true);
-        // Leave at (at least) the finger's speed: the sheet keeps the
-        // momentum it was given instead of starting from rest.
-        const dist = h + 140 - offset;
-        const dur = Math.round(Math.max(110, Math.min(180, dist / Math.max(v, 1.6))));
-        el.style.transition = `transform ${dur}ms cubic-bezier(0.3, 0.7, 0.6, 1)`;
-        const bd = backdropRef.current;
-        if (bd) { bd.style.transition = `opacity ${dur + 40}ms ease-out`; bd.style.opacity = "0"; }
-        requestAnimationFrame(() => { el.style.transform = `translateY(${h + 140}px)`; });
-        closeRef.current();
+      if (!dragging) {
+        // Only a tap as it came in: carry on.
+        if (was.caught) play({ to: 0 });
         return;
       }
-      if (prefersReducedMotion()) { setY(0); return; }
-      stopSpring = springTo({ from: offset, to: 0, velocity: v * 1000, onUpdate: setY, onDone: () => { stopSpring = null; } });
+      dragging = false;
+      const a = samples[0], b = samples[samples.length - 1];
+      // Lifted after holding still: no fling left in it.
+      const held = e.timeStamp - b.t > 80;
+      const v = held ? 0 : ((b.y - a.y) / Math.max(1, b.t - a.t)) * 1000;
+      if (e.type === "touchend" && y > 0 && (v > 500 || (y > height() / 3 && v > -200))) {
+        fling = v;
+        live.current.close();
+        return;
+      }
+      if (still) { put(0); return; }
+      play({ to: 0, velocity: v });
     };
     el.addEventListener("touchstart", onStart, { passive: true });
     el.addEventListener("touchmove", onMove, { passive: false });
     el.addEventListener("touchend", onEnd);
     el.addEventListener("touchcancel", onEnd);
+
+    // The keyboard covers the page rather than resizing it, and a phone may
+    // slide the page up under it too: what's left below the visible part is
+    // what the sheet has to clear.
+    const vv = window.visualViewport;
+    const onKeyboard = () => {
+      if (vv.scale > 1.05) return;
+      const covered = Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop));
+      const up = covered > 80;
+      el.style.setProperty("--keyboard", up ? `${covered}px` : "0px");
+      el.classList.toggle("has-keyboard", up);
+      const field = document.activeElement;
+      if (up && field && el.contains(field)) field.scrollIntoView({ block: "nearest" });
+    };
+    vv?.addEventListener("resize", onKeyboard);
+    vv?.addEventListener("scroll", onKeyboard);
     return () => {
-      stopSpring?.();
+      dismiss.exit.current = null;
+      running?.forEach((an) => { an.onfinish = null; an.cancel(); });
       el.removeEventListener("touchstart", onStart);
       el.removeEventListener("touchmove", onMove);
       el.removeEventListener("touchend", onEnd);
       el.removeEventListener("touchcancel", onEnd);
+      vv?.removeEventListener("resize", onKeyboard);
+      vv?.removeEventListener("scroll", onKeyboard);
     };
   }, []);
-  return flung;
 }
 
 /* ModalHead — small label, title, optional lines under it, and a close
    button, as every modal opens. */
 function ModalHead({ eyebrow, title, onClose, children }) {
   return (
-    <div style={{ display: "flex", alignItems: eyebrow || children ? "flex-start" : "center", justifyContent: "space-between", gap: 12, marginBottom: 18 }}>
+    <div className="nsc-modal-head" style={{ alignItems: eyebrow || children ? "flex-start" : "center" }}>
       <div style={{ minWidth: 0 }}>
         {eyebrow && <div className="label">{eyebrow}</div>}
         <div className="nsc-h" style={{ fontSize: 26, fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.2, marginTop: eyebrow ? 3 : 0 }}>{title}</div>
@@ -1189,7 +1251,8 @@ function sanitizeDecimal(v) {
    - attach `ref` to the dialog container for initial focus + Tab focus-trap
    - call `close()` from the backdrop/close buttons; it plays the exit animation
      (toggling `closing`) and then unmounts via onClose after MODAL_EXIT_MS
-     (immediately when reduced-motion is on)
+     (immediately when reduced-motion is on). A sheet moves itself: it sets
+     `exit`, which starts it leaving and says how long that takes
    Focus is always restored to the opener on unmount.
    Modals can stack (Reconcile opens over a snapshot's detail), so only the
    topmost one handles keys. Otherwise one Escape closes both, and the two
@@ -1258,6 +1321,7 @@ function useModalDismiss(onClose) {
   const [closing, setClosing] = useStateC(false);
   const closingRef = useRefC(false);
   const layerRef = useRefC(null);
+  const exit = useRefC(null);
 
   const close = () => {
     if (closingRef.current) return;
@@ -1269,7 +1333,7 @@ function useModalDismiss(onClose) {
     const finish = () => left.then(() => cbRef.current?.());
     if (prefersReducedMotion()) { finish(); return; }
     setClosing(true);
-    setTimeout(finish, MODAL_EXIT_MS);
+    setTimeout(finish, exit.current ? exit.current() : MODAL_EXIT_MS);
   };
   const closeRef = useRefC(close);
   closeRef.current = close;
@@ -1288,7 +1352,8 @@ function useModalDismiss(onClose) {
     };
     if (dialogRef.current) {
       const f = focusables();
-      (f[0] || dialogRef.current).focus?.();
+      // Without scrolling to it: a sheet is still below the screen here.
+      (f[0] || dialogRef.current).focus?.({ preventScroll: true });
     }
     const onKey = (e) => {
       if (modalStack[modalStack.length - 1] !== token) return;
@@ -1318,14 +1383,14 @@ function useModalDismiss(onClose) {
   }, []);
   // closingRef flips in the same tap as close(), so a modal can freeze its
   // content for the exit before the state update lands.
-  return { ref: dialogRef, closing: closing || closingRef.current, close };
+  return { ref: dialogRef, closing: closing || closingRef.current, close, exit };
 }
 
 Object.assign(window, {
   Card, ScreenTitle, Cents, SectionHead, Row, Sub, SegToggle,
   iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
   ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
-  AnimatedNumber, SPRING, springTo, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
+  AnimatedNumber, SPRING, springPath, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
   openBackLayer, closeBackLayer, stepDay,
   prefersReducedMotion, Collapse, showToast, ToastHost,
   askConfirm, ConfirmHost, DutySummary, totalLabel, netApplies, SaveRow, AppFooter, useJfbLogo, JfbLogo,

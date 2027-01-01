@@ -1470,32 +1470,6 @@ button:focus-visible {
 }
 /* A sheet slides up from below the screen edge and settles with a small
    bounce; its opacity has its own quick fade (the spring would overshoot it). */
-@keyframes nscSheetIn {
-  from {
-    transform: translateY(calc(100% + 120px));
-  }
-  to {
-    transform: translateY(0);
-  }
-}
-@keyframes nscSheetFade {
-  from {
-    opacity: 0.4;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@keyframes nscSheetOut {
-  from {
-    transform: translateY(0);
-    opacity: 1;
-  }
-  to {
-    transform: translateY(24px);
-    opacity: 0;
-  }
-}
 @keyframes nscCenterIn {
   from {
     transform: translateY(8px) scale(0.97);
@@ -1546,12 +1520,19 @@ button:focus-visible {
   align-items: flex-end;
   padding: 0;
 }
-/* Dialogs whose height changes as you use them (Settings tabs, Auto-fill
-   patterns) hang from a fixed top instead of re-centring, so their tabs
-   don't jump out from under the finger. */
-.nsc-backdrop.is-top {
-  align-items: flex-start;
-  padding-top: calc(var(--safe-top) + max(16px, 5vh));
+/* A sheet moves itself (useSheet in components.jsx), and the dimmed page
+   behind it follows its height, on a layer of its own: fading the backdrop
+   would fade the sheet with it. */
+.nsc-backdrop.is-bottom,
+.nsc-backdrop.is-bottom.is-closing {
+  background: none;
+  animation: none;
+}
+.nsc-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
 }
 .nsc-modal {
   --modal-pad: 20px;
@@ -1569,45 +1550,46 @@ button:focus-visible {
   overflow-y: auto;
   overscroll-behavior: contain;
 }
-.nsc-backdrop.is-top .nsc-center {
-  max-height: calc(
-    100vh - max(16px, 5vh) - 16px - var(--safe-top) - var(--safe-bottom)
-  );
-  max-height: calc(
-    100dvh - max(16px, 5vh) - 16px - var(--safe-top) - var(--safe-bottom)
-  );
-  transform-origin: 50% 0;
-}
 .nsc-backdrop.is-closing {
   animation: nscFadeOut 0.18s ease-in forwards;
 }
-.nsc-modal.nsc-sheet {
-  animation:
-    nscSheetIn var(--glide),
-    nscSheetFade 0.2s ease-out;
-}
-.nsc-modal.nsc-sheet.is-closing {
-  animation: nscSheetOut 0.18s ease-in forwards;
-}
-/* Pull a sheet down by its top to close it (useSheetDrag). Once flung, it
-   leaves on its own flight and the backdrop fades from where the drag left
-   it, so the usual exit keyframes stand aside. */
+/* The handle, and the title under it, stay at the top while a sheet
+   scrolls, so closing it (or pulling it down by them) is always in reach. */
 .nsc-grabber {
+  /* A sticky offset counts from inside the sheet's own padding. */
+  position: sticky;
+  top: -12px;
+  z-index: 4;
   display: block;
   width: 36px;
   height: 5px;
   border-radius: 3px;
-  margin: -8px auto 10px;
-  background: var(--ink-faint);
-  opacity: 0.45;
+  margin: -12px auto 7px;
+  background: var(--ring);
+  pointer-events: none;
 }
-.nsc-modal.is-flung.is-closing,
-.nsc-backdrop.is-flung.is-closing {
-  animation: none;
+.nsc-modal-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.nsc-sheet .nsc-modal-head {
+  position: sticky;
+  top: -20px;
+  z-index: 3;
+  margin: -20px calc(-1 * var(--modal-pad)) 10px;
+  padding: 24px var(--modal-pad) 8px;
+  border-radius: 32px 32px 0 0;
+  background: var(--bg-1);
+  /* What scrolls under it fades out rather than being cut. */
+  box-shadow: 0 4px 6px -1px var(--bg-1);
 }
 /* A bottom sheet runs to the screen's bottom edge (over the tab bar, clear
    of the home indicator) and scrolls inside when it's tall. */
 .nsc-modal.nsc-sheet {
+  /* Above its scrim. */
+  position: relative;
   --sheet-foot: calc(var(--modal-pad) + var(--safe-bottom));
   border-radius: 32px 32px 0 0;
   /* The sheet's own colour carries on under it, so there's no gap at the
@@ -1615,11 +1597,31 @@ button:focus-visible {
   box-shadow:
     0 60px 0 var(--bg-1),
     var(--shadow);
+  padding-top: 20px;
   padding-bottom: var(--sheet-foot);
-  max-height: calc(100vh - 24px - var(--safe-top));
-  max-height: calc(100dvh - 24px - var(--safe-top));
+  /* --keyboard: how much of the screen the on-screen keyboard covers
+     (useSheet). The sheet stands on it, and is shorter by as much. */
+  --sheet-max: calc(100vh - 24px - var(--safe-top) - var(--keyboard, 0px));
+  --sheet-max: calc(100dvh - 24px - var(--safe-top) - var(--keyboard, 0px));
+  max-height: var(--sheet-max);
+  margin-bottom: var(--keyboard, 0px);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+.nsc-modal.nsc-sheet.is-tall {
+  height: min(var(--sheet-max), 780px);
+  display: flex;
+  flex-direction: column;
+}
+.is-tall > * {
+  flex-shrink: 0;
+}
+/* At the foot of the sheet even when there's little above them. */
+.is-tall > .nsc-sheet-actions {
+  margin-top: auto;
+}
+.nsc-modal.nsc-sheet.has-keyboard {
+  --sheet-foot: var(--modal-pad);
 }
 /* A dialog's buttons, pinned to its foot while the rows above scroll under
    them (the day editor with every shift open, or the pay slip check, is

@@ -418,7 +418,7 @@ function CloudModal({ cloud, onClose }) {
   const link = { ...linkBtn(14), padding: "13px 4px", margin: "-5px 0" };
 
   return (
-    <ModalFrame dismiss={dismiss} top maxWidth={440} label={title}>
+    <ModalFrame dismiss={dismiss} sheet maxWidth={480} label={title}>
       <ModalHead title={title} onClose={dismiss.close} />
 
       {view === "account" && (
