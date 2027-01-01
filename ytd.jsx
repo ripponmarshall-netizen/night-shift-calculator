@@ -105,7 +105,7 @@ function YearFig({ label, value, sub }) {
   return (
     <div className="nsc-tile" style={{ padding: "13px 14px" }}>
       <div className="label">{label}</div>
-      <div className="mono" style={{ fontSize: "clamp(19px, 6vw, 24px)", fontWeight: 400, letterSpacing: "-0.035em", marginTop: 6, whiteSpace: "nowrap" }}>{value}</div>
+      <div className="mono nsc-figure" style={{ fontSize: "clamp(19px, 6vw, 24px)", marginTop: 6, whiteSpace: "nowrap" }}>{value}</div>
       <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>{sub}</div>
     </div>
   );

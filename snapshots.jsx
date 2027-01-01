@@ -53,7 +53,7 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
               <div style={{ display: "flex", alignItems: "flex-end", justifyContent: "space-between", flexWrap: "wrap", gap: "8px 12px", marginBottom: 14 }}>
                 <div>
                   <div className="label">{trendAt == null ? "Latest" : latest.period}</div>
-                  <div style={{ fontSize: 30, fontWeight: 350, letterSpacing: "-0.045em", lineHeight: 1.1, marginTop: 5 }}>
+                  <div className="nsc-figure" style={{ fontSize: 30, lineHeight: 1.1, marginTop: 5 }}>
                     <AnimatedNumber value={g(latest)} format={fmt} still={trendAt != null} />
                   </div>
                   {/* The counting number is too chatty to announce; read the settled value instead. */}
