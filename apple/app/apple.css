@@ -292,3 +292,5 @@ html.in-phone, html.in-phone body[data-theme] { --safe-top: 52px; --safe-bottom:
 .fake-foot { position: fixed; z-index: 2000; left: 50%; bottom: 8px; width: 139px; height: 5px; margin-left: -69px; border-radius: 3px; background: var(--ink); pointer-events: none; }
 html[data-look] .total-chip > span { white-space: nowrap; }
 @media (max-width: 350px) { html[data-look] .total-chip { padding: 6px 12px !important; gap: 6px !important; } }
+html.is-framed { scrollbar-width: none; }
+html.is-framed::-webkit-scrollbar { display: none; }

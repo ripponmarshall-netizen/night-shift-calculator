@@ -97,6 +97,7 @@
     if (to === "settings") press('.nsc-header-row > button[aria-label="Settings"]')();
   }
 
+  if (parent !== window) root.classList.add("is-framed");
   const say = () => parent !== window && parent.postMessage({ nsc: "ready" }, "*");
   const wait = setInterval(() => { if (q(".ap-title")) { clearInterval(wait); say(); } }, 80);
   addEventListener("message", (e) => {
