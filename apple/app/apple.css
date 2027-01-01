@@ -17,7 +17,7 @@ html[data-look] body[data-theme] {
   --glass-drop: 0 10px 30px -8px rgba(0, 0, 0, 0.22);
   --pick: rgba(120, 120, 128, 0.2);
   --knob: #fff;
-  --ring: rgba(120, 120, 128, 0.5);
+  --ring: #8e8e93;
 }
 html[data-look] body { font-family: var(--sys); }
 
@@ -177,6 +177,8 @@ html[data-look] .nsc-total { font-family: var(--round); font-weight: 700; letter
 html[data-look] .nsc-total.is-wide { font-size: clamp(35px, 11vw, 46px); }
 html[data-look] .nsc-tile-value, html[data-look] .nsc-tile > .mono { font-family: var(--round); font-weight: 700 !important; letter-spacing: -0.03em !important; }
 
+html[data-look] [style*="font-weight: 350"], html[data-look] [style*="font-weight: 400"][style*="font-size: 26px"]:not(.nsc-h), html[data-look] [style*="font-weight: 400"][style*="clamp(19px"] { font-family: var(--round); font-weight: 700 !important; letter-spacing: -0.03em !important; }
+
 /* Seven days as one strip, the picked day in a circle. */
 html[data-look] .nsc-up { margin-bottom: 14px; }
 html[data-look] .nsc-up-week { padding: 10px 6px 9px; background: var(--bg-1); border-radius: var(--r-card); gap: 5px; }
@@ -195,7 +197,7 @@ html[data-look] .nsc-up-num > i { top: 8px; right: -7px; }
 html[data-look] .nsc-up-mark { margin-top: 3px; }
 
 /* What's coming up as one grouped list. */
-html[data-look] .nsc-up-list { gap: 0; margin-top: 12px; padding: 4px 0; background: var(--bg-1); border-radius: var(--r-card); overflow: hidden; }
+html[data-look] .nsc-up-list { grid-template-columns: minmax(0, 1fr); gap: 0; margin-top: 12px; padding: 4px 0; background: var(--bg-1); border-radius: var(--r-card); overflow: hidden; }
 html[data-look] .nsc-up-row { display: block; position: relative; }
 html[data-look] .nsc-up-row + .nsc-up-row::before { content: ""; position: absolute; z-index: 1; top: 0; left: 62px; right: 16px; height: 0.5px; background: var(--line); }
 html[data-look] .nsc-up-time { display: none; }
@@ -248,6 +250,14 @@ html[data-look] .nsc-sheet.is-tall button:has(> .nsc-disc) > .nsc-disc { backgro
 html[data-look] .nsc-sheet.is-tall button:has(> .nsc-disc):first-of-type { border-radius: 24px 24px 0 0; }
 html[data-look] .nsc-sheet.is-tall button:has(> .nsc-disc):last-of-type { border-radius: 0 0 24px 24px; border-bottom: 0 !important; }
 html[data-look] .nsc-sheet.is-tall button:has(> .nsc-disc):only-of-type { border-radius: 24px; margin-bottom: 14px; }
+
+html[data-look] .nsc-grabber { background: rgba(120, 120, 128, 0.45); }
+@media (max-width: 350px) {
+  html[data-look] .nsc-backdrop.is-bottom:has(> .nsc-sheet:not(.is-tall)) { padding: 0 4px 4px; }
+  html[data-look] .nsc-sheet-actions { gap: 6px; }
+  html[data-look] .nsc-sheet-actions button { padding-inline: 13px !important; }
+  html[data-look] .nsc-up-foot { padding-left: 0; }
+}
 
 /* ===== the full version: also everything I'd leave out ===== */
 /* Blue for anything tappable, though blue already means a 3PM shift here. */
