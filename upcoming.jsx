@@ -159,7 +159,7 @@ function UpcomingRow({ id, row, now, today, lead, onOpen }) {
         <span className={"nsc-disc" + (away ? "" : " is-solid")} style={{ color: away ? "var(--ink-faint)" : look.color }}><LineIcon name={SHIFT_ICON[s.k]} /></span>
         <span className="nsc-up-what">
           <span className="nsc-up-when">{when}</span>
-          <span className="nsc-up-sub">{s.k === "sd" ? "Straight Day" : look.label} to {end} · {fmtHM(s.hours)}</span>
+          <span className="nsc-up-sub">{s.k === "sd" ? "Straight Day" : look.label} to {end} · <span style={{ whiteSpace: "nowrap" }}>{fmtHM(s.hours)}</span></span>
         </span>
         {!lead && tags.length > 0 && <span className="nsc-up-tags">{tags}</span>}
         <span aria-hidden className="nsc-row-go"><ChevronIcon size={13} /></span>

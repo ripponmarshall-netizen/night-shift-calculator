@@ -1005,14 +1005,18 @@ pre.mono {
   text-align: left;
   cursor: pointer;
 }
-/* A row's arrow, level with its first two lines. */
+/* A row's arrow. On the leading row it stays level with the first two lines,
+   and the line under them runs the full width. */
 .nsc-row-go {
   position: absolute;
-  top: 24px;
+  top: calc(50% - 7px);
   right: 14px;
   display: inline-flex;
   color: var(--ink-faint);
   opacity: 0.7;
+}
+.is-lead .nsc-row-go {
+  top: 24px;
 }
 .nsc-up-what {
   flex: 1;
@@ -1047,7 +1051,8 @@ pre.mono {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  flex-basis: 100%;
+  flex: 1 0 calc(100% + 18px);
+  margin-right: -18px;
   padding-left: 46px;
 }
 .nsc-up-foot > .nsc-up-tags {

@@ -245,7 +245,7 @@ function SnapRow({ snap, delta, onOpen, onDelete }) {
             </div>
           )}
         </div>
-        <span aria-hidden className="nsc-row-go" style={{ top: "calc(50% - 7px)", right: 2 }}><ChevronIcon size={13} /></span>
+        <span aria-hidden className="nsc-row-go" style={{ right: 2 }}><ChevronIcon size={13} /></span>
       </button>
       </SwipeRow>
     </div>
