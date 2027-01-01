@@ -626,6 +626,14 @@ function App() {
       () => { setPeriodAnchor(ymd(shiftPeriod(period, d).start)); if (typeof then === "function") then(); },
       settleEntrances,
     ),
+    // A page dragged to another period has landed (PeriodPager): the rest of
+    // the screen changes with it, settled, before the next frame.
+    landPeriod: (d) => {
+      setPeriodAnchor(ymd(shiftPeriod(period, d).start));
+      queueMicrotask(settleEntrances);
+    },
+    // What a period comes to, for the page coming in beside this one.
+    totalsOf: (p) => aggregate(entries, p, mode, basicDistance, counts, basePay, { ...ratesAt(p, ratesHistory, rates), otUnit }, rotations),
     // Upcoming's days can be in the next pay period: put it on screen.
     showPeriod: (key) => setPeriodAnchor(key),
     // The floating total, back to the pay card it stands in for.
@@ -677,6 +685,8 @@ function App() {
           onOpenDay={h.openDay}
           onQuickAdd={h.quickAdd}
           onShiftPeriod={h.shiftPeriod}
+          onLandPeriod={h.landPeriod}
+          totalsOf={h.totalsOf}
           onShowPeriod={h.showPeriod}
           onApply={h.apply}
           onAutofill={h.autofill}

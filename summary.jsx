@@ -3,16 +3,11 @@
    and a line marked ƒ shows how it was worked out. */
 const { useState: useStateS, useRef: useRefS, useEffect: useEffectS } = React;
 
-function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveStatus, onShiftPeriod, onSaveSnapshot, onCopyShare, onHeroVisible, onAddPay, onReviewRoster }) {
+function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveStatus, onShiftPeriod, onLandPeriod, totalsOf, onSaveSnapshot, onCopyShare, onHeroVisible, onAddPay, onReviewRoster }) {
   const [openSec, setOpenSec] = useStateS(null);
   const [math, setMath] = useStateS(null);
   const [showNet, setShowNet] = useStateS(false);
   const [part, setPart] = useStateS(null);
-  const est = totals.grand;
-  const taxBreak = estimateNet(totals, tax);
-  const net = taxBreak.net;
-  const hasNet = netApplies(totals, tax);
-  const noBasic = !(Number(totals.monthlyBasic) > 0);
 
   // unit "h" shows the result as hours (in the unit overtime is counted
   // in); money otherwise.
@@ -44,61 +39,72 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
   const extra = totals.extraShifts || 0;
   // Time worked on after a Straight Day ended (older saves have none).
   const sdOt = Number(totals.sdOtHours) || 0;
-  // Swipe the period and its total sideways to step to the next or last.
-  const swipeRef = useSwipePeriod(onShiftPeriod);
+  // The period and what it comes to: this one, and (t, for p) the one coming
+  // in beside it as the card is dragged.
+  const head = (p, t, live) => {
+    const taxBreak = estimateNet(t, tax);
+    const net = taxBreak.net;
+    const hasNet = netApplies(t, tax);
+    const noBasic = !(Number(t.monthlyBasic) > 0);
+    return (
+      <>
+        <PeriodNav period={p} onShift={onShiftPeriod} />
+
+        <div ref={live ? heroRef : undefined} className="nsc-hero">
+          <div className="label">{totalLabel(t)}</div>
+          {/* Scales down on narrow phones, so a six-figure total stays inside the card. */}
+          <div className="nsc-total" style={{ marginTop: 10 }}>
+            <AnimatedNumber value={t.grand} format={fmt} cents />
+          </div>
+          {hasNet && (
+            <button onClick={() => setShowNet((v) => !v)} aria-expanded={showNet} className="nsc-fold-btn" style={{
+              display: "inline-flex", alignItems: "center", gap: 7, margin: "0 0 -10px", padding: "13px 0",
+              background: "transparent", border: "none", color: "var(--ink-dim)", fontSize: 15, cursor: "pointer", fontFamily: "inherit",
+            }}>
+              <span>About <span className="mono" style={{ color: "var(--ink)", fontWeight: 500 }}>{fmt(net)}</span> after tax</span>
+              <FoldChevron open={showNet} size={10} />
+            </button>
+          )}
+          {noBasic && (
+            <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 10, lineHeight: 1.45 }}>
+              Base pay, overtime and tax aren't included.{" "}
+              <button onClick={onAddPay} style={{ ...linkBtn(), color: "var(--ink)", fontWeight: 500 }}>Add your monthly pay</button>
+            </div>
+          )}
+          {t.grand > 0 && (
+            <div style={{ marginTop: 22 }}>
+              <SplitBar totals={t} focus={live ? part : null} onFocusPart={setPart} />
+            </div>
+          )}
+          <Collapse open={showNet && hasNet}>
+            <div className="nsc-panel" style={{ marginTop: 18, paddingBottom: 14 }}>
+              <div className="label" style={{ marginBottom: 6 }}>Estimated deductions</div>
+              {taxBreak.lines.map((l, i) => (
+                <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", fontSize: 14 }}>
+                  <span style={{ color: "var(--ink-dim)" }}>{l.label} {l.note && <span style={{ color: "var(--ink-faint)" }}>· {l.note}</span>}</span>
+                  <span className="mono" style={{ color: "var(--ink)" }}>− {fmt(l.value)}</span>
+                </div>
+              ))}
+              <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0", borderTop: "1px solid var(--line-soft)", marginTop: 6 }}>
+                <span style={{ fontSize: 14, fontWeight: 500 }}>Estimated net</span>
+                <span className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{fmt(net)}</span>
+              </div>
+              <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 10, lineHeight: 1.5 }}>
+                Meal and taxi ({fmt(taxBreak.exempt)}) are tax-free, so deductions are on {fmt(taxBreak.taxable)}. JM brackets: NIS, NHT, Education Tax, PAYE. Verify in Settings.
+              </div>
+            </div>
+          </Collapse>
+        </div>
+      </>
+    );
+  };
 
   return (
     // Scrolled to from the floating total: lands below the sticky header.
     <Card id="pay-section" tone="sage" style={{ scrollMarginTop: "calc(var(--safe-top) + 72px)" }}>
-      <div ref={swipeRef} className="nsc-swipe">
-      <PeriodNav period={period} onShift={onShiftPeriod} />
-
-      <div ref={heroRef} className="nsc-hero">
-        <div className="label">{totalLabel(totals)}</div>
-        {/* Scales down on narrow phones, so a six-figure total stays inside the card. */}
-        <div className="nsc-total" style={{ marginTop: 10 }}>
-          <AnimatedNumber value={est} format={fmt} cents />
-        </div>
-        {hasNet && (
-          <button onClick={() => setShowNet((v) => !v)} aria-expanded={showNet} className="nsc-fold-btn" style={{
-            display: "inline-flex", alignItems: "center", gap: 7, margin: "0 0 -10px", padding: "13px 0",
-            background: "transparent", border: "none", color: "var(--ink-dim)", fontSize: 15, cursor: "pointer", fontFamily: "inherit",
-          }}>
-            <span>About <span className="mono" style={{ color: "var(--ink)", fontWeight: 500 }}>{fmt(net)}</span> after tax</span>
-            <FoldChevron open={showNet} size={10} />
-          </button>
-        )}
-        {noBasic && (
-          <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 10, lineHeight: 1.45 }}>
-            Base pay, overtime and tax aren't included.{" "}
-            <button onClick={onAddPay} style={{ ...linkBtn(), color: "var(--ink)", fontWeight: 500 }}>Add your monthly pay</button>
-          </div>
-        )}
-        {est > 0 && (
-          <div style={{ marginTop: 22 }}>
-            <SplitBar totals={totals} focus={part} onFocusPart={setPart} />
-          </div>
-        )}
-        <Collapse open={showNet && hasNet}>
-          <div className="nsc-panel" style={{ marginTop: 18, paddingBottom: 14 }}>
-            <div className="label" style={{ marginBottom: 6 }}>Estimated deductions</div>
-            {taxBreak.lines.map((l, i) => (
-              <div key={i} style={{ display: "flex", justifyContent: "space-between", gap: 10, padding: "5px 0", fontSize: 14 }}>
-                <span style={{ color: "var(--ink-dim)" }}>{l.label} {l.note && <span style={{ color: "var(--ink-faint)" }}>· {l.note}</span>}</span>
-                <span className="mono" style={{ color: "var(--ink)" }}>− {fmt(l.value)}</span>
-              </div>
-            ))}
-            <div style={{ display: "flex", justifyContent: "space-between", padding: "8px 0 0", borderTop: "1px solid var(--line-soft)", marginTop: 6 }}>
-              <span style={{ fontSize: 14, fontWeight: 500 }}>Estimated net</span>
-              <span className="mono" style={{ fontSize: 15, fontWeight: 600 }}>{fmt(net)}</span>
-            </div>
-            <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 10, lineHeight: 1.5 }}>
-              Meal and taxi ({fmt(taxBreak.exempt)}) are tax-free, so deductions are on {fmt(taxBreak.taxable)}. JM brackets: NIS, NHT, Education Tax, PAYE. Verify in Settings.
-            </div>
-          </div>
-        </Collapse>
-      </div>
-      </div>
+      <PeriodPager swipe onShift={onShiftPeriod} onLand={onLandPeriod} near={(dir) => { const p = shiftPeriod(period, dir); return head(p, totalsOf(p)); }}>
+        {head(period, totals, true)}
+      </PeriodPager>
 
       <div onPointerLeave={() => setPart(null)}>
         <div className="nsc-tiles is-money" style={{ "--n": Math.max(...[totals.allowanceSubtotal, totals.baseSubtotal, totals.extraSubtotal].map((v) => fmt(v).length)) }}>

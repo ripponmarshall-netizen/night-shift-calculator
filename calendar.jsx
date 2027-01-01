@@ -3,8 +3,11 @@
 /* compact: the Watch screens' version — just the grid and legend; tap a day
    to edit it. The full version is Home's "Your shifts" card: it folds shut
    to one line (open / onToggle) and adds Auto-fill, Templates, Setup,
-   long-press copy and the period's rotation and holidays. */
-function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highlight, onAutofill, onTemplates, onSetup, clipboard, copyDay, pasteDay, cancelCopy, rotationAnchor, onClearRotation, compact, open = true, onToggle }) {
+   long-press copy and the period's rotation and holidays, and on an iPhone
+   its days can be dragged to the next or last period (PeriodPager).
+   page: just the days as the full version draws them, for the period coming
+   in beside it. */
+function Calendar({ page, onLandPeriod, totalsOf, period, entries, mode, onOpenDay, onQuickAdd, totals, highlight, onAutofill, onTemplates, onSetup, clipboard, copyDay, pasteDay, cancelCopy, rotationAnchor, onClearRotation, compact, open = true, onToggle }) {
   // Counts each time the calendar opens (not when it shuts), so the days
   // cascade in again as it opens but stay in place while it folds away.
   const [opens, setOpens] = React.useState(0);
@@ -159,7 +162,11 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
     </>
   );
 
-  if (compact) return grid;
+  if (compact || page) return grid;
+  const near = (dir) => {
+    const p = shiftPeriod(period, dir);
+    return <Calendar page period={p} entries={entries} mode={mode} totals={totalsOf(p)} rotationAnchor={rotationAnchor} />;
+  };
 
   const tool = { ...ghostBtn(), padding: "12px 6px", fontSize: "clamp(12.5px, 3.5vw, 14px)", display: "inline-flex", alignItems: "center", justifyContent: "center", gap: 7, whiteSpace: "nowrap", minWidth: 0 };
   const extra = stats.extra;
@@ -230,7 +237,7 @@ function Calendar({ period, entries, mode, onOpenDay, onQuickAdd, totals, highli
 
       {/* Keyed by the openings, so the days cascade in again each time the
           calendar opens instead of appearing all at once. */}
-      <div key={opens}>{grid}</div>
+      <PeriodPager key={opens} pad={0} onLand={onLandPeriod} near={near}>{grid}</PeriodPager>
 
       {hasRotationIn(rotationAnchor, period) && (
         <div style={{ display: "flex", alignItems: "baseline", gap: 12, margin: "0 20px", padding: "14px 0", borderTop: "1px solid var(--line-soft)", fontSize: 13, lineHeight: 1.5, color: "var(--ink-dim)" }}>

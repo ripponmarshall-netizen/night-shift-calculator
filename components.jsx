@@ -338,6 +338,162 @@ function useSwipePeriod(onShift) {
   return ref;
 }
 
+/* PeriodPager — the pay period as a page you can drag (iPhone). Its contents
+   follow the finger exactly, with the next or last period coming in beside
+   them, and on release go where the finger was heading: a flick turns the
+   page, a slow drag turns it past half way. It can be caught again while it
+   slides. The period only changes once the page has landed, so nothing is
+   worked out twice mid-drag and no total changes under the finger.
+   near(dir): what to draw for the period either side (drawn only once a drag
+   starts). onLand(dir): the page landed there. pad: the card's padding, which
+   the pages slide through, edge to edge.
+   Elsewhere it's the damped swipe (useSwipePeriod) where swipe is set, and
+   nothing otherwise: the pager is only as good as the phone is smooth, and
+   it has only been judged on an iPhone. */
+function PeriodPager({ near, onLand, onShift, swipe, pad = 20, children }) {
+  const pages = IOS_TOUCH;
+  const rootRef = useRefC(null);
+  const trackRef = useRefC(null);
+  const [on, setOn] = useStateC(false);
+  const land = useRefC(onLand);
+  land.current = onLand;
+  const swipeRef = useSwipePeriod(onShift);
+  useEffectC(() => {
+    const root = rootRef.current, track = trackRef.current;
+    if (!pages || !root) return;
+    // x: how far the page is from its place. run: the animations moving it.
+    let x = 0, run = null, s = null, open = false, swallow = false;
+    const put = (v) => {
+      x = v;
+      track.style.transform = v ? `translate3d(${v}px, 0, 0)` : "";
+    };
+    const show = (v) => {
+      if (open === v) return;
+      open = v;
+      ReactDOM.flushSync(() => setOn(v));
+    };
+    const stop = () => {
+      if (!run) return;
+      const now = new DOMMatrix(getComputedStyle(track).transform).m41;
+      run.forEach((a) => { a.onfinish = null; a.cancel(); });
+      run = null;
+      put(now);
+    };
+    const arrive = (dir) => {
+      run = null;
+      if (!dir) { put(0); show(false); return; }
+      const was = root.getBoundingClientRect().top;
+      const doc = document.documentElement;
+      // The page that slid in already shows the new figures.
+      doc.dataset.vt = "pager";
+      open = false;
+      ReactDOM.flushSync(() => { setOn(false); land.current(dir); });
+      delete doc.dataset.vt;
+      put(0);
+      root.getAnimations({ subtree: true }).forEach((a) => { try { a.finish(); } catch { /* endless */ } });
+      // A card coming or going above it (an empty period's offer to fill it)
+      // doesn't move it on the screen.
+      const moved = root.getBoundingClientRect().top - was;
+      if (Math.abs(moved) > 1) window.scrollBy(0, moved);
+    };
+    const go = (dir, velocity) => {
+      const to = -dir * root.offsetWidth;
+      if (prefersReducedMotion() || !track.animate || Math.abs(to - x) < 1) { arrive(dir); return; }
+      let path = springPath({ from: x, to, velocity, spring: SPRING.calm });
+      const end = path.findIndex((p) => Math.abs(p - to) < 1);
+      if (end > 0) path = [...path.slice(0, end), to];
+      const timing = { duration: ((path.length - 1) * 1000) / 60, easing: "linear" };
+      put(to);
+      run = [track.animate(path.map((p) => ({ transform: `translate3d(${p.toFixed(2)}px, 0, 0)` })), timing)];
+      // A period with more or fewer lines: the card grows or shrinks as it
+      // comes in.
+      const page = dir && track.querySelector(dir > 0 ? ".is-next" : ".is-prev");
+      if (page && page.offsetHeight !== track.offsetHeight) {
+        run.push(root.animate([{ height: `${track.offsetHeight}px` }, { height: `${page.offsetHeight}px` }], { ...timing, easing: "ease-out", fill: "forwards" }));
+      }
+      const all = run;
+      run[0].onfinish = () => {
+        arrive(dir);
+        all.forEach((a) => a.cancel());
+      };
+    };
+    const down = (e) => {
+      swallow = false;
+      if (s || e.pointerType === "mouse" || !e.isPrimary) return;
+      if (run) {
+        // Caught mid-slide.
+        stop();
+        s = { id: e.pointerId, x: e.clientX, y: e.clientY, base: x, axis: "x", trail: [{ x: e.clientX, t: e.timeStamp }] };
+        return;
+      }
+      // The first few points at each side are the phone's own back gesture.
+      if (e.clientX < 24 || e.clientX > window.innerWidth - 24) return;
+      if (e.target.closest?.("input, textarea, select, [data-noswipe]")) return;
+      s = { id: e.pointerId, x: e.clientX, y: e.clientY, base: 0, axis: null, trail: [] };
+    };
+    const move = (e) => {
+      if (!s || e.pointerId !== s.id) return;
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (!s.axis) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) <= Math.abs(dy) * 1.2) { s = null; return; }
+        s.axis = "x";
+        s.x = e.clientX; // no jump by the slop distance
+        try { root.setPointerCapture(e.pointerId); } catch { /* already released */ }
+        show(true);
+        return;
+      }
+      const w = root.offsetWidth;
+      put(Math.max(-w, Math.min(w, s.base + e.clientX - s.x)));
+      s.trail.push({ x: e.clientX, t: e.timeStamp });
+      while (s.trail.length > 2 && e.timeStamp - s.trail[0].t > 90) s.trail.shift();
+    };
+    const up = (e) => {
+      if (!s || e.pointerId !== s.id) return;
+      const { axis, trail } = s;
+      s = null;
+      if (axis !== "x") return;
+      swallow = true;
+      const a = trail[0], b = trail[trail.length - 1];
+      const v = !a || a === b || e.timeStamp - b.t > 80 ? 0 : (b.x - a.x) / Math.max(1, b.t - a.t);
+      // Which way it was pulled, and whether the finger was still going there.
+      const side = x < 0 ? 1 : -1, on = -v * side;
+      const turn = e.type === "pointerup" && x !== 0 && (on > 0.3 || (on > -0.3 && Math.abs(x) > root.offsetWidth / 2));
+      go(turn ? side : 0, v * 1000);
+    };
+    // The tap that ends a drag doesn't also press a button.
+    const click = (e) => {
+      if (!swallow) return;
+      swallow = false;
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    root.addEventListener("pointerdown", down);
+    root.addEventListener("pointermove", move);
+    root.addEventListener("pointerup", up);
+    root.addEventListener("pointercancel", up);
+    root.addEventListener("click", click, true);
+    return () => {
+      run?.forEach((a) => { a.onfinish = null; a.cancel(); });
+      root.removeEventListener("pointerdown", down);
+      root.removeEventListener("pointermove", move);
+      root.removeEventListener("pointerup", up);
+      root.removeEventListener("pointercancel", up);
+      root.removeEventListener("click", click, true);
+    };
+  }, []);
+  if (!pages) return <div ref={swipe ? swipeRef : undefined} className={swipe ? "nsc-swipe" : undefined}>{children}</div>;
+  return (
+    <div ref={rootRef} className={"nsc-swipe nsc-pager" + (on ? " is-on" : "")} style={{ "--pad": `${pad}px` }}>
+      <div ref={trackRef} className="nsc-pager-track">
+        {on && <div className="nsc-pager-near is-prev" aria-hidden="true" inert="">{near(-1)}</div>}
+        {children}
+        {on && <div className="nsc-pager-near is-next" aria-hidden="true" inert="">{near(1)}</div>}
+      </div>
+    </div>
+  );
+}
+
 /* usePauseCommit — for fields whose value feeds every total in the app:
    the field shows each keystroke at once, but the change reaches the app
    (and every total is worked out again) only once typing pauses, when the
@@ -1463,5 +1619,5 @@ Object.assign(window, {
   prefersReducedMotion, Collapse, showToast, ToastHost,
   askConfirm, ConfirmHost, DutySummary, totalLabel, netApplies, SaveRow, AppFooter, useJfbLogo, JfbLogo,
   copyText, downloadBlob, shareApp,
-  withTransition, usePauseCommit, tick, Haptic, useSwipePeriod,
+  withTransition, usePauseCommit, tick, Haptic, useSwipePeriod, PeriodPager,
 });

@@ -56,7 +56,7 @@ function scrollToSection(get, block = "start") {
 function HomeView(props) {
   const {
     period, entries, mode, basePay, setBasePay, basicDistance, defaultDist, counts, setCounts, totals, tax, onboarded,
-    rotationAnchor, saveStatus, clipboard, onShiftPeriod, onShowPeriod, onApply, onWizardChange, onHeroVisible, onDistance,
+    rotationAnchor, saveStatus, clipboard, onShiftPeriod, onLandPeriod, totalsOf, onShowPeriod, onApply, onWizardChange, onHeroVisible, onDistance,
     onOpenDay, onQuickAdd, onAutofill, onTemplates, onClearRotation, onSaveSnapshot, onCopyShare, copyDay, pasteDay, cancelCopy,
   } = props;
   const [wizard, setWizard] = useStateH(false);
@@ -179,6 +179,7 @@ function HomeView(props) {
       <Calendar
         period={period} entries={entries} mode={mode} totals={totals}
         highlight={highlightDays} rotationAnchor={rotationAnchor}
+        onLandPeriod={onLandPeriod} totalsOf={totalsOf}
         open={calOpen} onToggle={() => setCalOpen(!calOpen)}
         onOpenDay={onOpenDay} onQuickAdd={onQuickAdd} onClearRotation={onClearRotation}
         onAutofill={onAutofill} onTemplates={onTemplates} onSetup={() => setWizard(true)}
@@ -195,7 +196,7 @@ function HomeView(props) {
         <SetupWizard {...props} shiftDays={shiftDays} onDone={closeWizard} onLogByDay={() => closeWizard(showCalendar)} />
       ) : welcome ? (
         <div className="nsc-split has-side">
-          <HomeWelcome period={period} onShiftPeriod={onShiftPeriod} onStart={() => setWizard(true)} onLogByDay={showCalendar} firstRun={!onboarded} />
+          <HomeWelcome period={period} onShiftPeriod={onShiftPeriod} onLandPeriod={onLandPeriod} onStart={() => setWizard(true)} onLogByDay={showCalendar} firstRun={!onboarded} />
           {calendar}
         </div>
       ) : (
@@ -208,7 +209,7 @@ function HomeView(props) {
           </div>
           <PaySummary
             period={period} totals={totals} mode={mode} basicDistance={basicDistance} tax={tax}
-            shiftDays={shiftDays} saveStatus={saveStatus} onShiftPeriod={onShiftPeriod}
+            shiftDays={shiftDays} saveStatus={saveStatus} onShiftPeriod={onShiftPeriod} onLandPeriod={onLandPeriod} totalsOf={totalsOf}
             onSaveSnapshot={onSaveSnapshot} onCopyShare={onCopyShare} onHeroVisible={onHeroVisible}
             onAddPay={() => openSetting("pay")} onReviewRoster={() => openSetting("roster")}
           />
@@ -235,13 +236,12 @@ function HomeView(props) {
 }
 
 /* ----- empty period: invite to start ----- */
-function HomeWelcome({ period, onShiftPeriod, onStart, onLogByDay, firstRun }) {
-  const swipeRef = useSwipePeriod(onShiftPeriod);
+function HomeWelcome({ period, onShiftPeriod, onLandPeriod, onStart, onLogByDay, firstRun }) {
   return (
     <Card tone="sage">
-      <div ref={swipeRef} className="nsc-swipe">
+      <PeriodPager swipe onShift={onShiftPeriod} onLand={onLandPeriod} near={(dir) => <PeriodNav period={shiftPeriod(period, dir)} />}>
         <PeriodNav period={period} onShift={onShiftPeriod} />
-      </div>
+      </PeriodPager>
       <h2 className="nsc-title" style={{ padding: "44px 0 0" }}>
         {firstRun ? "Your night shift pay, worked out." : "Nothing logged for this period"}
       </h2>
