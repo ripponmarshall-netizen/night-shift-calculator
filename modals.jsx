@@ -492,7 +492,7 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
 }
 
 /* ============ Settings ============ */
-function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, otUnit, setOtUnit, ratesEffective, period, onExportICS, onReset, onClearHistory, onExport, onImport, cloud, onCloud, reminders, onAbout, onClose }) {
+function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, solidBars, setSolidBars, otUnit, setOtUnit, ratesEffective, period, onExportICS, onReset, onClearHistory, onExport, onImport, cloud, onCloud, reminders, onAbout, onClose }) {
   const [tab, setTab] = useStateM("rates");
   // About (or the Save online sheet) opens once Settings has closed (with
   // its exit, and its Back entry gone), so its own entry lands where Back
@@ -515,7 +515,7 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
         <div style={{ display: tab === "rates" ? "block" : "none" }}><RatesTab rates={rates} setRates={setRates} ratesEffective={ratesEffective} otUnit={otUnit} setOtUnit={setOtUnit} period={period} ratesHistory={ratesHistory} setRatesHistory={setRatesHistory} /></div>
         <div style={{ display: tab === "tax" ? "block" : "none" }}><TaxTab tax={tax} setTax={setTax} /></div>
         <div style={{ display: tab === "history" ? "block" : "none" }}><RateHistoryTab ratesHistory={ratesHistory} setRatesHistory={setRatesHistory} currentRates={rates} /></div>
-        <div style={{ display: tab === "theme" ? "block" : "none" }}><ThemeTab theme={theme} setTheme={setTheme} /></div>
+        <div style={{ display: tab === "theme" ? "block" : "none" }}><ThemeTab theme={theme} setTheme={setTheme} solidBars={solidBars} setSolidBars={setSolidBars} /></div>
         <div style={{ display: tab === "data" ? "block" : "none" }}>
           {(cloud || reminders) && (
             <div className="nsc-group" style={{ marginBottom: 12 }}>
@@ -809,7 +809,7 @@ function RateHistoryTab({ ratesHistory, setRatesHistory, currentRates }) {
   );
 }
 
-function ThemeTab({ theme, setTheme }) {
+function ThemeTab({ theme, setTheme, solidBars, setSolidBars }) {
   return (
     <div>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 10 }}>
@@ -820,6 +820,13 @@ function ThemeTab({ theme, setTheme }) {
       <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 10 }}>
         Auto follows your phone's light or dark setting.
       </div>
+      <label className="nsc-group" style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 20, paddingBlock: 12, cursor: "pointer" }}>
+        <span style={{ flex: 1, minWidth: 0 }}>
+          <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>Solid tab bar</span>
+          <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>Stops the page showing through it. Easier to read, and lighter work for an older phone.</span>
+        </span>
+        <Switch checked={solidBars} onChange={(e) => setSolidBars(e.target.checked)} />
+      </label>
     </div>
   );
 }
