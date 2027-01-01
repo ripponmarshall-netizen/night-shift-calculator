@@ -1861,6 +1861,12 @@ button:focus-visible {
     transform 0.2s ease-in,
     visibility 0s linear 0.2s;
 }
+@media (max-width: 359px) {
+  .total-chip {
+    gap: 7px;
+    padding-inline: 14px;
+  }
+}
 /* A dialog covers the page, so the floating total steps aside rather than
    peeking out between a bottom sheet and the tab bar. */
 :root:has(.nsc-backdrop) .total-chip {
