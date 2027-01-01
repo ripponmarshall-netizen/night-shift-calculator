@@ -58,7 +58,7 @@ li:last-child { border:0; } li b { display:block; font-weight:600; } li span { c
     <button type="button" class="pill" id="full">Full screen</button>
   </div>
 </div>
-<div class="stage" id="stage"><iframe id="app" title="The night shift app with sample data"></iframe></div>
+<div class="stage" id="stage"></div>
 <button type="button" class="shut" id="shut" hidden>Close full screen</button>
 <p class="dim" id="hint" style="margin-top:12px"></p>
 <button type="button" class="pill" id="again">Start over</button>
@@ -91,7 +91,7 @@ li:last-child { border:0; } li b { display:block; font-weight:600; } li span { c
 <script>
 {
   const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
-  const root = document.documentElement, frame = $("#app"), stage = $("#stage");
+  const root = document.documentElement, stage = $("#stage");
   const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   const at = { who: "new", tone: dark ? "dark" : "light" };
   const HINT = {
@@ -103,8 +103,15 @@ li:last-child { border:0; } li b { display:block; font-weight:600; } li span { c
     $$("[data-tone]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tone === at.tone));
     $("#hint").textContent = HINT[at.who];
   }
-  let run = 0;
-  const open = () => { draw(); frame.contentWindow.location.replace(`app/index.html?r=${++run}#who=${at.who}&theme=${at.tone}`); };
+  let frame;
+  // A fresh frame each time, so the sample always starts from the beginning.
+  function open() {
+    draw();
+    frame = document.createElement("iframe");
+    frame.title = "The night shift app with sample data";
+    frame.src = `app/index.html#who=${at.who}&theme=${at.tone}`;
+    stage.replaceChildren(frame);
+  }
   function full(on) { stage.classList.toggle("is-full", on); $("#shut").hidden = !on; document.body.style.overflow = on ? "hidden" : ""; (on ? $("#shut") : $("#full")).focus({ preventScroll: true }); }
   document.addEventListener("click", (e) => {
     const b = e.target.closest("button"); if (!b) return;
@@ -115,8 +122,7 @@ li:last-child { border:0; } li b { display:block; font-weight:600; } li span { c
     else if (b.id === "shut") full(false);
   });
   addEventListener("keydown", (e) => { if (e.key === "Escape") full(false); });
-  draw();
-  frame.src = `app/index.html?r=0#who=${at.who}&theme=${at.tone}`;
+  open();
 }
 </script>
 </body>
