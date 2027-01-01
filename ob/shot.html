@@ -166,5 +166,6 @@ const to=(w,d,sel,n=0)=>{const e=d.querySelectorAll(sel)[n],h=d.querySelector(".
   if(name=="watch"){btn(d,/Watch/,"[role=tab]").click();await wait(2000);to(w,d,"main section",1);await wait(900)}
   }catch(e){log.push(name+" "+e)}
   await wait(500)}
+for(const f of row.querySelectorAll("iframe")){try{f.contentDocument.activeElement?.blur()}catch(e){}}document.activeElement?.blur();window.focus();onkeydown=e=>{if(e.key==="End"||e.key==="b")scrollTo(0,9999)};
  document.getElementById("out").textContent=log.join("; ")+" ALLFINISHED"})();
 </script>
