@@ -2086,6 +2086,93 @@ button:focus-visible {
     width: 44px;
   }
 }
+/* Home's parts as tabs (HomeTabs in app.jsx), on a phone: they take the place
+   of the screen's name and its calendar button, and the header keeps its
+   height, with a line along its foot for the open tab to sit on. */
+.nsc-parts {
+  display: none;
+}
+@media (max-width: 743px) {
+  .has-parts {
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .has-parts.is-small {
+    margin-bottom: 0;
+  }
+  .has-parts::after,
+  .has-parts .is-calendar {
+    display: none;
+  }
+  .has-parts > .nsc-header-row {
+    --pad: 0px;
+    justify-content: space-between;
+  }
+  .has-parts .nsc-bar-group {
+    margin-left: auto;
+  }
+  /* Still the page's heading to a screen reader. */
+  .has-parts .nsc-header-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .nsc-parts {
+    position: relative;
+    display: flex;
+    gap: clamp(9px, 4.2vw, 20px);
+    margin-left: 2px;
+  }
+  .nsc-parts > button {
+    height: 54px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ink-faint);
+    font: inherit;
+    font-size: clamp(14.5px, 4.35vw, 18px);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color 0.18s ease,
+      var(--press);
+  }
+  .nsc-parts > [aria-current] {
+    color: var(--ink);
+  }
+  .nsc-parts-line {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+    transition:
+      transform var(--touch),
+      width var(--touch);
+  }
+}
+/* Signed in, and a narrow phone: the buttons give the tabs room. */
+@media (max-width: 374px) {
+  .has-parts.is-busy .nsc-bar-btn {
+    width: 38px;
+  }
+  .has-parts.is-busy .nsc-bar-btn.is-main {
+    width: 44px;
+  }
+  .has-parts.is-busy .nsc-header-row {
+    gap: 6px;
+  }
+  .has-parts.is-busy .nsc-parts {
+    gap: 7px;
+  }
+  .has-parts.is-busy .nsc-parts > button {
+    font-size: 13px;
+  }
+}
 /* A row that pulls left to delete (SwipeRow). */
 .nsc-swipe-row {
   position: relative;

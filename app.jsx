@@ -849,7 +849,8 @@ function App() {
    pay period on Home and Watch (small), else the same name. A screen can put
    more here while it's open (useScreenHead in components.jsx): Home's
    calendar and add buttons, or the way back from a page one level down, whose
-   own name stays on the page until it has scrolled away. */
+   own name stays on the page until it has scrolled away. On a phone, Home's
+   three parts stand in the name's place as tabs (HomeTabs). */
 function Header({ title, small: smallTitle, onSettings, cloud, onCloud }) {
   const [scrolled, setScrolled] = useState(false);
   const [small, setSmall] = useState(false);
@@ -869,19 +870,20 @@ function Header({ title, small: smallTitle, onSettings, cloud, onCloud }) {
   const back = head?.back;
   const busy = !!(head?.calendar && cloud.meta.user);
   return (
-    <header className={"nsc-header" + (scrolled ? " is-scrolled" : "") + (small ? " is-small" : "") + (busy ? " is-busy" : "")}>
+    <header className={"nsc-header" + (scrolled ? " is-scrolled" : "") + (small ? " is-small" : "") + (busy ? " is-busy" : "") + (head?.calendar ? " has-parts" : "")}>
       <div className="nsc-header-row">
         {back && (
           <div className="nsc-bar-group">
             <button type="button" className="nsc-bar-btn" onClick={back.go} aria-label={`Back to ${back.to}`}><ChevronIcon dir="left" size={17} /></button>
           </div>
         )}
+        {head?.calendar && <HomeTabs onCalendar={head.calendar.go} />}
         <h1 className="nsc-header-title">
           <span>{back ? "" : head?.title || title}</span>
           <span aria-hidden={back ? undefined : "true"}>{head?.small || smallTitle || title}</span>
         </h1>
         <div className="nsc-bar-group">
-          {head?.calendar && <button type="button" className="nsc-bar-btn" onClick={head.calendar.go} aria-label={head.calendar.label}><LineIcon name="calendar" size={22} /></button>}
+          {head?.calendar && <button type="button" className="nsc-bar-btn is-calendar" onClick={head.calendar.go} aria-label={head.calendar.label}><LineIcon name="calendar" size={22} /></button>}
           <CloudButton cloud={cloud} onOpen={onCloud} />
           <button type="button" className="nsc-bar-btn" onClick={onSettings} title="Settings" aria-label="Settings">
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -890,6 +892,84 @@ function Header({ title, small: smallTitle, onSettings, cloud, onCloud }) {
         {head?.add && <button type="button" className="nsc-bar-btn is-main" onClick={head.add.go} aria-label={head.add.label}><LineIcon name="plus" size={25} /></button>}
       </div>
     </header>
+  );
+}
+
+/* Home's parts, side by side in its header: the one being read is underlined,
+   and a tap goes to another. On an iPad the calendar is already in view beside
+   the rest, so there the header keeps its name and calendar button instead
+   (.has-parts in styles.css). */
+const HOME_PARTS = [
+  { label: "Upcoming" },
+  { label: "Pay", id: "pay-section" },
+  { label: "Calendar", id: "calendar-section" },
+];
+function HomeTabs({ onCalendar }) {
+  const [at, setAt] = useState(0);
+  // The tab tapped keeps the line while the page is on its way there. At the
+  // foot of a short page a part can't reach the top, so the tap has the last
+  // word until the page is moved by hand.
+  const going = useRef(false);
+  const line = useRef(null);
+  const row = useRef(null);
+  useEffect(() => {
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      if (going.current) return;
+      // The part whose top has come into the upper part of the screen.
+      const mark = window.innerHeight * 0.4;
+      let n = 0;
+      HOME_PARTS.forEach((p, i) => {
+        const el = p.id && document.getElementById(p.id);
+        if (el && el.getBoundingClientRect().top < mark) n = i;
+      });
+      setAt(n);
+    };
+    const onScroll = () => { frame = frame || requestAnimationFrame(read); };
+    const byHand = () => { going.current = false; };
+    read();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    for (const e of ["pointerdown", "wheel", "keydown"]) window.addEventListener(e, byHand, { passive: true });
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      for (const e of ["pointerdown", "wheel", "keydown"]) window.removeEventListener(e, byHand);
+    };
+  }, []);
+  // The line slides to the open tab and takes its width. First drawn, it's
+  // simply there.
+  const place = () => {
+    const tab = row.current?.children[at], el = line.current;
+    if (!tab || !el) return;
+    const first = !el.style.width;
+    if (first) el.style.transition = "none";
+    el.style.width = `${tab.offsetWidth}px`;
+    el.style.transform = `translateX(${tab.offsetLeft}px)`;
+    if (first && tab.offsetWidth) el.style.transition = "";
+  };
+  useLayoutEffect(place, [at]);
+  useEffect(() => {
+    if (!window.ResizeObserver) return;
+    // The phone's font can land after the first draw, and the tabs widen.
+    const ro = new ResizeObserver(place);
+    for (const b of row.current.querySelectorAll("button")) ro.observe(b);
+    return () => ro.disconnect();
+  }, [at]);
+  const open = (i) => {
+    going.current = true;
+    setAt(i);
+    if (i === 2) onCalendar();
+    else if (i === 1) scrollToSection(() => document.getElementById("pay-section"));
+    else window.scrollTo({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" });
+  };
+  return (
+    <nav ref={row} className="nsc-parts" aria-label="On this page">
+      {HOME_PARTS.map((p, i) => (
+        <button key={p.label} type="button" aria-current={at === i ? "true" : undefined} onClick={() => open(i)}>{p.label}</button>
+      ))}
+      <span ref={line} aria-hidden className="nsc-parts-line" />
+    </nav>
   );
 }
 
