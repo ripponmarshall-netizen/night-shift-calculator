@@ -1,0 +1,4 @@
+<!doctype html><meta charset=utf-8><title>narrow</title><body style="margin:0;background:#888;display:flex;gap:12px"><script>
+const P=new URLSearchParams(location.hash.slice(1));
+(P.get("y")||"0").split(",").forEach(y=>{const f=document.createElement("iframe");f.style.cssText="border:0;flex:none";f.width=P.get("w")||393;f.height=980;f.setAttribute("aria-hidden","true");f.src="index.html";document.body.append(f);f.onload=()=>{const d=f.contentDocument;d.documentElement.style.scrollBehavior="auto";d.querySelectorAll("img").forEach(i=>i.loading="eager");if(P.get("t"))d.querySelector('[data-tone="'+P.get("t")+'"]').click();setTimeout(()=>{if(P.get("go"))d.querySelector('[data-go="'+P.get("go")+'"]').click();else f.contentWindow.scrollTo(0,+y)},4500)}});
+</script>
