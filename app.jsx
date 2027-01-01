@@ -513,6 +513,9 @@ function App() {
       // A reload can land on an entry a modal or setup held; nothing's open now.
       const st = { ...(window.history.state || {}), [NAV_KEY]: "home" };
       delete st.nscLayer;
+      // The app keeps each screen's place itself; the browser's own memory of
+      // it would put a list back at the top after Back.
+      window.history.scrollRestoration = "manual";
       window.history.replaceState(st, "");
     } catch {}
     const onPop = (e) => {
