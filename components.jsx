@@ -10,11 +10,28 @@ function Card({ children, style, id, tone, className }) {
 }
 
 /* screenHead — what the open screen puts in the header (Header in app.jsx):
-   its name, its buttons or its way back. The header keeps it in its own state,
-   so a change here doesn't draw the whole app again.
+   its name, its buttons or its way back. Whatever shows a part of it (useHead:
+   the header, and the tab bar for +) keeps it in its own state, so a change
+   here doesn't draw the whole app again.
    useScreenHead({ title, small, back: { to, go }, calendar: { label, go },
    add: { label, go } }): all optional, and gone when the screen goes. */
-const screenHead = { show: null };
+const screenHead = {
+  now: null,
+  on: new Set(),
+  show(head) {
+    this.now = head;
+    for (const set of this.on) set(head);
+  },
+};
+function useHead() {
+  const [head, setHead] = useStateC(screenHead.now);
+  React.useLayoutEffect(() => {
+    screenHead.on.add(setHead);
+    setHead(screenHead.now);
+    return () => { screenHead.on.delete(setHead); };
+  }, []);
+  return head;
+}
 function useScreenHead(head) {
   const latest = useRefC(head);
   latest.current = head;
@@ -22,8 +39,8 @@ function useScreenHead(head) {
   React.useLayoutEffect(() => {
     const now = { ...latest.current };
     for (const k of ["back", "calendar", "add"]) if (now[k]) now[k] = { ...now[k], go: () => latest.current[k].go() };
-    screenHead.show?.(now);
-    return () => screenHead.show?.(null);
+    screenHead.show(now);
+    return () => screenHead.show(null);
   }, [words]);
 }
 
@@ -41,6 +58,18 @@ function SectionHead({ title, subtitle, right }) {
       </div>
       {right}
     </div>
+  );
+}
+
+/* Counts — a few figures in a row, each in bold with its word in grey after
+   it: [[28, "shifts"], [5, "extra", "var(--extra)"]]. One that's 0 is left out. */
+function Counts({ of }) {
+  return (
+    <span className="nsc-counts">
+      {of.filter(([n]) => n).map(([n, word, color]) => (
+        <span key={word}><b className="mono" style={color ? { color } : undefined}>{n}</b> {word}</span>
+      ))}
+    </span>
   );
 }
 
@@ -1889,7 +1918,7 @@ function useModalDismiss(onClose) {
 }
 
 Object.assign(window, {
-  Card, ScreenTitle, screenHead, useScreenHead, Cents, SectionHead, Row, Sub, SegToggle,
+  Card, Counts, ScreenTitle, useHead, useScreenHead, Cents, SectionHead, Row, Sub, SegToggle,
   StepPair, iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
   ModalFrame, ModalHead, Switch, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
   AnimatedNumber, SPRING, springPath, useSlide, useReorder, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,

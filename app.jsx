@@ -36,7 +36,7 @@ function settleEntrances() {
   if (!document.getAnimations) return;
   for (const a of document.getAnimations()) {
     const el = a.effect && a.effect.target;
-    if (ENTRANCES.has(a.animationName) && el && !el.closest(".nsc-dock, [role=dialog]")) {
+    if (ENTRANCES.has(a.animationName) && el && !el.closest(".nsc-tabbar, [role=dialog]")) {
       try { a.finish(); } catch {}
     }
   }
@@ -848,15 +848,13 @@ function App() {
    scrolled it draws in a little and the name makes way for a small one: the
    pay period on Home and Watch (small), else the same name. A screen can put
    more here while it's open (useScreenHead in components.jsx): Home's
-   calendar and add buttons, or the way back from a page one level down, whose
-   own name stays on the page until it has scrolled away. On a phone, Home's
-   three parts stand in the name's place as tabs (HomeTabs). */
+   calendar button, or the way back from a page one level down, whose own name
+   stays on the page until it has scrolled away. On a phone, Home's three parts
+   stand in the name's place as tabs (HomeTabs). */
 function Header({ title, small: smallTitle, onSettings, cloud, onCloud }) {
   const [scrolled, setScrolled] = useState(false);
   const [small, setSmall] = useState(false);
-  const [head, setHead] = useState(null);
-  // Before the screen's own effect, which comes later in the page.
-  useLayoutEffect(() => { screenHead.show = setHead; return () => { screenHead.show = null; }; }, []);
+  const head = useHead();
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 4);
@@ -889,7 +887,6 @@ function Header({ title, small: smallTitle, onSettings, cloud, onCloud }) {
             <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
           </button>
         </div>
-        {head?.add && <button type="button" className="nsc-bar-btn is-main" onClick={head.add.go} aria-label={head.add.label}><LineIcon name="plus" size={25} /></button>}
       </div>
     </header>
   );
@@ -1150,7 +1147,13 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
   const pillRef = useRef(null);
   const pillAt = useRef(0);
   if (at >= 0) pillAt.current = at;
-  useSlide(pillRef, pillAt.current, (el) => ({ x: el.offsetWidth * pillAt.current, y: 0 }));
+  // Away from Home the + goes and the bar takes its room, so the pill heads
+  // for where its tab will be, not where it is as the bar starts to widen.
+  useSlide(pillRef, pillAt.current, (el) => {
+    const dock = el.closest(".nsc-dock");
+    const room = dock.parentElement.clientWidth - 2 * dock.offsetLeft;
+    return { x: ((room - (dock.offsetWidth - el.parentElement.offsetWidth)) / 3) * pillAt.current, y: 0 };
+  });
 
   // iOS keeps fixed bars on the layout viewport, so with the on-screen
   // keyboard up the tab bar floats loose over the page (on an iPad, often
@@ -1185,8 +1188,15 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
     return () => window.removeEventListener("scroll", onScroll);
   }, [showTotal]);
 
+  // The screen's main act (on Home, + for the day picked), in a round button
+  // of its own at the right of the tabs, where the thumb is. It stays put
+  // when they tuck away, and its label stays with it as it goes.
+  const add = useHead()?.add;
+  const lastAdd = useRef(null);
+  if (add) lastAdd.current = add;
+
   return (
-    <nav aria-label="Main" className={"nsc-tabbar" + (keyboard ? " is-away" : "") + (tucked ? " is-tucked" : "")} aria-hidden={keyboard || undefined}>
+    <nav aria-label="Main" className={"nsc-tabbar" + (keyboard ? " is-away" : "") + (tucked ? " is-tucked" : "") + (add ? " has-add" : "")} aria-hidden={keyboard || undefined}>
       {/* Live total: floats above the tabs once Home's own total has
           is off screen (reading what's coming up, or logging shifts on the
           calendar). Tap it to go to the full result. */}
@@ -1196,7 +1206,7 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
             aria-label={`${totalShort} ${fmt(total)}. Show your pay`}>
             <span className="total-chip-name">{totalShort}</span>
             <span className="total-chip-sum"><AnimatedNumber value={total} format={fmt} /></span>
-            <span aria-hidden style={{ display: "inline-flex", color: "var(--ink-faint)", marginLeft: -2 }}><ChevronIcon size={11} /></span>
+            <span aria-hidden className="total-chip-go"><ChevronIcon size={11} /></span>
           </button>
         </div>
       )}
@@ -1219,6 +1229,11 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
           })}
         </div>
       </div>
+
+      <button type="button" className="nsc-add" onClick={() => add?.go()} aria-label={lastAdd.current?.label || "Add"}
+        tabIndex={add ? undefined : -1} aria-hidden={add ? undefined : "true"}>
+        <LineIcon name="plus" size={27} />
+      </button>
     </nav>
   );
 }

@@ -775,7 +775,7 @@ pre.mono {
 .nsc-quick .is-leaving .nsc-scene {
   scale: 1.08;
 }
-.nsc-quick.nsc-intro :is(.nsc-dock, .nsc-footer) {
+.nsc-quick.nsc-intro :is(.nsc-dock, .nsc-add, .nsc-footer) {
   animation: none;
 }
 /* The app while it opens out of the icon (index.html, reveal): it paints
@@ -1196,6 +1196,19 @@ pre.mono {
   text-align: center;
   text-transform: uppercase;
   color: var(--ink-dim);
+}
+/* Figures in a row, each with its word (Counts in components.jsx). */
+.nsc-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px clamp(7px, 2.5vw, 14px);
+  font-size: clamp(13px, 3.6vw, 15px);
+  letter-spacing: -0.012em;
+  line-height: 1.35;
+}
+.nsc-counts b {
+  font-weight: 700;
+  color: var(--ink);
 }
 /* The months a calendar covers, bold, with the year opposite. */
 .nsc-month {
@@ -1817,7 +1830,7 @@ button:focus-visible {
   padding-bottom: 8px;
   transition:
     transform var(--calm),
-    padding-left var(--calm);
+    padding var(--calm);
 }
 /* Down beside the circle the tabs are in, level with its middle. */
 .is-tucked > .total-chip-slot {
@@ -1851,6 +1864,11 @@ button:focus-visible {
   font-family: var(--round);
   font-size: 17px;
   font-weight: 700;
+}
+.total-chip-go {
+  display: inline-flex;
+  margin-left: -2px;
+  color: var(--ink-faint);
 }
 .is-hidden > .total-chip {
   opacity: 0;
@@ -2047,8 +2065,7 @@ button:focus-visible {
   opacity: 1;
   transform: none;
 }
-/* Its buttons: round, and side by side in one capsule. The main one of a
-   screen (+ on Home) stands apart in ink. */
+/* Its buttons: round, and side by side in one capsule. */
 .nsc-bar-group {
   display: flex;
   flex-shrink: 0;
@@ -2070,21 +2087,9 @@ button:focus-visible {
   color: var(--ink);
   cursor: pointer;
 }
-.nsc-bar-btn.is-main {
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-/* Signed in, Home has a fourth button: the name gives it room. */
+/* Signed in, Home has a third button: the name gives it room. */
 .is-busy .nsc-header-title > :first-child {
   font-size: clamp(20px, 7vw, 34px);
-}
-@media (max-width: 359px) {
-  .is-busy .nsc-bar-btn {
-    width: 40px;
-  }
-  .is-busy .nsc-bar-btn.is-main {
-    width: 44px;
-  }
 }
 /* Home's parts as tabs (HomeTabs in app.jsx), on a phone: they take the place
    of the screen's name and its calendar button, and the header keeps its
@@ -2164,19 +2169,10 @@ button:focus-visible {
 /* Signed in, and a narrow phone: the buttons give the tabs room. */
 @media (max-width: 374px) {
   .has-parts.is-busy .nsc-bar-btn {
-    width: 38px;
-  }
-  .has-parts.is-busy .nsc-bar-btn.is-main {
-    width: 44px;
-  }
-  .has-parts.is-busy .nsc-header-row {
-    gap: 6px;
-  }
-  .has-parts.is-busy .nsc-parts {
-    gap: 7px;
+    width: 40px;
   }
   .has-parts.is-busy .nsc-parts > button {
-    font-size: 13px;
+    font-size: 14px;
   }
 }
 /* A row that pulls left to delete (SwipeRow). */
@@ -2387,6 +2383,62 @@ button:focus-visible {
   transition:
     opacity 0.15s ease,
     visibility 0s linear 0.15s;
+}
+/* + beside the tabs, as tall as they are. The tabs, and the total once it's
+   down there too, give it room. */
+.nsc-add {
+  position: absolute;
+  right: max(20px, calc(50% - 200px));
+  bottom: var(--dock-gap);
+  display: grid;
+  place-items: center;
+  width: var(--dock-h);
+  height: var(--dock-h);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--glass-drop);
+  cursor: pointer;
+  pointer-events: auto;
+  animation: nscDockIn var(--calm) var(--dock-delay, 0.18s) backwards;
+  transition:
+    opacity 0.18s ease,
+    transform var(--touch),
+    var(--press);
+}
+.nsc-add > svg {
+  stroke-width: 2;
+}
+.nsc-tabbar:not(.has-add) > .nsc-add {
+  opacity: 0;
+  transform: scale(0.5);
+  visibility: hidden;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease-in,
+    visibility 0s linear 0.16s;
+}
+.has-add:not(.is-tucked) > .nsc-dock {
+  margin-right: calc(var(--dock-h) + 8px);
+}
+.has-add.is-tucked > .total-chip-slot {
+  padding-right: calc(var(--dock-h) + 8px);
+}
+/* On a narrow phone the total goes without its arrow there, then its name. */
+@media (max-width: 392px) {
+  .has-add.is-tucked .total-chip-go {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .has-add.is-tucked .total-chip-name {
+    display: none;
+  }
+  .has-add.is-tucked .total-chip-sum {
+    margin-inline: auto;
+  }
 }
 .nsc-footer {
   animation: nscFadeIn 0.5s ease-out 0.3s backwards;
@@ -3000,20 +3052,26 @@ input.nsc-switch:checked::before {
 .total-chip {
   view-transition-name: nsc-total;
 }
+.nsc-add {
+  view-transition-name: nsc-add;
+}
 ::view-transition-group(nsc-statusbar),
 ::view-transition-group(nsc-header),
 ::view-transition-group(nsc-tabbar),
 ::view-transition-group(nsc-total),
+::view-transition-group(nsc-add),
 ::view-transition-new(nsc-statusbar),
 ::view-transition-new(nsc-header),
 ::view-transition-new(nsc-tabbar),
-::view-transition-new(nsc-total) {
+::view-transition-new(nsc-total),
+::view-transition-new(nsc-add) {
   animation: none;
 }
 ::view-transition-old(nsc-statusbar),
 ::view-transition-old(nsc-header),
 ::view-transition-old(nsc-tabbar),
-::view-transition-old(nsc-total) {
+::view-transition-old(nsc-total),
+::view-transition-old(nsc-add) {
   display: none;
 }
 :root[data-vt="tab-forward"] {
@@ -3082,7 +3140,7 @@ input.nsc-switch:checked::before {
    changes a beat before the rest. The header and tab bar give up their own
    layers for it (or they'd show over an open window while it runs). */
 :root[data-vt="theme"]
-  :is(.nsc-statusbar, .nsc-header, .nsc-dock, .total-chip) {
+  :is(.nsc-statusbar, .nsc-header, .nsc-dock, .total-chip, .nsc-add) {
   view-transition-name: none;
 }
 :root[data-vt="theme"]::view-transition-old(root) {

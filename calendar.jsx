@@ -187,11 +187,9 @@ function Calendar({ page, onLandPeriod, totalsOf, period, entries, mode, onOpenD
           </span>
           {/* What the grid holds, so a folded calendar still says it. */}
           <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 3 }}>
-            {shiftCount > 0 ? <>
-              <span className="mono">{shiftCount}</span> shift{shiftCount === 1 ? "" : "s"} · <span className="mono">{fmtDur(totals.totalHours, totals.rates)}</span>
-              {extra > 0 && <> · <span className="mono" style={{ color: "var(--extra)" }}>{extra} extra</span></>}
-              {leaveCount > 0 && <> · <span className="mono">{leaveCount}</span> leave</>}
-            </> : open ? "Tap a day to add a shift" : "No shifts logged yet"}
+            {shiftCount > 0 ? (
+              <Counts of={[[shiftCount, shiftCount === 1 ? "shift" : "shifts"], [fmtDur(totals.totalHours, totals.rates), "total"], [extra, "extra", "var(--extra)"], [leaveCount, "leave"]]} />
+            ) : open ? "Tap a day to add a shift" : "No shifts logged yet"}
           </span>
         </span>
         <span className="nsc-go"><FoldChevron open={open} size={13} /></span>
