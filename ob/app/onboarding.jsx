@@ -283,8 +283,8 @@ function ObBringSheet({ onClose, onSignIn, onRestore }) {
     <ModalFrame dismiss={dismiss} sheet label="Bring your data over">
       <ModalHead title="Bring your data over" onClose={dismiss.close} />
       <div className="nsc-group">
-        <ObLine icon={<CloudGlyph size={20} />} title="Sign in" detail="If you saved your data online on your other phone" onOpen={() => pick(onSignIn)} />
-        <ObLine icon="restore" title="Restore a backup" detail="If you have a backup file from Settings" onOpen={() => pick(onRestore)} />
+        <ObLine icon={<CloudGlyph size={20} />} title="Sign in" detail="If you saved your data online before" onOpen={() => pick(onSignIn)} />
+        <ObLine icon="restore" title="Restore a backup" detail="If you have a backup file from Settings" onOpen={() => { onRestore(); dismiss.close(); }} />
       </div>
     </ModalFrame>
   );

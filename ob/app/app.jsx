@@ -736,7 +736,7 @@ function App() {
           keeps={{ saved: snapshots.length, people: crew.members.length, online: !!cloud.meta.user }}
           ratesEffective={setupRatesLabel}
           onFinish={finishSetup} onLeave={closeSetup}
-          onSignIn={openCloud} onRestore={importJson} onBackup={exportJson}
+          onSignIn={() => setCloudOpen("in")} onRestore={importJson} onBackup={exportJson}
           onOpenSettings={h.openSettings}
         />
       )}
@@ -897,7 +897,7 @@ function App() {
         />
       )}
 
-      {cloudOpen && <CloudModal cloud={cloud} onClose={() => setCloudOpen(false)} />}
+      {cloudOpen && <CloudModal cloud={cloud} onClose={() => setCloudOpen(false)} returning={cloudOpen === "in"} />}
       {cloud.askOpen && cloud.conflict && <CloudConflictModal cloud={cloud} onExport={exportJson} />}
 
       <ToastHost />
