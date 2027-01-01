@@ -513,7 +513,7 @@ function CrewPersonPage({ period, crew, member: m, dupe, rates, tax, onShiftPeri
           <Card>
             <div className="label">{totalLabel(t)}</div>
             <div className="nsc-total is-wide" style={{ marginTop: 10 }}>
-              <AnimatedNumber value={t.grand} format={fmt} from={0} durationMs={700} cents />
+              <AnimatedNumber value={t.grand} format={fmt} cents />
             </div>
             {t.grand > 0 && <div style={{ marginTop: 20 }}><SplitBar totals={t} /></div>}
             <div style={{ marginTop: 12 }}>

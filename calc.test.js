@@ -3585,6 +3585,52 @@ swChecks.then(
   console.log("history year tests passed");
 }
 
+// A changing figure moves only the digits that differ (AnimatedNumber), and
+// what it spells is always the new amount.
+{
+  const H = require("./helpers.jsx");
+  const show = (a, b) =>
+    H.rollDigits(a, b)
+      .map((d) => (d.was ? `[${d.was}>${d.ch}]` : d.isNew ? `+${d.ch}` : d.ch))
+      .join("");
+  assert.strictEqual(show("$1,284.00", "$1,294.00"), "$1,2[8>9]4.00");
+  assert.strictEqual(show("$99.50", "$100.50"), "+$[$>1][9>0][9>0].50");
+  assert.strictEqual(show("$100.50", "$99.50"), "[1>$][0>9][0>9].50");
+  for (const [a, b] of [
+    ["$0.00", "$148,260.40"],
+    ["$148,260.40", "—"],
+  ]) {
+    const spelt = H.rollDigits(a, b).map((d) => d.ch);
+    assert.strictEqual(spelt.join(""), b);
+  }
+
+  // index.html plays the full opening once per version, and can't read
+  // APP_VERSION before the app's code is loaded, so it has its own copy.
+  const html = require("fs").readFileSync(
+    require("path").join(__dirname, "index.html"),
+    "utf8",
+  );
+  assert.strictEqual(html.match(/var VERSION = "([^"]+)"/)[1], H.APP_VERSION);
+
+  // The springs in styles.css end where they should and stay in step with
+  // what each is for.
+  const css = require("fs").readFileSync(
+    require("path").join(__dirname, "styles.css"),
+    "utf8",
+  );
+  const peak = (name) => {
+    const m = css.match(new RegExp(`--${name}: [\\d.]+s\\s+linear\\(([^)]+)`));
+    const pts = m[1].split(",").map((p) => parseFloat(p));
+    assert.strictEqual(pts[pts.length - 1], 1);
+    return Math.max(...pts);
+  };
+  assert.ok(peak("calm") < 1.005, "money, pages and folds don't bounce");
+  assert.ok(peak("glide") > 1.02, "windows do, softly");
+  assert.ok(peak("touch") > peak("glide"), "a picked day's marker, more");
+  assert.ok(peak("lift") > peak("touch"), "ticks and switches most");
+  console.log("motion tests passed");
+}
+
 // ----- Shift reminders -----
 {
   const H = require("./helpers.jsx");

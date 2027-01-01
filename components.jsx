@@ -212,6 +212,8 @@ function withTransition(kind, update, after) {
     update();
     return;
   }
+  // Skipped (the app was put away meanwhile): the change itself still went in.
+  vt.ready?.catch(() => {});
   vt.finished.finally(() => {
     if (root.dataset.vt === kind) delete root.dataset.vt;
   });
@@ -264,11 +266,11 @@ function useSwipePeriod(onShift) {
     let unclip = 0;
     const place = (dx, spring) => {
       clearTimeout(unclip);
-      el.style.transition = spring ? "transform 0.4s var(--ease-snappy), opacity 0.4s var(--ease-snappy)" : "none";
+      el.style.transition = spring ? "transform var(--calm), opacity var(--calm)" : "none";
       el.style.transform = dx ? `translate3d(${dx}px, 0, 0)` : "";
       el.style.opacity = dx ? String(1 - Math.min(Math.abs(dx) / 260, 0.3)) : "";
       if (dx) box.style.overflow = "hidden";
-      else if (spring) unclip = setTimeout(() => { box.style.overflow = ""; }, 420);
+      else if (spring) unclip = setTimeout(() => { box.style.overflow = ""; }, 360);
       else box.style.overflow = "";
     };
     const down = (e) => {
@@ -365,69 +367,43 @@ function usePauseCommit(ms = 250) {
   return api.current;
 }
 
-/* Count-ups from `from` (usually 0) play the first time a screen is seen
-   in a session, so a screen arrives with its totals running up; coming back
-   to it shows them as they are (a count every visit would hold the numbers
-   back from being read for most of a second, every time). App sets
-   `screen`; the numbers mounting within a moment of a screen's first look
-   all count. */
-const countUp = { screen: "home", seen: {} };
-function countUpNow() {
-  const now = performance.now();
-  if (countUp.seen[countUp.screen] == null) countUp.seen[countUp.screen] = now;
-  return now - countUp.seen[countUp.screen] < 1500;
-}
-
-/* AnimatedNumber — count to the target like a critically damped spring:
-   it moves fastest at the start and eases onto the value without passing
-   it (an overshoot would flash a wrong amount of money). Later changes
-   count from wherever the number is.
-   Each frame writes the text straight into the page rather than through
-   React: a count is many frames, and a render per frame (for every number
-   counting at once) was most of the cost of opening a screen. */
-function AnimatedNumber({ value, format, durationMs = 350, from, cents }) {
-  const ref = useRefC(null);
-  // cents: money whose ".64" is set smaller, in a span of its own.
-  const centsRef = useRefC(null);
-  // What's on screen now; null until the first count is set up.
-  const shown = useRefC(null);
-  const raf = useRefC(0);
-  // Before paint, so a count's first frame is never the final value.
-  React.useLayoutEffect(() => {
-    const el = ref.current;
-    const put = (v) => {
-      shown.current = v;
-      // Into React's own text node, so React keeps track of it.
-      const text = format(v), c = centsRef.current;
-      if (el && el.firstChild) el.firstChild.nodeValue = c ? text.slice(0, -3) : text;
-      if (c && c.firstChild) c.firstChild.nodeValue = text.slice(-3);
-    };
-    const start = shown.current != null ? shown.current : from != null && countUpNow() ? from : value;
-    cancelAnimationFrame(raf.current);
-    if (prefersReducedMotion() || start === value) { put(value); return; }
-    put(start);
-    let t0 = null;
-    const tick = (now) => {
-      // On launch the screen mounts under the loading screen (index.html):
-      // hold the count until the page comes in, so it plays where it's seen.
-      if (t0 == null || document.documentElement.classList.contains("nsc-booting")) {
-        t0 = now;
-        raf.current = requestAnimationFrame(tick);
-        return;
-      }
-      const t = Math.min(1, (now - t0) / durationMs);
-      // x(t) = 1 − (1 + ωt)·e^(−ωt), scaled so it's settled by t = 1.
-      const eased = t >= 1 ? 1 : 1 - (1 + 7 * t) * Math.exp(-7 * t);
-      put(start + (value - start) * eased);
-      if (t < 1) raf.current = requestAnimationFrame(tick);
-    };
-    raf.current = requestAnimationFrame(tick);
-    return () => cancelAnimationFrame(raf.current);
-  }, [value]);
-  // React's own text is always the target; the frames above overwrite it
-  // while counting. A re-render with the same value changes nothing, so
-  // it never interrupts a count.
-  return <span className="mono"><span ref={ref}>{cents ? format(value).slice(0, -3) : format(value)}</span>{cents && <span ref={centsRef} className="is-cents">{format(value).slice(-3)}</span>}</span>;
+/* AnimatedNumber — a figure that changes in place. It always shows the real
+   amount: on arrival it's simply there, and when it changes only the digits
+   that differ move across (styles.css, .nsc-digit), so there's never a
+   wrong amount of money on screen on the way to the right one.
+   cents: money whose ".64" is set smaller, in a span of its own.
+   still: no movement (a figure following a finger along a chart).
+   While a page or period slides in (withTransition) the whole page is
+   already moving, so the new figure comes with it as it is. */
+const ROLL_MS = 480;
+function AnimatedNumber({ value, format, cents, still }) {
+  const text = format(value);
+  const [st, setSt] = useStateC({ text, value, n: 0, roll: null });
+  if (st.text !== text) {
+    const quiet = still || prefersReducedMotion() || document.documentElement.dataset.vt;
+    setSt({ text, value, n: st.n + 1, roll: quiet ? null : rollDigits(st.text, text), up: value >= st.value });
+  }
+  // Once the digits have landed, the figure is plain text again.
+  useEffectC(() => {
+    if (!st.roll) return;
+    const t = setTimeout(() => setSt((s) => (s.n === st.n ? { ...s, roll: null } : s)), ROLL_MS);
+    return () => clearTimeout(t);
+  }, [st.n]);
+  const cut = cents ? text.length - 3 : text.length;
+  if (!st.roll || st.text !== text) {
+    return <span className="mono"><span>{text.slice(0, cut)}</span>{cents && <span className="is-cents">{text.slice(cut)}</span>}</span>;
+  }
+  const show = (part) => part.map((d, i) => d.was == null && !d.isNew
+    ? <React.Fragment key={i}>{d.ch}</React.Fragment>
+    : <span key={`${i}-${st.n}`} className="nsc-digit">{d.was != null && <span className="was">{d.was}</span>}<span>{d.ch}</span></span>);
+  return (
+    <span className="mono">
+      <span className="sr-only">{text}</span>
+      <span aria-hidden="true" style={{ "--dir": st.up ? 1 : -1 }}>
+        <span>{show(st.roll.slice(0, cut))}</span>{cents && <span className="is-cents">{show(st.roll.slice(cut))}</span>}
+      </span>
+    </span>
+  );
 }
 
 /* ChartTip — the one hover/focus readout for History's charts. Value first
@@ -703,12 +679,16 @@ function ModalFrame({ dismiss, sheet, top, zIndex = 70, maxWidth = 520, role = "
   );
 }
 
+/* The app's springs as [stiffness, damping], mass 1: the same ones styles.css
+   has as --glide, --touch, --lift and --calm. Change one here and there
+   together. */
+const SPRING = { glide: [300, 25], touch: [420, 26], lift: [520, 20], calm: [420, 36] };
+
 /* springTo — move a value to `to` as a mass on a damped spring, starting at
    `from` with `velocity` (units per second), calling onUpdate each frame
-   until it comes to rest. Returns a function that stops it. The defaults
-   (stiffness 520, damping 34: a damping ratio of about 0.75) settle in about
-   a third of a second with one small overshoot. */
-function springTo({ from, to, velocity = 0, stiffness = 520, damping = 34, onUpdate, onDone }) {
+   until it comes to rest. Returns a function that stops it. */
+function springTo({ from, to, velocity = 0, spring = SPRING.glide, onUpdate, onDone }) {
+  const [stiffness, damping] = spring;
   let x = from, v = velocity, last = null, raf = 0;
   const step = (now) => {
     // Fixed small steps (semi-implicit Euler) keep it stable on a slow frame.
@@ -1345,7 +1325,7 @@ Object.assign(window, {
   Card, ScreenTitle, Cents, SectionHead, Row, Sub, SegToggle,
   iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
   ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
-  AnimatedNumber, springTo, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
+  AnimatedNumber, SPRING, springTo, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
   openBackLayer, closeBackLayer, stepDay,
   prefersReducedMotion, Collapse, showToast, ToastHost,
   askConfirm, ConfirmHost, DutySummary, totalLabel, netApplies, SaveRow, AppFooter, useJfbLogo, JfbLogo,

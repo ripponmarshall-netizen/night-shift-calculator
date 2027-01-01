@@ -304,7 +304,7 @@ const DEFAULT_RATES = {
 };
 const STORAGE = "nsc:v3";
 // Shown in the footer on every screen. Bump with each release (see README).
-const APP_VERSION = "5.2";
+const APP_VERSION = "5.3";
 // One credit line and contact address, shared by every footer and About.
 const APP_CREDIT = "Workflow Coaching and Optimisation · Portland Division";
 const CONTACT_EMAIL = "ripponmarshall@yahoo.com";
@@ -1985,6 +1985,20 @@ const snapYears = (snapshots) =>
 /* The year History shows: the one picked while it still has results, else
    this year, else the latest that has any. So on 1 January last year's
    total stays up until something is saved for the new one. */
+/* A figure going from one text to another, a digit at a time
+   (AnimatedNumber). Lined up from the right, so the cents stay over the
+   cents when an amount gains or loses a digit: each character of the new
+   text, with the one it replaces (`was`) where they differ, or isNew where
+   there was none. */
+function rollDigits(from, to) {
+  const shift = from.length - to.length;
+  return [...to].map((ch, i) => {
+    const was = from[i + shift];
+    if (was === ch) return { ch };
+    return was == null ? { ch, isNew: true } : { ch, was };
+  });
+}
+
 function yearShown(snapshots, picked, now = new Date()) {
   const years = snapYears(snapshots);
   if (picked != null && years.includes(picked)) return picked;
@@ -1993,7 +2007,7 @@ function yearShown(snapshots, picked, now = new Date()) {
 }
 
 const _exports = {
-  RECON_LINES, reconTotals, snapYear, snapYears, yearShown,
+  RECON_LINES, reconTotals, snapYear, snapYears, yearShown, rollDigits,
   SHIFT_HOURS, PM10_TOTAL, MAX_SHIFT_HOURS, SHIFT_KEYS, stdHours, effHours,
   SD_OT_SAME_DAY, MAX_SD_OT, sdOtHours, SHIFT_CLASHES, SD_OT_BEFORE_PM10, sdOtMax, clashingShifts, withoutShift, toggleShift, otSet, autoOvertime, isOvertimeShift,
   LEAVE_TYPES, DUTY_TYPES, DUTY_KEYS, LEAVE_KEYS, shiftDuty, isLeave, isGivenAway, worksShift, hasShifts,

@@ -57,7 +57,7 @@ function PaySummary({ period, totals, mode, basicDistance, tax, shiftDays, saveS
         <div className="label">{totalLabel(totals)}</div>
         {/* Scales down on narrow phones, so a six-figure total stays inside the card. */}
         <div className="nsc-total" style={{ marginTop: 10 }}>
-          <AnimatedNumber value={est} format={fmt} from={0} durationMs={700} cents />
+          <AnimatedNumber value={est} format={fmt} cents />
         </div>
         {hasNet && (
           <button onClick={() => setShowNet((v) => !v)} aria-expanded={showNet} className="nsc-fold-btn" style={{
@@ -211,7 +211,7 @@ function PartTile({ k, icon, label, value, open, onToggle, focus, onEnter }) {
         <LineIcon name={icon} />
         <span style={{ width: 9, height: 9, borderRadius: "50%", background: color }} />
       </span>
-      <span className="nsc-tile-value"><AnimatedNumber value={value} format={fmt} from={0} durationMs={900} cents /></span>
+      <span className="nsc-tile-value"><AnimatedNumber value={value} format={fmt} cents /></span>
       <span className="nsc-tile-label">{label}</span>
     </button>
   );

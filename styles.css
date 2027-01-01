@@ -124,15 +124,123 @@
      (clear of the home indicator). */
   --dock-h: 60px;
   --dock-gap: max(12px, calc(var(--safe-bottom) - 8px));
-  /* Motion: quick and quiet. Everything eases out onto its place without
-     overshooting; the names say what each is for. */
-  --ease-bouncy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Motion: four springs, and nothing else moves things about. Each token
+     is a duration and an easing together ("transform var(--calm)"), since a
+     spring's length is part of it. The curves are the springs SPRING has in
+     components.jsx (mass 1), worked out as CSS linear() easings (Safari
+     17.2+); older browsers get the quick ease-out below.
+       --glide  windows (300 / 25): comes up with a soft give
+       --touch  what slides to the thing picked (420 / 26): a small bounce
+       --lift   ticks, switches and a held day (520 / 20): a proper bounce
+       --calm   money, pages, folds and lists (420 / 36): none at all
+     --ease-snappy is the calm curve for the few things with a length of
+     their own (bars growing). */
+  --glide: 0.36s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --touch: 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --lift: 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --calm: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
   --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-soft: cubic-bezier(0.22, 0.9, 0.24, 1);
-  --ease-wobbly: cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Press feedback: buttons give slightly under the finger. Inline
      transitions list var(--press) so they keep it. */
-  --press: scale 0.22s var(--ease-snappy);
+  --press: scale var(--touch);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root,
+  [data-theme] {
+    --glide: 0.43s
+      linear(
+        0,
+        0.01 2%,
+        0.048 4.5%,
+        0.119 7.5%,
+        0.256 12%,
+        0.551 21%,
+        0.693 26%,
+        0.808 31%,
+        0.896 36%,
+        0.959 41%,
+        1.005 47%,
+        1.031 54%,
+        1.037 64.5%,
+        1
+      );
+    --touch: 0.47s
+      linear(
+        0,
+        0.01 1.5%,
+        0.049 3.5%,
+        0.129 6%,
+        0.277 9.5%,
+        0.596 16.5%,
+        0.735 20%,
+        0.851 23.5%,
+        0.939 27%,
+        1.003 30.5%,
+        1.048 34.5%,
+        1.072 39%,
+        1.073 45%,
+        1.008 67.5%,
+        0.994 82.5%,
+        1
+      );
+    --lift: 0.54s
+      linear(
+        0,
+        0.007 1%,
+        0.043 2.5%,
+        0.104 4%,
+        0.213 6%,
+        0.379 8.5%,
+        0.729 13.5%,
+        0.883 16%,
+        0.987 18%,
+        1.071 20%,
+        1.135 22%,
+        1.18 24%,
+        1.21 26.5%,
+        1.215 29%,
+        1.197 32%,
+        1.14 36.5%,
+        1.024 44.5%,
+        0.976 49.5%,
+        0.955 54.5%,
+        0.959 61%,
+        1.005 77.5%,
+        1.009 90%,
+        1
+      );
+    --calm: 0.34s
+      linear(
+        0,
+        0.014 2.5%,
+        0.059 5.5%,
+        0.149 9.5%,
+        0.5 22.5%,
+        0.637 28.5%,
+        0.748 34.5%,
+        0.831 40.5%,
+        0.9 47.5%,
+        0.95 55.5%,
+        0.984 66%,
+        1.001 82.5%,
+        1
+      );
+    --ease-snappy: linear(
+      0,
+      0.014 2.5%,
+      0.059 5.5%,
+      0.149 9.5%,
+      0.5 22.5%,
+      0.637 28.5%,
+      0.748 34.5%,
+      0.831 40.5%,
+      0.9 47.5%,
+      0.95 55.5%,
+      0.984 66%,
+      1.001 82.5%,
+      1
+    );
+  }
 }
 
 /* Text colours are all 4.5:1 or better on every surface they're used on. */
@@ -235,9 +343,6 @@ body {
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
   overscroll-behavior-y: none;
-  transition:
-    background 0.18s ease,
-    color 0.18s ease;
 }
 
 button {
@@ -624,6 +729,38 @@ pre.mono {
   --rise-o: 1;
   --dock-delay: 0.66s;
 }
+/* An ordinary open (not the first, nor the first after an update): the icon
+   stands still and whole, and clears straight onto the page. If loading
+   takes a while, the word under it comes in to say so. */
+.nsc-quick :is(.nsc-float, .nsc-obj, .nsc-spin, .nsc-glow i) {
+  animation: none;
+}
+.nsc-quick :is(.nsc-obj, .nsc-layer) {
+  transform: none;
+}
+.nsc-quick :is(.nsc-floor, .nsc-side) {
+  display: none;
+}
+.nsc-quick :is(.nsc-arc, .nsc-hands) {
+  stroke-dashoffset: 0;
+}
+.nsc-quick .nsc-splash-sub {
+  animation: nscFadeIn 0.3s ease 0.8s backwards;
+}
+.nsc-quick .nsc-splash {
+  transition:
+    opacity 0.26s ease,
+    visibility 0s linear 0.26s;
+}
+.nsc-quick .nsc-scene {
+  transition: scale var(--touch);
+}
+.nsc-quick .is-leaving .nsc-scene {
+  scale: 1.08;
+}
+.nsc-quick.nsc-intro :is(.nsc-dock, .nsc-footer) {
+  animation: none;
+}
 /* The app while it opens out of the icon (index.html, reveal): it paints
    its own background inside the window, and scales from its top left
    corner (the window's maths assumes so). */
@@ -838,7 +975,7 @@ pre.mono {
   display: grid;
   grid-template-columns: 53px minmax(0, 1fr);
   align-items: start;
-  animation: nscRise 0.3s var(--ease-snappy) backwards;
+  animation: nscRise var(--calm) backwards;
 }
 .nsc-up-row:nth-child(2) {
   animation-delay: 0.03s;
@@ -1446,7 +1583,7 @@ button:focus-visible {
 }
 .nsc-modal.nsc-sheet {
   animation:
-    nscSheetIn 0.38s var(--ease-soft),
+    nscSheetIn var(--glide),
     nscSheetFade 0.2s ease-out;
 }
 .nsc-modal.nsc-sheet.is-closing {
@@ -1473,6 +1610,11 @@ button:focus-visible {
 .nsc-modal.nsc-sheet {
   --sheet-foot: calc(var(--modal-pad) + var(--safe-bottom));
   border-radius: 32px 32px 0 0;
+  /* The sheet's own colour carries on under it, so there's no gap at the
+     bottom of the screen while it gives a little on the way up. */
+  box-shadow:
+    0 60px 0 var(--bg-1),
+    var(--shadow);
   padding-bottom: var(--sheet-foot);
   max-height: calc(100vh - 24px - var(--safe-top));
   max-height: calc(100dvh - 24px - var(--safe-top));
@@ -1499,10 +1641,10 @@ button:focus-visible {
 /* Stepping to another day in the editor: its rows slide in from the side
    the day came from. */
 .nsc-day-swap.from-next {
-  animation: nscSwapNext 0.26s var(--ease-snappy) backwards;
+  animation: nscSwapNext var(--calm) backwards;
 }
 .nsc-day-swap.from-prev {
-  animation: nscSwapPrev 0.26s var(--ease-snappy) backwards;
+  animation: nscSwapPrev var(--calm) backwards;
 }
 @keyframes nscSwapNext {
   from {
@@ -1517,13 +1659,13 @@ button:focus-visible {
   }
 }
 .nsc-modal.nsc-center {
-  animation: nscCenterIn 0.26s var(--ease-snappy);
+  animation: nscCenterIn var(--glide);
 }
 .nsc-modal.nsc-center.is-closing {
   animation: nscCenterOut 0.16s ease-in forwards;
 }
 .nsc-toast {
-  animation: nscToastIn 0.28s var(--ease-bouncy);
+  animation: nscToastIn var(--touch);
 }
 .nsc-toast.is-leaving {
   animation: nscToastOut 0.2s ease-in forwards;
@@ -1538,7 +1680,7 @@ button:focus-visible {
 .total-chip-slot {
   transition:
     opacity 0.24s ease,
-    transform 0.6s var(--ease-bouncy);
+    transform var(--calm);
 }
 .total-chip-slot.is-hidden {
   opacity: 0;
@@ -1561,7 +1703,7 @@ button:focus-visible {
 /* Toasts sit above the tab bar, and above the floating total when it's up. */
 .nsc-toast-wrap {
   bottom: calc(var(--dock-h) + var(--dock-gap) + 12px);
-  transition: bottom 0.28s var(--ease-snappy);
+  transition: bottom var(--calm);
 }
 :root:has(.total-chip-slot:not(.is-hidden)):not(:has(.nsc-backdrop))
   .nsc-toast-wrap {
@@ -1595,7 +1737,7 @@ button:focus-visible {
 }
 @keyframes nscCheckPop {
   from {
-    transform: scale(0.85);
+    transform: scale(0.7);
   }
   to {
     transform: scale(1);
@@ -1608,7 +1750,7 @@ button:focus-visible {
 }
 /* Screens: each card fades up into place, a beat after the one above it. */
 .nsc-view > :not(.nsc-backdrop) {
-  animation: nscRise var(--rise-dur, 0.36s) var(--ease-snappy) backwards;
+  animation: nscRise var(--calm) backwards;
 }
 .nsc-view > :nth-child(2) {
   animation-delay: var(--rise-step, 0.03s);
@@ -1629,7 +1771,7 @@ button:focus-visible {
   grid-column: 1 / -1;
 }
 .nsc-split > * {
-  animation: nscRise var(--rise-dur, 0.36s) var(--ease-snappy) backwards;
+  animation: nscRise var(--calm) backwards;
 }
 .nsc-split > :nth-child(2) {
   animation-delay: var(--rise-step, 0.03s);
@@ -1674,7 +1816,7 @@ button:focus-visible {
   -webkit-backface-visibility: hidden;
   backface-visibility: hidden;
   transition:
-    transform 0.3s var(--ease-snappy),
+    transform var(--calm),
     opacity 0.2s ease,
     visibility 0s;
 }
@@ -1727,7 +1869,7 @@ button:focus-visible {
   border-radius: 999px;
   background: var(--accent);
   transition:
-    transform 0.36s var(--ease-snappy),
+    transform var(--touch),
     opacity 0.2s ease;
 }
 .nsc-tab {
@@ -1755,8 +1897,7 @@ button:focus-visible {
   color: var(--accent-ink);
 }
 .nsc-dock {
-  animation: nscDockIn 0.4s var(--ease-snappy) var(--dock-delay, 0.18s)
-    backwards;
+  animation: nscDockIn var(--calm) var(--dock-delay, 0.18s) backwards;
 }
 .nsc-footer {
   animation: nscFadeIn 0.5s ease-out 0.3s backwards;
@@ -1774,7 +1915,7 @@ button:focus-visible {
 
 /* Wizard steps slide in from the right. */
 .nsc-step {
-  animation: nscStepIn 0.28s var(--ease-snappy) backwards;
+  animation: nscStepIn var(--calm) backwards;
 }
 @keyframes nscStepIn {
   from {
@@ -1789,14 +1930,14 @@ button:focus-visible {
 
 /* Shift chips pop onto the calendar when they're added. */
 .nsc-chip-in {
-  animation: nscPopIn 0.24s var(--ease-bouncy) backwards;
+  animation: nscPopIn var(--touch) backwards;
 }
 .nsc-pop {
   display: inline-block;
-  animation: nscPopIn 0.24s var(--ease-bouncy) backwards;
+  animation: nscPopIn var(--touch) backwards;
 }
 .nsc-float-in {
-  animation: nscToastIn 0.28s var(--ease-bouncy) backwards;
+  animation: nscToastIn var(--calm) backwards;
 }
 /* Day editor tick boxes: the tick draws itself. */
 .nsc-check {
@@ -1805,7 +1946,7 @@ button:focus-visible {
     border-color 0.18s ease;
 }
 .nsc-check.is-on {
-  animation: nscCheckPop 0.24s var(--ease-bouncy);
+  animation: nscCheckPop var(--lift);
 }
 .nsc-tick {
   stroke-dasharray: 12;
@@ -1816,14 +1957,14 @@ button:focus-visible {
 /* Sliding selection in segmented controls. */
 .nsc-seg-pill {
   transition:
-    transform 0.28s var(--ease-snappy),
-    width 0.28s var(--ease-snappy),
-    height 0.28s var(--ease-snappy);
+    transform var(--touch),
+    width var(--touch),
+    height var(--touch);
 }
 /* Fold-out arrows flip over. */
 .nsc-chev {
   display: inline-block;
-  transition: transform 0.28s var(--ease-snappy);
+  transition: transform var(--touch);
 }
 .nsc-chev.is-open {
   transform: rotate(180deg);
@@ -1834,12 +1975,12 @@ button:focus-visible {
    only there while closed: an open fold carries no transform, which would
    otherwise trap fixed-position dialogs opened inside it. */
 .nsc-collapse {
-  transition: grid-template-rows 0.3s var(--ease-snappy);
+  transition: grid-template-rows var(--calm);
 }
 .nsc-collapse > div {
   transition:
     opacity 0.22s ease,
-    transform 0.3s var(--ease-snappy);
+    transform var(--calm);
 }
 .nsc-collapse:not(.is-open) > div {
   opacity: 0;
@@ -1987,7 +2128,7 @@ button[role="tab"]:active,
     box-shadow:
       0 0 0 8px color-mix(in oklab, var(--accent) 25%, transparent),
       0 12px 32px -16px rgba(0, 0, 0, 0.7);
-    animation-timing-function: var(--ease-wobbly);
+    animation-timing-function: var(--ease-snappy);
   }
   100% {
     transform: scale(1);
@@ -2041,14 +2182,14 @@ button[role="tab"]:active,
 }
 .nsc-grow-y {
   transform-origin: bottom;
-  animation: nscGrowY 0.5s var(--ease-bouncy) backwards;
+  animation: nscGrowY 0.5s var(--ease-snappy) backwards;
 }
 .nsc-grow-x {
   transform-origin: left;
   animation: nscGrowX 0.5s var(--ease-snappy) backwards;
 }
 .nsc-spark-dot {
-  animation: nscPopIn 0.24s var(--ease-bouncy) backwards;
+  animation: nscPopIn var(--touch) backwards;
 }
 .nsc-tip {
   animation: nscFadeIn 0.12s ease-out;
@@ -2074,12 +2215,12 @@ button[role="tab"]:active,
   overflow: hidden;
 }
 .nsc-row-in {
-  animation: nscRise 0.32s var(--ease-snappy) backwards;
+  animation: nscRise var(--calm) backwards;
 }
 /* Calendars: the days settle in left to right, row by row, when a period
    opens. Cells set --i to their place in the grid. */
 .nsc-cascade > * {
-  animation: nscCellIn 0.3s var(--ease-bouncy) backwards;
+  animation: nscCellIn var(--calm) backwards;
   animation-delay: calc(var(--i, 0) * 5ms + 40ms);
 }
 @keyframes nscCellIn {
@@ -2156,7 +2297,7 @@ input.nsc-switch::before {
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.15),
     0 3px 1px rgba(0, 0, 0, 0.06);
-  transition: transform 0.24s var(--ease-snappy);
+  transition: transform var(--lift);
 }
 input.nsc-switch:checked {
   background: var(--switch-on);
@@ -2370,7 +2511,7 @@ input.nsc-switch:checked::before {
   animation: nscVtOut 0.09s ease-in both;
 }
 ::view-transition-new(root) {
-  animation: nscVtIn 0.3s var(--ease-snappy) 0.07s both;
+  animation: nscVtIn var(--calm) 0.07s both;
 }
 @keyframes nscVtOut {
   to {
@@ -2382,6 +2523,55 @@ input.nsc-switch:checked::before {
   from {
     opacity: 0;
     transform: translateX(var(--vt-dx, 0px));
+  }
+}
+
+/* Changing the theme: the whole page fades from one to the other, so nothing
+   changes a beat before the rest. The header and tab bar give up their own
+   layers for it (or they'd show over an open window while it runs). */
+:root[data-vt="theme"] :is(.nsc-statusbar, .nsc-header, .nsc-tabbar) {
+  view-transition-name: none;
+}
+:root[data-vt="theme"]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-vt="theme"]::view-transition-new(root) {
+  animation: nscFadeIn 0.32s ease both;
+  mix-blend-mode: normal;
+}
+
+/* A figure that changes (AnimatedNumber): only the digits that differ
+   move, the old one out and the new one in, up for more and down for less.
+   After transitions.dev's "Number subtle change" (MIT). */
+.nsc-digit {
+  position: relative;
+  display: inline-block;
+  --dy: calc(0.2em * var(--dir, 1));
+}
+.nsc-digit > * {
+  display: inline-block;
+  animation: nscDigitIn 0.455s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nsc-digit > .was {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  pointer-events: none;
+  animation-name: nscDigitOut;
+}
+@keyframes nscDigitIn {
+  from {
+    transform: translateY(var(--dy));
+    opacity: 0;
+    filter: blur(0.042em);
+  }
+}
+@keyframes nscDigitOut {
+  to {
+    transform: translateY(calc(var(--dy) * -1));
+    opacity: 0;
+    filter: blur(0.042em);
   }
 }
 

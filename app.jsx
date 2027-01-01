@@ -1,6 +1,6 @@
 /* app.jsx — main app with bottom taskbar (Home / Watch / History + live total), two columns on iPad and desktop */
 
-const { useState, useEffect, useMemo, useRef, useCallback } = React;
+const { useState, useEffect, useLayoutEffect, useMemo, useRef, useCallback } = React;
 
 /* History-state key for in-app screens, so the phone's Back button returns to
    Home instead of leaving the app. Only one entry is ever pushed above Home;
@@ -120,9 +120,6 @@ function App() {
   // so the floating total doesn't flash in on arrival.
   const [heroVisible, setHeroVisible] = useState(null);
   const today = useToday();
-  // Which screen AnimatedNumber's first-look count-ups belong to.
-  countUp.screen = view;
-
   const period = useMemo(() => periodFor(fromYmd(periodAnchor)), [periodAnchor]);
   // A phone keeps an installed app suspended rather than closing it, so
   // "opens on today's period" also has to hold when it's brought back. If a
@@ -171,7 +168,9 @@ function App() {
     saveState({ ...dataState, periodAnchor });
   }, [dataState, periodAnchor]);
 
-  useEffect(() => {
+  // In the same commit as the change (a layout effect), so the fade between
+  // themes (withTransition) has the new colours to fade to.
+  useLayoutEffect(() => {
     const mq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: light)") : null;
     const apply = () => {
       const resolved = theme === "auto" ? (mq?.matches ? "light" : "dark") : theme;
@@ -189,8 +188,9 @@ function App() {
     };
     apply();
     if (theme === "auto" && mq) {
-      mq.addEventListener?.("change", apply);
-      return () => mq.removeEventListener?.("change", apply);
+      const fade = () => withTransition("theme", apply);
+      mq.addEventListener?.("change", fade);
+      return () => mq.removeEventListener?.("change", fade);
     }
   }, [theme]);
 
@@ -772,7 +772,7 @@ function App() {
           rates={rates} setRates={setRates}
           tax={tax} setTax={setTax}
           ratesHistory={ratesHistory} setRatesHistory={setRatesHistory}
-          theme={theme} setTheme={setTheme}
+          theme={theme} setTheme={(t) => withTransition("theme", () => setTheme(t))}
           otUnit={otUnit} setOtUnit={setOtUnit}
           ratesEffective={ratesEffectiveLabel} period={period}
           onExportICS={exportICS}
