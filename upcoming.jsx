@@ -7,6 +7,8 @@
 const { useState: useStateU, useEffect: useEffectU } = React;
 
 const STRIP_DAYS = 7;
+// The space between its days (styles.css, .nsc-up-week).
+const STRIP_GAP = 5;
 const SHIFT_ICON = { am7: "sun", pm3: "dusk", pm10: "moon", sd: "day" };
 
 /* The time now, kept to the minute while the app is on screen, so "in 5h
@@ -48,6 +50,12 @@ function UpcomingShifts({ entries, plan, onDay, onCalendar, onRotation }) {
   // One line leads, with its status and how long there is to go: the shift
   // that's on, else the next one.
   const lead = rows.find((r) => r.shift && r.shift.state === "on") || rows.find((r) => isSameShift(r.shift, next));
+  const at = week.indexOf(day);
+  const inkRef = React.useRef(null);
+  useSlide(inkRef, at, (el) => ({ x: at * (el.offsetWidth + STRIP_GAP), y: 0 }), 14);
+  const rowKey = (r) => r.day.key + (r.shift ? r.shift.k : "off");
+  const listRef = React.useRef(null);
+  useReorder(listRef, rows.map(rowKey).join());
 
   return (
     <section aria-label="Upcoming shifts" className="nsc-up">
@@ -62,14 +70,19 @@ function UpcomingShifts({ entries, plan, onDay, onCalendar, onRotation }) {
       </div>
 
       <div className="nsc-up-week" role="group" aria-label="Next seven days">
+        {/* The days' tiles, the ink that slides between them, then the days
+            themselves: the ink passes under their words. */}
+        <span aria-hidden className="nsc-up-tiles">{week.map((d) => <i key={d.key} />)}</span>
+        <span ref={inkRef} aria-hidden className="nsc-up-ink" style={{ transform: `translateX(calc(${at} * (100% + ${STRIP_GAP}px)))` }} />
         {week.map((d) => <DayPill key={d.key} day={d} today={d.key === today} on={d.key === from} onPick={() => setPicked(d.key)} />)}
       </div>
 
       {rows.length ? (
-        // Keyed by the day, so the lines come in afresh for the day picked.
-        <ul key={from} className="nsc-up-list">
+        // A shift keeps its line as the day picked changes: it slides to its
+        // new place, and only what wasn't there comes in.
+        <ul ref={listRef} className="nsc-up-list">
           {rows.map((r) => (
-            <UpcomingRow key={r.day.key + (r.shift ? r.shift.k : "off")} row={r} now={now} today={today}
+            <UpcomingRow key={rowKey(r)} id={rowKey(r)} row={r} now={now} today={today}
               lead={r === lead} onOpen={() => onDay(r.day)} />
           ))}
         </ul>
@@ -122,13 +135,13 @@ function whenLabel(row, today) {
   return `${fmtDate(day.date, { weekday: "long" })} ${day.date.getDate()}`;
 }
 
-function UpcomingRow({ row, now, today, lead, onOpen }) {
+function UpcomingRow({ id, row, now, today, lead, onOpen }) {
   const { day, shift: s } = row;
   const when = whenLabel(row, today);
   if (!s) {
     const add = day.off ? `${when} off` : `Nothing on ${when.replace(/^T/, "t")}`;
     return (
-      <li className="nsc-up-row is-open">
+      <li data-row={id} className="nsc-up-row is-open">
         <span className="nsc-up-time" aria-hidden><b>{DAY_SHORT[day.date.getDay()]}</b></span>
         <button type="button" className="nsc-up-open" onClick={onOpen}>
           <LineIcon name="plus" size={18} /><span>{add}<em> · add a shift</em></span>
@@ -150,7 +163,7 @@ function UpcomingRow({ row, now, today, lead, onOpen }) {
     day.holiday && <span key="h" className="nsc-up-tag is-holiday">Holiday</span>,
   ].filter(Boolean);
   return (
-    <li className={"nsc-up-row" + (lead ? " is-lead" : "") + (away ? " is-away" : "")}>
+    <li data-row={id} className={"nsc-up-row" + (lead ? " is-lead" : "") + (away ? " is-away" : "")}>
       <span className="nsc-up-time mono" aria-hidden><b>{clock.includes(":") ? clock : clock + ":00"}</b>{half}</span>
       <button type="button" className="nsc-up-card" onClick={onOpen}
         aria-label={`${when}, ${SHIFT_LABEL[s.k]} shift, ends ${end}${s.extra ? ", extra" : ""}${s.duty ? `, ${DUTY_TYPES[s.duty].label}` : ""}${day.holiday ? ", public holiday" : ""}${on ? ", on now" : lead ? `, ${untilLabel(s.start, now)}` : ""}${s.planned ? ", from your rotation, not logged yet" : ""}`}>

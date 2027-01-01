@@ -75,6 +75,8 @@ function Sub({ label, value }) {
 function SegToggle({ options, value, onChange, small, full, wrap, fit }) {
   const rootRef = useRefC(null);
   const [pill, setPill] = useStateC(null);
+  const pillRef = useRefC(null);
+  useSlide(pillRef, pill ? `${pill.x} ${pill.y}` : null, () => pill);
   const activeIndex = options.findIndex((o) => o.v === value);
   React.useLayoutEffect(() => {
     const root = rootRef.current;
@@ -103,7 +105,7 @@ function SegToggle({ options, value, onChange, small, full, wrap, fit }) {
       borderRadius: 22, padding: 4, gap: 2,
     }}>
       {pill && (
-        <span aria-hidden className="nsc-seg-pill" style={{
+        <span ref={pillRef} aria-hidden className="nsc-seg-pill" style={{
           position: "absolute", left: 0, top: 0, zIndex: -1,
           width: pill.w, height: pill.h, borderRadius: 18, background: "var(--seg-pill)",
           boxShadow: "0 1px 4px rgba(0,0,0,0.1)",
@@ -523,19 +525,28 @@ function AnimatedRow({ index = 0, leaving, gap = 0, children }) {
   );
 }
 
-/* Collapse — animate height open/closed via grid-template-rows (no measuring).
+/* Collapse — animate height open/closed via grid-template-rows. How long it
+   takes follows how far it has to go: a line folds in a blink, a whole
+   calendar gets longer, and both move at about the same speed.
    Closed content is inert, so Tab and screen readers skip what can't be seen;
    once fully open, overflow is released so focus rings aren't clipped. */
 function Collapse({ open, children }) {
   const [settled, setSettled] = useStateC(open);
+  const ref = useRefC(null);
+  const msRef = useRefC(340);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    msRef.current = Math.round(Math.min(460, 240 + el.firstChild.scrollHeight * 0.35));
+    el.style.setProperty("--fold", `${msRef.current}ms`);
+  }, [open]);
   useEffectC(() => {
     if (!open) { setSettled(false); return; }
     if (prefersReducedMotion()) { setSettled(true); return; }
-    const t = setTimeout(() => setSettled(true), 420);
+    const t = setTimeout(() => setSettled(true), msRef.current + 60);
     return () => clearTimeout(t);
   }, [open]);
   return (
-    <div className={"nsc-collapse" + (open ? " is-open" : "")} style={{
+    <div ref={ref} className={"nsc-collapse" + (open ? " is-open" : "")} style={{
       display: "grid",
       gridTemplateRows: open ? "1fr" : "0fr",
     }}>
@@ -709,6 +720,63 @@ function springPath({ from, to, velocity = 0, spring = SPRING.glide, until }) {
   }
   path.push(to);
   return path;
+}
+
+/* useSlide — a marker that slides to the thing picked (the day strip, the tab
+   bar, segmented controls), on --touch's spring, from wherever it is: a new
+   pick while it's still moving turns it round on the spot. Its small bounce
+   is held to `give` px however far it came, so it never leaves its track.
+   measure(el) says where it belongs; key changes when that does. */
+function useSlide(ref, key, measure, give = 4) {
+  const last = useRefC(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    const to = el && measure(el);
+    const was = last.current;
+    if (!to) { last.current = null; return; }
+    last.current = { ...to, run: was?.run };
+    if (!was || (was.x === to.x && was.y === to.y)) return;
+    let from = was;
+    if (was.run?.playState === "running") {
+      const m = new DOMMatrix(getComputedStyle(el).transform);
+      from = { x: m.m41, y: m.m42 };
+      was.run.cancel();
+    }
+    const dx = to.x - from.x, dy = to.y - from.y, far = Math.hypot(dx, dy);
+    if (far < 1 || prefersReducedMotion() || !el.animate) return;
+    const path = springPath({ from: -far, to: 0, spring: SPRING.touch }).map((p) => (p <= 0 ? p : (give * p) / (give + p)) / far);
+    last.current.run = el.animate(
+      path.map((p) => ({ transform: `translate(${(to.x + dx * p).toFixed(2)}px, ${(to.y + dy * p).toFixed(2)}px)` })),
+      { duration: ((path.length - 1) * 1000) / 60, easing: "linear" },
+    );
+  }, [key]);
+}
+
+/* useReorder — when a short list changes (rows is its keys, in order), the
+   lines that stay slide to their new places and what's under the list moves
+   with its height, instead of everything jumping. New lines rise in by
+   themselves. The list's children carry data-row. */
+function useReorder(ref, rows) {
+  const last = useRefC(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) { last.current = null; return; }
+    const was = last.current;
+    const tops = {};
+    for (const row of el.children) tops[row.dataset.row] = row.offsetTop;
+    const height = el.offsetHeight;
+    last.current = { tops, height };
+    if (!was || prefersReducedMotion() || !el.animate) return;
+    const settle = (node, far, frame) => {
+      const path = springPath({ from: far, to: 0, spring: SPRING.calm });
+      node.animate(path.map(frame), { duration: ((path.length - 1) * 1000) / 60, easing: "linear" });
+    };
+    for (const row of el.children) {
+      const far = was.tops[row.dataset.row] - row.offsetTop;
+      if (far) settle(row, far, (y) => ({ transform: `translateY(${y.toFixed(2)}px)` }));
+    }
+    if (was.height !== height) settle(el, was.height - height, (y) => ({ marginBottom: `${y.toFixed(2)}px` }));
+  }, [rows]);
 }
 
 /* Past its resting place a sheet resists, more the further it goes: under a
@@ -1390,7 +1458,7 @@ Object.assign(window, {
   Card, ScreenTitle, Cents, SectionHead, Row, Sub, SegToggle,
   iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
   ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
-  AnimatedNumber, SPRING, springPath, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
+  AnimatedNumber, SPRING, springPath, useSlide, useReorder, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
   openBackLayer, closeBackLayer, stepDay,
   prefersReducedMotion, Collapse, showToast, ToastHost,
   askConfirm, ConfirmHost, DutySummary, totalLabel, netApplies, SaveRow, AppFooter, useJfbLogo, JfbLogo,
