@@ -260,7 +260,7 @@ function CrewPeople({ crew, rows, period, onSort, onAdd, onOpen }) {
       />
 
       {rows.length === 0 && (
-        <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginBottom: 16 }}>
+        <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, marginBottom: 16 }}>
           Add everyone on the watch by name and employee number. Each person's pay is worked out from the watch calendar above.
         </div>
       )}
@@ -493,15 +493,15 @@ function CrewPersonPage({ period, crew, member: m, dupe, rates, tax, onShiftPeri
               <div style={{ padding: "14px 12px 8px" }}>
                 <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 8, marginBottom: 6 }}>
                   <span className="label">Different from the watch</span>
-                  {diffs.length > 1 && <button onClick={matchAll} style={linkBtn(13.5)}>Match all</button>}
+                  {diffs.length > 1 && <button onClick={matchAll} style={linkBtn(13)}>Match all</button>}
                 </div>
                 {diffs.map((k) => (
                   <div key={k} style={{ display: "flex", alignItems: "center", gap: 8, padding: "7px 0", fontSize: 14 }}>
                     <span style={{ width: 92, flexShrink: 0, color: "var(--ink-dim)" }}>{fmtDate(fromYmd(k), { weekday: "short", month: "short", day: "numeric" })}</span>
                     <span style={{ flex: 1, minWidth: 0 }}>
-                      {crewDayText(crew.entries[k])} <span style={{ color: "var(--ink-faint)" }}>→</span> <strong style={{ fontWeight: 600 }}>{crewDayText(m.days[k])}</strong>
+                      {crewDayText(crew.entries[k])}<To /><strong style={{ fontWeight: 600 }}>{crewDayText(m.days[k])}</strong>
                     </span>
-                    <button onClick={() => matchCrew(k)} style={{ ...linkBtn(13.5), whiteSpace: "nowrap" }}>Match watch</button>
+                    <button onClick={() => matchCrew(k)} style={{ ...linkBtn(13), whiteSpace: "nowrap" }}>Match watch</button>
                   </div>
                 ))}
               </div>
@@ -570,7 +570,7 @@ function CrewFillModal({ period, anchor, onApply, onClose }) {
     <ModalFrame dismiss={dismiss} label="Fill the watch rotation">
       <ModalHead title="Fill the watch rotation" onClose={dismiss.close} />
       <RotationPicker period={period} value={key} onChange={setKey} />
-      <div style={{ fontSize: 13.5, color: "var(--ink-dim)", marginTop: 10, lineHeight: 1.45 }}>
+      <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 10, lineHeight: 1.45 }}>
         Replaces the watch's shifts for this period. Each person's own changes are kept.
       </div>
       <div style={{ display: "flex", gap: 8, marginTop: 18 }}>

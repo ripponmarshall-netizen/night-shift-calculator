@@ -3563,6 +3563,28 @@ swChecks.then(
   console.log("upcoming shifts tests passed");
 }
 
+// The year on History: this year's results once there are any, else the
+// latest year's, so 1 January never hides the year just ended.
+{
+  const H = require("./helpers.jsx");
+  const p = (periodKey) => ({ periodKey, at: `${periodKey}T12:00:00.000Z` });
+  const y26 = [p("2026-11-16"), p("2026-12-16")];
+  const both = [...y26, p("2025-06-16"), p("2027-01-16")];
+  const dec31 = new Date(2026, 11, 31);
+  const jan1 = new Date(2027, 0, 1);
+  assert.strictEqual(H.yearShown(y26, null, dec31), 2026);
+  assert.strictEqual(H.yearShown(y26, null, jan1), 2026);
+  assert.strictEqual(H.yearShown(both, null, jan1), 2027);
+  assert.strictEqual(H.yearShown(both, 2026, jan1), 2026);
+  // The picked year's last result was deleted: back to this year.
+  assert.strictEqual(H.yearShown(both, 2024, jan1), 2027);
+  assert.strictEqual(H.yearShown([], null, jan1), null);
+  assert.deepStrictEqual(H.snapYears(both), [2027, 2026, 2025]);
+  // Saved before periods were kept with it: the year it was saved.
+  assert.strictEqual(H.snapYear({ at: "2025-07-01T12:00:00.000Z" }), 2025);
+  console.log("history year tests passed");
+}
+
 // ----- Shift reminders -----
 {
   const H = require("./helpers.jsx");

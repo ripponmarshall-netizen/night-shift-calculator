@@ -1,16 +1,15 @@
 /* ytd.jsx — Year-to-date dashboard */
 const { useState: useStateY } = React;
 
-/* Attribute each snapshot to its pay period's year (consistent with the
-   monthly buckets below), falling back to capture date for legacy snapshots
-   saved before periodKey existed. */
-const periodYear = (s) => (s.periodKey ? fromYmd(s.periodKey).getFullYear() : new Date(s.at).getFullYear());
-/* The saved periods the dashboard covers: this year's. None, no dashboard. */
-const ytdSnapshots = (snapshots) => snapshots.filter((s) => periodYear(s) === new Date().getFullYear());
-
+/* One year's saved periods: this year's, or the latest year's that has any
+   (yearShown in helpers.jsx), with arrows to the others. */
 function YTDDashboard({ snapshots }) {
-  const year = new Date().getFullYear();
-  const thisYear = ytdSnapshots(snapshots);
+  const [picked, setPicked] = useStateY(null);
+  const years = snapYears(snapshots);
+  const year = yearShown(snapshots, picked);
+  const isNow = year === new Date().getFullYear();
+  const at = years.indexOf(year);
+  const thisYear = snapshots.filter((s) => snapYear(s) === year);
 
   const stats = (() => {
     // Legacy/imported snapshots may omit newer totals fields; coerce so a single
@@ -45,16 +44,27 @@ function YTDDashboard({ snapshots }) {
   // Totals count up from zero when History opens.
   const count = (v, format) => <AnimatedNumber value={v} format={format} from={0} durationMs={900} />;
 
+  const periods = `${thisYear.length} pay period${thisYear.length === 1 ? "" : "s"}`;
+  const yearBtn = (off) => ({ ...iconBtn(), opacity: off ? 0.4 : 1, cursor: off ? "default" : "pointer" });
+
   return (
     <Card tone="lav">
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
-        <h3 className="label nsc-dot" style={{ margin: 0 }}>{year} so far</h3>
-        <span className="label">{thisYear.length} pay period{thisYear.length === 1 ? "" : "s"}</span>
+        <div style={{ minWidth: 0 }}>
+          <h3 className="label nsc-dot" style={{ margin: 0 }}>{isNow ? `${year} so far` : `${year} total`}</h3>
+          {years.length > 1 && <div className="label" style={{ marginTop: 3 }}>{periods}</div>}
+        </div>
+        {years.length > 1 ? (
+          <div style={{ display: "flex", gap: 6 }}>
+            <button onClick={() => setPicked(years[at + 1])} disabled={at >= years.length - 1} style={yearBtn(at >= years.length - 1)} aria-label="Earlier year"><ChevronIcon dir="left" /></button>
+            <button onClick={() => setPicked(years[at - 1])} disabled={at <= 0} style={yearBtn(at <= 0)} aria-label="Later year"><ChevronIcon /></button>
+          </div>
+        ) : <span className="label">{periods}</span>}
       </div>
 
       {/* The year's pay on its own line, then its hours two by two. */}
       <div className="nsc-total is-wide" style={{ marginTop: 26 }}><AnimatedNumber value={stats.total} format={fmt} from={0} durationMs={900} cents /></div>
-      <div className="mono" style={{ fontSize: 14.5, color: "var(--ink-dim)", marginTop: 10 }}>
+      <div className="mono" style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 10 }}>
         {thisYear.length > 1 ? `${fmt(stats.total / thisYear.length)} a period on average` : "Before tax, from your saved period"}
       </div>
       <div className="nsc-tiles" style={{ "--cols": 2, margin: "22px 0 26px" }}>
@@ -69,7 +79,7 @@ function YTDDashboard({ snapshots }) {
       </div>
 
       <div className="label" style={{ marginBottom: 8 }}>By month</div>
-      <MonthlyBars monthly={stats.monthly} />
+      <MonthlyBars key={year} monthly={stats.monthly} isNow={isNow} />
 
       <div className="label" style={{ margin: "24px 0 10px" }}>Where it came from</div>
       <Composition allow={stats.sumAllow} base={stats.sumBase} extra={stats.sumExtra} total={stats.total} />
@@ -96,7 +106,7 @@ function YearFig({ label, value, sub }) {
     <div className="nsc-tile" style={{ padding: "13px 14px" }}>
       <div className="label">{label}</div>
       <div className="mono" style={{ fontSize: "clamp(19px, 6vw, 24px)", fontWeight: 400, letterSpacing: "-0.035em", marginTop: 6, whiteSpace: "nowrap" }}>{value}</div>
-      <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 2 }}>{sub}</div>
+      <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>{sub}</div>
     </div>
   );
 }
@@ -104,11 +114,11 @@ function YearFig({ label, value, sub }) {
 /* One column per month on a shared baseline. The latest month with a saved
    period is solid ink and the rest a step back, only the peak carries a
    printed value, and hover, tap or arrow keys read out any month. */
-function MonthlyBars({ monthly }) {
+function MonthlyBars({ monthly, isNow }) {
   const max = Math.max(0, ...monthly);
   const peak = max > 0 ? monthly.indexOf(max) : -1;
   const latest = monthly.reduce((a, v, i) => (v > 0 ? i : a), -1);
-  const thisMonth = new Date().getMonth();
+  const thisMonth = isNow ? new Date().getMonth() : -1;
   const [cur, setCur, cursorProps] = useChartCursor(12, (i) => monthly[i] > 0);
   return (
     <div {...cursorProps} className="nsc-col" role="group"
@@ -192,9 +202,9 @@ function CompKey({ color, label, value, pct, opacity, onEnter }) {
       <span style={{ width: 9, height: 9, borderRadius: "50%", background: color }} />
       <span className="mono" style={{ fontSize: 13, color: "var(--ink-dim)" }}>{label}</span>
       <span className="mono" style={{ fontSize: 13, color: "var(--ink)", fontWeight: 500 }}>{fmtShort(value)}</span>
-      <span className="mono" style={{ fontSize: 12.5, color: "var(--ink-faint)" }}>({pct.toFixed(0)}%)</span>
+      <span className="mono" style={{ fontSize: 13, color: "var(--ink-faint)" }}>({pct.toFixed(0)}%)</span>
     </div>
   );
 }
 
-Object.assign(window, { YTDDashboard, ytdSnapshots });
+Object.assign(window, { YTDDashboard });

@@ -28,10 +28,10 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
   return (
     <ModalFrame dismiss={dismiss} zIndex={85} maxWidth={560} label="Pay slip check">
         <ModalHead eyebrow="Pay slip check" title="What were you actually paid?" onClose={close}>
-          <div className="mono" style={{ fontSize: 13.5, color: "var(--ink-faint)", marginTop: 4 }}>{snapshot.period}</div>
+          <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 4 }}>{snapshot.period}</div>
         </ModalHead>
 
-        <div style={{ fontSize: 14.5, color: "var(--ink-dim)", marginBottom: 14, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 14, color: "var(--ink-dim)", marginBottom: 14, lineHeight: 1.5 }}>
           Copy the amounts from your pay slip, before tax and deductions. Leave out any line you don't have. With no total, only the lines you enter are compared.
         </div>
 
@@ -51,7 +51,7 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
               gap: 8, alignItems: "center",
             }}>
               <div>
-                <div style={{ fontSize: 15.5, color: "var(--ink)" }}>{l.label}</div>
+                <div style={{ fontSize: 15, color: "var(--ink)" }}>{l.label}</div>
                 <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>Estimate {fmt(l.expected)}</div>
               </div>
               <div style={{ position: "relative" }}>
@@ -68,7 +68,7 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
               <div className="mono recon-var" style={{
                 textAlign: "right", fontSize: 13, color: varianceColor, fontWeight: 600,
               }}>
-                {hasActual ? (Math.abs(variance) < 0.01 ? "✓ match" : `${variance >= 0 ? "+" : ""}${fmt(variance)}`) : null}
+                {hasActual ? (Math.abs(variance) < 0.01 ? <><TickMark />match</> : `${variance >= 0 ? "+" : ""}${fmt(variance)}`) : null}
               </div>
             </div>
           );
@@ -80,7 +80,7 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
             gap: 8, alignItems: "center",
           }}>
             <div>
-              <div style={{ fontSize: 15.5, fontWeight: 500 }}>Total before deductions</div>
+              <div style={{ fontSize: 15, fontWeight: 500 }}>Total before deductions</div>
               <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2 }}>Estimate {fmt(Number(t.grand) || 0)}</div>
             </div>
             <div style={{ position: "relative" }}>
@@ -101,7 +101,7 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
                      totalVariance > 0 ? "var(--ok)" : "var(--holiday)",
             }}>
               {!hasTotal ? "—" :
-                Math.abs(totalVariance) < 0.01 ? "✓ match" :
+                Math.abs(totalVariance) < 0.01 ? <><TickMark />match</> :
                 `${totalVariance >= 0 ? "+" : ""}${fmt(totalVariance)}`}
             </div>
           </div>

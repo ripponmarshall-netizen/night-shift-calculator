@@ -113,7 +113,7 @@ function ShiftBreakdown({ totals, onOpenDay, bare }) {
         <ExtraTotalRow rows={b.rows} t={t} dur={dur} />
       </div>
       {(t.extra > 0 || t.short > 0 || t.given > 0) && (
-        <div style={{ fontSize: 12.5, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.5 }}>
+        <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 8, lineHeight: 1.5 }}>
           {t.extra > 0 && "Extra shifts are already inside the total. They aren't paid again on top."}
           {t.short > 0 && " Short: half its hours or less, so no allowance (the hours still count)."}
           {t.given > 0 && ` Swapped out on exchange leave: ${dur(t.givenHours)} not counted.`}
@@ -239,7 +239,7 @@ function HoursBar({ rows, after, dur }) {
 /* Every shift on its own line, under a heading for each month (a pay
    period runs over two). */
 function ShiftList({ list, totals, dur, onOpenDay }) {
-  if (!list.length) return <div style={{ fontSize: 13.5, color: "var(--ink-faint)", padding: "6px 0 10px" }}>None this period.</div>;
+  if (!list.length) return <div style={{ fontSize: 13, color: "var(--ink-faint)", padding: "6px 0 10px" }}>None this period.</div>;
   const out = [];
   let month = -1;
   list.forEach((s, i) => {
@@ -290,7 +290,7 @@ function ShiftLine({ s, d, totals, dur, onOpen }) {
       <span aria-hidden={hide} style={{ flex: 1, minWidth: 0 }}>
         <span className="mono" style={{ display: "block", fontSize: 14, color: "var(--ink)" }}>{shiftSpan(s)}</span>
         {tags.length > 0 && (
-          <span style={{ display: "block", fontSize: 12.5, color: "var(--ink-faint)", marginTop: 1, lineHeight: 1.4 }}>
+          <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 1, lineHeight: 1.4 }}>
             {tags.map((x, i) => (
               <React.Fragment key={i}>{i > 0 && " · "}<span style={x.c ? { color: x.c, fontWeight: x.strong ? 600 : 500 } : undefined}>{x.t}</span></React.Fragment>
             ))}
@@ -298,8 +298,8 @@ function ShiftLine({ s, d, totals, dur, onOpen }) {
         )}
       </span>
       <span aria-hidden={hide} style={{ textAlign: "right", flexShrink: 0 }}>
-        <span className="mono" style={{ display: "block", fontSize: 14.5, fontWeight: 500, color: s.given ? "var(--ink-faint)" : "var(--ink)" }}>{s.given ? "—" : dur(hours)}</span>
-        {allow > 0 && <span className="mono" style={{ display: "block", fontSize: 12, color: "var(--ink-faint)", marginTop: 1 }}>{fmt(allow)}</span>}
+        <span className="mono" style={{ display: "block", fontSize: 14, fontWeight: 500, color: s.given ? "var(--ink-faint)" : "var(--ink)" }}>{s.given ? "—" : dur(hours)}</span>
+        {allow > 0 && <span className="mono" style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 1 }}>{fmt(allow)}</span>}
       </span>
       {onOpen && <span aria-hidden={hide} style={{ color: "var(--ink-faint)", display: "inline-flex", flexShrink: 0 }}><ChevronIcon size={11} /></span>}
     </Tag>

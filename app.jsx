@@ -829,7 +829,7 @@ function Header({ onSettings, cloud, onCloud }) {
   }, []);
   return (
     <header className={"nsc-header" + (scrolled ? " is-scrolled" : "")}>
-      <div style={{ maxWidth: 1180, margin: "0 auto", padding: "calc(var(--safe-top) + 8px) 16px 8px", display: "flex", alignItems: "center", gap: 8 }}>
+      <div style={{ maxWidth: 1180, margin: "0 auto", padding: "calc(max(var(--safe-top), 3px) + 8px) 16px 8px", display: "flex", alignItems: "center", gap: 8 }}>
         <img src="icon-192.svg" alt="" width="38" height="38" style={{ borderRadius: "50%", flexShrink: 0, marginRight: 2 }} />
         <h1 style={{ flex: 1, minWidth: 0, margin: 0, fontSize: "clamp(14px, 4.2vw, 17px)", fontWeight: 500, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Night Shift Calculator</h1>
         <CloudButton cloud={cloud} onOpen={onCloud} />
@@ -907,17 +907,17 @@ function AboutView({ onBack, rates }) {
         </GuideSection>
 
         <GuideSection {...fold("rates")} title="When the rates change">
-          <GuideText>Before you change anything, open {b("Settings → Past rates")} and save the current rates, dated before your earliest period. Then type the new rates under {b("Rates")} and save them again with the date they start. Each period uses the rates in force on its first day.</GuideText>
+          <GuideText>Before you change anything, open {b(<>Settings<To />Past rates</>)} and save the current rates, dated before your earliest period. Then type the new rates under {b("Rates")} and save them again with the date they start. Each period uses the rates in force on its first day.</GuideText>
         </GuideSection>
 
         <GuideSection {...fold("phone")} title="New phone, or two phones">
-          <GuideText>Go to {b("Settings → Backup")}. Either save a backup file and restore it on the new phone, or use {b("Save online")} to sign in with an email and have the same data on both.</GuideText>
+          <GuideText>Go to {b(<>Settings<To />Backup</>)}. Either save a backup file and restore it on the new phone, or use {b("Save online")} to sign in with an email and have the same data on both.</GuideText>
         </GuideSection>
 
         <GuideSection {...fold("install")} title="Put it on your Home Screen">
           <GuideRule label="iPhone, iPad" value={<>In Safari, tap {b("Share")}, then {b("Add to Home Screen")}.</>} />
           <GuideRule label="Android" value={<><a href={ANDROID_APK_URL} style={{ color: "var(--ink)" }}>Download the Android app</a>, or in Chrome tap {b("⋮")}, then {b("Install app")}.</>} />
-          <GuideText>It works without data and updates itself when you're online. Shift reminders are in Settings → Backup.</GuideText>
+          <GuideText>It works without data and updates itself when you're online. Shift reminders are in Settings<To />Backup.</GuideText>
         </GuideSection>
 
         <GuideSection {...fold("wrong")} title="A number looks wrong" last>
@@ -934,7 +934,7 @@ function AboutView({ onBack, rates }) {
             <div>{b("Unofficial.")} Made by a member, for members. Not made, checked or endorsed by the Jamaica Fire Brigade, whose name and logo appear only to show who the app is for.</div>
           </div>
           <div>{b("Estimates only.")} Not payroll advice and not JFB pay records. Check every result against your official pay records.</div>
-          <div>{b("Your data")} stays on this phone unless you sign in to save it online. Then a copy, including names and employee numbers on your watch, is kept with Neon, a database service in the United States, in a database run by the app's maker. In the app only your account can open it, and you can delete it any time from Settings → Backup.</div>
+          <div>{b("Your data")} stays on this phone unless you sign in to save it online. Then a copy, including names and employee numbers on your watch, is kept with Neon, a database service in the United States, in a database run by the app's maker. In the app only your account can open it, and you can delete it any time from Settings<To />Backup.</div>
           <div>{b("AI.")} Built with help from Claude, by Anthropic. The concept, design, calculations and content were directed and checked by L/Cpl. R. Marshall.</div>
         </div>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: "8px 16px", flexWrap: "wrap", marginTop: 16, paddingTop: 14, borderTop: "1px solid var(--line-soft)", fontSize: 13 }}>
@@ -954,7 +954,7 @@ function GuideSection({ open, onToggle, title, last, children }) {
       <button onClick={onToggle} aria-expanded={open} className="nsc-fold-btn" style={{
         display: "flex", alignItems: "center", gap: 10, width: "100%", minHeight: 56, padding: "8px 0",
         background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
-        textAlign: "left", fontFamily: "inherit", fontSize: 15.5, fontWeight: 500,
+        textAlign: "left", fontFamily: "inherit", fontSize: 15, fontWeight: 500,
       }}>
         <span style={{ flex: 1, minWidth: 0 }}>{title}</span>
         <FoldChevron open={open} />
@@ -972,8 +972,8 @@ function GuideSteps({ steps }) {
         <li key={i} style={{ display: "flex", gap: 14 }}>
           <span aria-hidden className="nsc-disc mono" style={{ background: "var(--disc)", width: 38, height: 38, fontSize: 16, fontWeight: 500 }}>{i + 1}</span>
           <div style={{ minWidth: 0 }}>
-            <div style={{ fontSize: 16.5, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</div>
-            <div style={{ fontSize: 14.5, lineHeight: 1.5, color: "var(--ink-dim)", marginTop: 2 }}>{text}</div>
+            <div style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</div>
+            <div style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ink-dim)", marginTop: 2 }}>{text}</div>
           </div>
         </li>
       ))}
@@ -982,7 +982,7 @@ function GuideSteps({ steps }) {
 }
 
 function GuideText({ children }) {
-  return <div style={{ fontSize: 14.5, lineHeight: 1.55, color: "var(--ink-dim)", maxWidth: "62ch" }}>{children}</div>;
+  return <div style={{ fontSize: 14, lineHeight: 1.55, color: "var(--ink-dim)", maxWidth: "62ch" }}>{children}</div>;
 }
 
 /* One line of a fold: what it is, then what it does. */

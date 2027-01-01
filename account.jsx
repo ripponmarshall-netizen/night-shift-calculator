@@ -415,7 +415,7 @@ function CloudModal({ cloud, onClose }) {
   const status = cloudStatusLine(cloud);
   const title = view === "account" ? "Saved online" : view === "up" ? "Save your data online" : view === "in" ? "Sign in" : "Reset your password";
   const wide = { ...primaryBtn(), width: "100%", opacity: busy ? 0.6 : 1 };
-  const link = { ...linkBtn(14), padding: "8px 4px" };
+  const link = { ...linkBtn(14), padding: "13px 4px", margin: "-5px 0" };
 
   return (
     <ModalFrame dismiss={dismiss} top maxWidth={440} label={title}>
@@ -449,7 +449,7 @@ function CloudModal({ cloud, onClose }) {
       {view !== "account" && (
         <form onSubmit={submit} noValidate>
           {view === "up" && (
-            <p style={{ fontSize: 14.5, lineHeight: 1.55, color: "var(--ink-dim)", margin: "0 0 14px" }}>
+            <p style={{ fontSize: 14, lineHeight: 1.55, color: "var(--ink-dim)", margin: "0 0 14px" }}>
               Optional. With an account, everything in the app saves online as you go, so it's safe if you lose or change your phone,
               and the same on every phone you sign in on.
             </p>
@@ -515,8 +515,8 @@ function CloudConflictModal({ cloud, onExport }) {
   const where = c.row.device ? `on your ${c.row.device}` : "on another device";
   return (
     <ModalFrame dismiss={dismiss} zIndex={80} maxWidth={440} role="alertdialog" label="Which copy should the app keep?">
-      <div className="nsc-h" style={{ fontSize: 21 }}>{c.first ? "You have data here and online" : "Changed here and online"}</div>
-      <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 8 }}>
+      <div className="nsc-h" style={{ fontSize: 20 }}>{c.first ? "You have data here and online" : "Changed here and online"}</div>
+      <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 8 }}>
         {c.first
           ? "This phone and your online copy hold different data. Choose the one to keep: the other is replaced."
           : "This phone and your online copy were both changed since they last matched. Choose the one to keep: the other is replaced."}
@@ -527,7 +527,7 @@ function CloudConflictModal({ cloud, onExport }) {
         <ChoiceCard active={pick === "online"} onClick={() => setPick("online")} title="Online copy"
           detail={<>Saved {cloudAgo(c.row.updated_at)} {where} · {cloudSummary(c.row.data)}<br />Replaces what's on this phone.</>} />
       </div>
-      <button onClick={onExport} style={{ ...linkBtn(13), display: "block", margin: "12px auto 0", padding: "6px 4px" }}>Save a backup of this phone first</button>
+      <button onClick={onExport} style={{ ...linkBtn(13), display: "block", margin: "5px auto -7px", padding: "13px 4px" }}>Save a backup of this phone first</button>
       <div style={{ display: "flex", gap: 8, marginTop: 14, flexWrap: "wrap" }}>
         <button onClick={dismiss.close} style={{ ...ghostBtn(), flex: "1 1 auto" }}>Decide later</button>
         <button onClick={go} disabled={!pick || busy} style={{ ...primaryBtn(), flex: "1 1 auto", opacity: pick ? 1 : 0.45 }}>

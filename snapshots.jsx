@@ -32,10 +32,10 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
   const [isLeaving, remove] = useFoldAway(onDelete);
   // Saved crews go first when they're all there is, not under an empty card.
   const crewCard = crewHistory?.length > 0 && <CrewHistory list={crewHistory} onDelete={onDeleteCrew} />;
-  const ytd = ytdSnapshots(list).length > 0;
+  const ytd = yearShown(list) != null;
 
   return (
-    // On an iPad, with this year's periods saved: the year to date on the
+    // On an iPad, with periods saved: the year's total on the
     // left, the saved periods beside it.
     <main className={"nsc-view nsc-page" + (ytd ? " is-split nsc-split" : "")} style={{ padding: "4px 16px 0" }}>
       <ScreenTitle>Your pay<br />history</ScreenTitle>
@@ -61,15 +61,15 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
                   {/* The counting number is too chatty to announce; read the settled value instead. */}
                   <span aria-live="polite" style={srOnly}>{trendAt == null ? "" : `${latest.period}: ${fmt(g(latest))}`}</span>
                 </div>
-                {/* Under a cent either way reads as no change, not a green ▲. */}
+                {/* Under a cent either way reads as no change, not a green rise. */}
                 <span className={"nsc-pill mono" + (!prev || Math.abs(delta) < 0.005 ? " is-flat" : delta > 0 ? "" : " is-down")} title="Against the period before">
                   {!prev ? "First saved"
                     : Math.abs(delta) < 0.005 ? "No change"
-                    : <>{delta > 0 ? "▲" : "▼"} {fmt(Math.abs(delta))} ({deltaPct >= 0 ? "+" : ""}{deltaPct.toFixed(1)}%)</>}
+                    : <><TrendMark up={delta > 0} />{fmt(Math.abs(delta))} ({deltaPct >= 0 ? "+" : ""}{deltaPct.toFixed(1)}%)</>}
                 </span>
               </div>
               <Sparkline points={sortedAsc.map(g)} avg={avg} cursor={cursor} />
-              <div className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 12.5, color: "var(--ink-faint)", marginTop: 10 }}>
+              <div className="mono" style={{ display: "flex", alignItems: "center", gap: 6, fontSize: 13, color: "var(--ink-faint)", marginTop: 10 }}>
                 <svg aria-hidden width="14" height="2"><line x1="0" x2="14" y1="1" y2="1" stroke="var(--ink-faint)" strokeDasharray="3 3" /></svg>
                 avg {fmt(avg)} · high {fmt(max)}
               </div>
@@ -234,7 +234,7 @@ function SnapRow({ snap, delta, onOpen, onDelete }) {
         <div style={{ flex: "1 1 150px", minWidth: 0 }}>
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
             <span style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{snap.period}</span>
-            {reconciled && <span title="Checked against your pay slip" className="nsc-pill" style={{ padding: "2px 9px", fontSize: 12 }}>✓ Pay slip</span>}
+            {reconciled && <span title="Checked against your pay slip" className="nsc-pill" style={{ padding: "2px 9px", fontSize: 13 }}><TickMark />Pay slip</span>}
           </div>
           <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 3 }}>
             Saved {fmtDate(new Date(snap.at), { month: "short", day: "numeric", year: "numeric" })} · {snap.mode === "advanced" ? "Taxi varies" : snap.basicDistance === "L" ? "Long taxi" : "Short taxi"}
@@ -244,8 +244,8 @@ function SnapRow({ snap, delta, onOpen, onDelete }) {
         <div style={{ textAlign: "right", marginLeft: "auto" }}>
           <div className="mono" style={{ fontSize: 16, fontWeight: 500 }}>{fmt(t.grand)}</div>
           {delta !== 0 && (
-            <div className="mono" style={{ fontSize: 12.5, color: delta > 0 ? "var(--ok)" : "var(--holiday)", marginTop: 2 }}>
-              {delta > 0 ? "▲" : "▼"} {fmt(Math.abs(delta))}
+            <div className="mono" style={{ fontSize: 13, color: delta > 0 ? "var(--ok)" : "var(--holiday)", marginTop: 2 }}>
+              <TrendMark up={delta > 0} />{fmt(Math.abs(delta))}
             </div>
           )}
         </div>
@@ -262,7 +262,7 @@ function EmptyState({ onBack }) {
     }}>
       <span className="nsc-disc is-lav" style={{ width: 64, height: 64, marginBottom: 14 }}><LineIcon name="clock" size={28} /></span>
       <div className="nsc-h" style={{ marginBottom: 6, color: "var(--ink)" }}>Nothing saved yet</div>
-      <div style={{ fontSize: 14.5, color: "var(--ink-dim)", maxWidth: 320, margin: "0 auto 20px", lineHeight: 1.5 }}>
+      <div style={{ fontSize: 14, color: "var(--ink-dim)", maxWidth: 320, margin: "0 auto 20px", lineHeight: 1.5 }}>
         Tap <strong>Save to History</strong> on Home to keep this period's result. Then you can compare periods and check it against your pay slip.
       </div>
       <button onClick={onBack} style={primaryBtn()}>Go to my shifts</button>
@@ -357,7 +357,7 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile }) {
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginTop: 4 }}>
                 <span style={{ fontSize: 14, color: "var(--ink-dim)" }}>{reconHasGrand ? "Against the estimate" : "Against the estimate for those lines"}</span>
                 <span className="mono" style={{ fontSize: 14, fontWeight: 600, color: reconVar > -0.01 ? "var(--ok)" : "var(--holiday)" }}>
-                  {Math.abs(reconVar) < 0.01 ? "✓ match" : `${reconVar > 0 ? "+" : ""}${fmt(reconVar)}`}
+                  {Math.abs(reconVar) < 0.01 ? <><TickMark />match</> : `${reconVar > 0 ? "+" : ""}${fmt(reconVar)}`}
                 </span>
               </div>
             )}

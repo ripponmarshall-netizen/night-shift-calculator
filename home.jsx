@@ -120,7 +120,7 @@ function HomeView(props) {
   const fillCard = canQuickFill && (
     <Card id="fill-section" tone="cream" style={{ scrollMarginTop: "calc(var(--safe-top) + 72px)" }}>
       <h3 className="nsc-h">New pay period</h3>
-      <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 4 }}>
+      <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 4 }}>
         Your rotation carries on into this period. Fill it in, then fix any days that were different.
       </div>
       <button onClick={fillRotation} style={{ ...accentBtn(), width: "100%", marginTop: 16 }}>
@@ -304,7 +304,7 @@ function TaxiFold({ mode, basicDistance, onChange, totals, open, onToggle }) {
         ]}
         value={value} onChange={onChange}
       />
-      <div style={{ fontSize: 13.5, color: "var(--ink-dim)", marginTop: 12, lineHeight: 1.5 }}>
+      <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 12, lineHeight: 1.5 }}>
         {value === "mixed"
           ? "Set Short or Long on each shift when you tap a day. Long shifts show a striped bar."
           : <>Each 3PM and 10PM shift pays <span className="mono" style={{ color: "var(--ink)" }}>{fmt(rate)}</span> taxi this period.</>}
@@ -371,7 +371,7 @@ function CountInput({ label, color, value, onChange, expected, flag }) {
         <span style={{ width: 8, height: 8, borderRadius: "50%", background: color }} />
         <span style={{ fontSize: 13, color: "var(--ink-dim)" }}>{label}</span>
         <span style={{ flex: 1 }} />
-        <span style={{ fontSize: 12, color: flag ? "var(--warn)" : "var(--ink-faint)" }}>cal <span className="mono">{expected}</span></span>
+        <span style={{ fontSize: 13, color: flag ? "var(--warn)" : "var(--ink-faint)" }}>cal <span className="mono">{expected}</span></span>
       </div>
       <input
         inputMode="numeric"
@@ -487,7 +487,7 @@ function SetupWizard({ period, entries, mode, basePay, basicDistance, counts, to
         <>
           <WizardTitle title="Which shifts did you work?" />
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, marginBottom: 16 }}>
-            <ChoiceCard active={draft.method === "rotation"} onClick={() => set({ method: "rotation" })} title="My rotation" detail="7AM → 3PM → 10PM → off" />
+            <ChoiceCard active={draft.method === "rotation"} onClick={() => set({ method: "rotation" })} title="My rotation" detail={<>7AM<To />3PM<To />10PM<To />off</>} />
             <ChoiceCard active={draft.method === "totals"} onClick={() => set({ method: "totals" })} title="My totals" detail="Just the shift counts" />
           </div>
 
@@ -513,7 +513,7 @@ function SetupWizard({ period, entries, mode, basePay, basicDistance, counts, to
           )}
 
           <button onClick={onLogByDay} style={homeLinkBtn}>
-            Different schedule? Log day by day on the calendar →
+            Different schedule? Log day by day on the calendar
           </button>
         </>
       )}
@@ -563,7 +563,7 @@ function WizardTitle({ title, sub }) {
   return (
     <div style={{ marginBottom: 20 }}>
       <h2 className="nsc-title" style={{ padding: 0, fontSize: "clamp(27px, 7.8vw, 32px)" }}>{title}</h2>
-      {sub && <div style={{ fontSize: 14.5, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 10 }}>{sub}</div>}
+      {sub && <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, marginTop: 10 }}>{sub}</div>}
     </div>
   );
 }
@@ -571,13 +571,13 @@ function WizardTitle({ title, sub }) {
 function HomeMoney({ label, value, onChange }) {
   return (
     <label style={{ display: "block" }}>
-      <div style={{ fontSize: 13.5, color: "var(--ink-dim)", marginBottom: 7 }}>{label}</div>
+      <div style={{ fontSize: 13, color: "var(--ink-dim)", marginBottom: 7 }}>{label}</div>
       <div style={{ position: "relative" }}>
-        <span style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", color: "var(--ink-faint)", fontSize: 18 }}>$</span>
+        <span style={{ position: "absolute", left: 16, top: "50%", transform: "translateY(-50%)", color: "var(--ink-faint)", fontSize: 17 }}>$</span>
         <input
           inputMode="decimal" value={value} placeholder="0.00"
           onChange={(e) => onChange(e.target.value)}
-          className="nsc-field" style={{ minHeight: 56, paddingLeft: 32, fontSize: 19 }}
+          className="nsc-field" style={{ minHeight: 56, paddingLeft: 32, fontSize: 20 }}
         />
       </div>
     </label>
@@ -613,14 +613,14 @@ function RotationPicker({ period, value, onChange, fromKey, plan }) {
   return (
     <>
       <div className="nsc-h" style={{ fontSize: 17 }}>Tap any day you work a 7AM</div>
-      <div style={{ fontSize: 13.5, color: "var(--ink-dim)", marginTop: 4, marginBottom: 12, lineHeight: 1.45 }}>
+      <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 4, marginBottom: 12, lineHeight: 1.45 }}>
         {fromKey
           ? "7AM, 3PM, 10PM, then off, from the day it starts. Dimmed days keep the rotation they had."
           : "7AM, 3PM, 10PM, then off fills in around it. Check it matches your roster."}
       </div>
       <div className="nsc-cascade" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3 }} role="group" aria-label="Rotation calendar">
         {["S", "M", "T", "W", "T", "F", "S"].map((w, i) => (
-          <div key={"h" + i} className="mono" style={{ fontSize: 11, color: "var(--ink-faint)", textAlign: "center", padding: "2px 0" }}>{w}</div>
+          <div key={"h" + i} className="mono" style={{ fontSize: 11.5, color: "var(--ink-faint)", textAlign: "center", padding: "2px 0" }}>{w}</div>
         ))}
         {Array.from({ length: lead }).map((_, i) => <div key={"b" + i} />)}
         {days.map((d, di) => {
@@ -652,9 +652,9 @@ function RotationPicker({ period, value, onChange, fromKey, plan }) {
               <div style={{ display: "flex", justifyContent: "center" }}>
                 {key === todayKey
                   ? <TodayDate date={d} today size={11} />
-                  : <span className="mono" style={{ fontSize: 11, lineHeight: "1.85em", color: "var(--ink-dim)" }}>{d.getDate()}</span>}
+                  : <span className="mono" style={{ fontSize: 11.5, lineHeight: "1.85em", color: "var(--ink-dim)" }}>{d.getDate()}</span>}
               </div>
-              <div className="mono" style={{ fontSize: 12, fontWeight: 600, color: sh ? sh.color : "var(--ink-faint)" }}>{sh ? sh.label : "Off"}</div>
+              <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: sh ? sh.color : "var(--ink-faint)" }}>{sh ? sh.label : "Off"}</div>
               {hol && <span style={{ position: "absolute", top: 5, right: 5, width: 6, height: 6, borderRadius: "50%", background: "var(--holiday)" }} />}
             </button>
           );
@@ -686,12 +686,12 @@ function TotalsPicker({ values, onChange, error }) {
         {showPairs ? (
           <Stepper label="Days with a 3PM and a 10PM" hint="back-to-back · no taxi on these days" value={values.pairs} onChange={(v) => setK("pairs", v)} />
         ) : (
-          <button onClick={() => setShowPairs(true)} style={{ ...linkBtn(), justifySelf: "start", fontSize: 13.5, marginTop: 12 }}>
+          <button onClick={() => setShowPairs(true)} style={{ ...linkBtn(), justifySelf: "start", fontSize: 13, marginTop: 12 }}>
             + Worked a 3PM and 10PM on the same day?
           </button>
         )}
       </div>
-      {error && <div role="alert" style={{ fontSize: 12.5, color: "var(--warn)", marginTop: 10 }}>{error}</div>}
+      {error && <div role="alert" style={{ fontSize: 13, color: "var(--warn)", marginTop: 10 }}>{error}</div>}
       <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 10, lineHeight: 1.45 }}>
         Totals leave out holiday pay. To count it, log your holiday shifts on the calendar.
       </div>
@@ -702,20 +702,20 @@ function TotalsPicker({ values, onChange, error }) {
 function Stepper({ label, hint, color, value, onChange }) {
   const n = Math.max(0, Math.trunc(Number(value) || 0));
   const bump = (d) => onChange(String(Math.max(0, n + d)));
-  const btn = { ...iconBtn(), fontSize: 22 };
+  const btn = { ...iconBtn(), fontSize: 20 };
   return (
     <div style={{ display: "flex", alignItems: "center", gap: 8, padding: "10px 0", borderBottom: "1px solid var(--line-soft)" }}>
       {color && <span style={{ width: 9, height: 9, borderRadius: "50%", background: color, flexShrink: 0 }} />}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 15, fontWeight: 500 }}>{label}</div>
-        {hint && <div style={{ fontSize: 12.5, color: "var(--ink-faint)" }}>{hint}</div>}
+        {hint && <div style={{ fontSize: 13, color: "var(--ink-faint)" }}>{hint}</div>}
       </div>
       <button onClick={() => bump(-1)} style={btn} aria-label={`Fewer ${label}`}>−</button>
       <input
         inputMode="numeric" value={value} placeholder="0"
         onChange={(e) => onChange(e.target.value.replace(/[^0-9]/g, ""))}
         aria-label={label}
-        className="nsc-field" style={{ width: 54, padding: "9px 4px", textAlign: "center", fontSize: 18 }}
+        className="nsc-field" style={{ width: 54, padding: "9px 4px", textAlign: "center", fontSize: 17 }}
       />
       <button onClick={() => bump(1)} style={btn} aria-label={`More ${label}`}>+</button>
     </div>
@@ -724,6 +724,6 @@ function Stepper({ label, hint, color, value, onChange }) {
 
 const numStr = (v) => String(Math.max(0, Math.trunc(Number(v) || 0)));
 
-const homeLinkBtn = { ...linkBtn(14), display: "block", width: "100%", marginTop: 12, padding: "8px 4px", textAlign: "center" };
+const homeLinkBtn = { ...linkBtn(14), display: "block", width: "100%", margin: "12px 0 0", padding: "12px 4px", textAlign: "center" };
 
 Object.assign(window, { HomeView, RotationPicker });

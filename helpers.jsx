@@ -304,7 +304,7 @@ const DEFAULT_RATES = {
 };
 const STORAGE = "nsc:v3";
 // Shown in the footer on every screen. Bump with each release (see README).
-const APP_VERSION = "5.1";
+const APP_VERSION = "5.2";
 // One credit line and contact address, shared by every footer and About.
 const APP_CREDIT = "Workflow Coaching and Optimisation · Portland Division";
 const CONTACT_EMAIL = "ripponmarshall@yahoo.com";
@@ -1974,8 +1974,26 @@ function reconTotals(recon, totals) {
   return { total, estimate, lines: lines.length, hasGrand, hasTotal: hasGrand || lines.length > 0, variance: total - estimate };
 }
 
+/* ----- the year on History ----- */
+/* A saved result belongs to its pay period's year (the year the period
+   starts in), or for one saved before periods were kept with it, the year
+   it was saved. */
+const snapYear = (s) => (s.periodKey ? fromYmd(s.periodKey) : new Date(s.at)).getFullYear();
+/* The years with saved results, newest first. */
+const snapYears = (snapshots) =>
+  [...new Set((snapshots || []).map(snapYear).filter(Number.isFinite))].sort((a, b) => b - a);
+/* The year History shows: the one picked while it still has results, else
+   this year, else the latest that has any. So on 1 January last year's
+   total stays up until something is saved for the new one. */
+function yearShown(snapshots, picked, now = new Date()) {
+  const years = snapYears(snapshots);
+  if (picked != null && years.includes(picked)) return picked;
+  const y = now.getFullYear();
+  return years.includes(y) ? y : years.length ? years[0] : null;
+}
+
 const _exports = {
-  RECON_LINES, reconTotals,
+  RECON_LINES, reconTotals, snapYear, snapYears, yearShown,
   SHIFT_HOURS, PM10_TOTAL, MAX_SHIFT_HOURS, SHIFT_KEYS, stdHours, effHours,
   SD_OT_SAME_DAY, MAX_SD_OT, sdOtHours, SHIFT_CLASHES, SD_OT_BEFORE_PM10, sdOtMax, clashingShifts, withoutShift, toggleShift, otSet, autoOvertime, isOvertimeShift,
   LEAVE_TYPES, DUTY_TYPES, DUTY_KEYS, LEAVE_KEYS, shiftDuty, isLeave, isGivenAway, worksShift, hasShifts,

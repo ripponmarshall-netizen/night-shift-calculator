@@ -42,7 +42,7 @@ class CloudError extends Error {
 }
 
 const CLOUD_OFFLINE = "No connection. Try again when you're online.";
-const CLOUD_BLOCKED = "You're signed in, but this browser blocked the sign-in, so the app can't stay signed in. On an iPhone, update to iOS 26.2 or later (Settings → General → Software Update) and try again. Your data is still on this phone, and Backup still works.";
+const CLOUD_BLOCKED = "You're signed in, but this browser blocked the sign-in, so the app can't stay signed in. On an iPhone, update to iOS 26.2 or later (Settings, General, Software Update) and try again. Your data is still on this phone, and Backup still works.";
 const CLOUD_SIGNED_OUT = "Your sign-in has ended. Sign in again to keep saving online.";
 
 /* Neon Auth's error codes, in the app's words. Anything else shows the
