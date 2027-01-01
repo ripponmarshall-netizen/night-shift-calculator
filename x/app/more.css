@@ -76,7 +76,7 @@ html[data-look] .nsc-footer { border-top: 1px solid var(--line-soft); }
 }
 
 /* Numbers in ink, their names in grey. */
-.x-counts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; font-size: 15px; letter-spacing: -0.012em; }
+.x-counts { display: flex; flex-wrap: wrap; gap: 2px clamp(8px, 3vw, 14px); margin-top: 2px; font-size: clamp(14px, 3.85vw, 15px); letter-spacing: -0.012em; }
 .x-counts b { color: var(--ink); font-weight: 700; }
 .x-counts .is-extra b { color: var(--extra); }
 
@@ -112,6 +112,7 @@ html[data-look] #calendar-section [style*="margin: 0px 20px"] { margin-inline: 0
 html[data-look] .nsc-page .nsc-card:not(.is-tone) :is(span, div)[style*="font-size: 16px; font-weight: 500"]:not(.mono, .nsc-disc) { font-weight: 700 !important; }
 html[data-look] #calendar-section { scroll-margin-top: calc(max(var(--safe-top), 3px) + 54px) !important; }
 @media (max-width: 743px) { html[data-look] #calendar-section .nsc-cal-week { margin-inline: -18px; } }
+@media (max-width: 392px) { html[data-look].x-has-add .is-tucked .total-chip > [aria-hidden] { display: none; } html[data-look].x-has-add .is-tucked .total-chip { padding-inline: 16px; } }
 /* A narrow phone: the total drops its name to sit between two circles. */
 @media (max-width: 374px) {
   html[data-look].x-has-add .is-tucked .total-chip > :is(.total-chip-name, [aria-hidden]) { display: none; }

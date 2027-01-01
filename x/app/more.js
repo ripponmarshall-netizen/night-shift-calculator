@@ -18,7 +18,7 @@
     [...document.querySelectorAll('[role="tab"].nsc-tab')].find((t) => t.textContent.trim() === tab)?.click();
     await rest(350);
     const el = { pay: q("#pay-section"), calendar: q("#calendar-section") }[to];
-    const top = el ? el.getBoundingClientRect().top + scrollY - q(".nsc-header").offsetHeight - 6 : 0;
+    const top = el ? el.getBoundingClientRect().top + scrollY - q(".nsc-header").offsetHeight + (to === "pay" ? -8 : 1) : 0;
     scrollTo({ top, behavior: "smooth" });
     if (to === "day") q(".nsc-up-card")?.click();
   }
