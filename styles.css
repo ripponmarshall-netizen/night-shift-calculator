@@ -82,6 +82,15 @@
   /* The colour that washes the page behind the cards. */
   --wash-1: rgba(140, 116, 226, 0.16);
   --wash-2: rgba(201, 112, 150, 0.1);
+  /* The glass of the tab bar: what it's tinted with, the light on its rim, its
+     edge and its shadow. --pick marks the open tab on it, and --knock is the
+     detail cut out of that tab's filled icon. */
+  --glass: rgba(44, 44, 48, 0.56);
+  --glass-rim: rgba(255, 255, 255, 0.2);
+  --glass-edge: rgba(255, 255, 255, 0.07);
+  --glass-drop: 0 10px 30px -6px rgba(0, 0, 0, 0.7);
+  --pick: rgba(120, 120, 128, 0.36);
+  --knock: #2c2c2e;
   /* A window, and a group of rows in it. */
   --sheet: #1c1c1e;
   --group: #2c2c2e;
@@ -130,7 +139,7 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* The tab bar: its height and its gap from the bottom of the screen
      (clear of the home indicator). */
-  --dock-h: 60px;
+  --dock-h: 62px;
   --dock-gap: max(12px, calc(var(--safe-bottom) - 8px));
   /* Motion: four springs, and nothing else moves things about. Each token
      is a duration and an easing together ("transform var(--calm)"), since a
@@ -294,6 +303,12 @@
   --extra-fill-ink: #2e1d00;
   --wash-1: rgba(168, 146, 240, 0.13);
   --wash-2: rgba(212, 143, 174, 0.1);
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-rim: rgba(255, 255, 255, 0.85);
+  --glass-edge: rgba(0, 0, 0, 0.07);
+  --glass-drop: 0 10px 30px -8px rgba(0, 0, 0, 0.22);
+  --pick: rgba(118, 118, 128, 0.2);
+  --knock: #ffffff;
   --sheet: #f2f2f7;
   --group: #ffffff;
   --on-tile: #ffffff;
@@ -1795,13 +1810,42 @@ button:focus-visible {
     opacity: 0;
   }
 }
-/* The floating total eases in and out rather than popping. */
+/* The floating total: a strip of the same glass above the tabs. It fades by
+   itself and not with what holds it, or the glass would lose the page behind
+   it until the fade was over. */
 .total-chip-slot {
+  max-width: 400px;
+  margin: 0 auto 8px;
+}
+.total-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 18px;
+  border: none;
+  border-radius: 999px;
+  color: var(--ink);
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
   transition:
     opacity 0.24s ease,
     transform var(--calm);
 }
-.total-chip-slot.is-hidden {
+.total-chip-name {
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+.total-chip-sum {
+  margin-left: auto;
+  font-family: var(--round);
+  font-size: 17px;
+  font-weight: 700;
+}
+.is-hidden > .total-chip {
   opacity: 0;
   transform: translateY(12px) scale(0.96);
   visibility: hidden;
@@ -1812,7 +1856,7 @@ button:focus-visible {
 }
 /* A dialog covers the page, so the floating total steps aside rather than
    peeking out between a bottom sheet and the tab bar. */
-:root:has(.nsc-backdrop) .total-chip-slot {
+:root:has(.nsc-backdrop) .total-chip {
   opacity: 0;
   visibility: hidden;
   transition:
@@ -2076,7 +2120,7 @@ button:focus-visible {
   right: 0;
   bottom: 0;
   z-index: 40;
-  padding: 0 14px var(--dock-gap);
+  padding: 0 20px var(--dock-gap);
   pointer-events: none;
   transform: translateZ(0);
   -webkit-backface-visibility: hidden;
@@ -2095,7 +2139,7 @@ button:focus-visible {
     opacity 0.2s ease,
     visibility 0s linear 0.2s;
 }
-/* The page fades out behind the bar rather than running on around it. */
+/* The page shows through the bar, and fades out under it. */
 .nsc-tabbar::before {
   content: "";
   position: absolute;
@@ -2103,24 +2147,60 @@ button:focus-visible {
   left: 0;
   right: 0;
   bottom: 0;
-  height: calc(var(--dock-h) + var(--dock-gap) + 28px);
+  height: calc(var(--dock-h) + var(--dock-gap));
   background: linear-gradient(
     to top,
-    var(--bg) 30%,
+    var(--bg) calc(var(--dock-gap) - 6px),
     color-mix(in srgb, var(--bg) 0%, transparent)
   );
 }
-/* A white capsule floating clear of the edges. The open tab is a black pill
-   that slides between them. */
+/* The glass, on the tab bar and the floating total. Values written out, not
+   in a variable: older Safari ignores one in -webkit-backdrop-filter. */
+.nsc-dock,
+.total-chip {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-rim),
+    inset 0 1px 1px -0.5px var(--glass-rim),
+    inset 0 -1px 1px -0.5px var(--glass-rim),
+    0 0 0 0.5px var(--glass-edge),
+    var(--glass-drop);
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .nsc-dock,
+  .total-chip {
+    background: var(--float);
+  }
+}
+/* Solid instead: asked for in Settings, Theme, or by the phone. Safari can't
+   tell a page that Reduce Transparency is on, hence the setting. */
+:root[data-bars="solid"] :is(.nsc-dock, .total-chip) {
+  background: var(--float);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .nsc-dock,
+  .total-chip {
+    background: var(--float);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* A capsule floating clear of the edges. A soft highlight slides to the open
+   tab, whose icon is filled in. */
 .nsc-dock {
   pointer-events: auto;
-  max-width: 420px;
+  max-width: 400px;
   height: var(--dock-h);
   margin: 0 auto;
-  padding: 5px;
+  padding: 4px;
   border-radius: 999px;
-  background: var(--float);
-  box-shadow: var(--shadow-float);
+  animation: nscDockIn var(--calm) var(--dock-delay, 0.18s) backwards;
 }
 .nsc-dock > [role="tablist"] {
   position: relative;
@@ -2133,15 +2213,16 @@ button:focus-visible {
   inset: 0 auto 0 0;
   width: calc(100% / 3);
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--pick);
   transition: opacity 0.2s ease;
 }
 .nsc-tab {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 7px;
+  gap: 2px;
   min-width: 0;
   padding: 0 6px;
   border: none;
@@ -2149,19 +2230,16 @@ button:focus-visible {
   background: transparent;
   color: var(--ink);
   font: inherit;
-  font-size: 14px;
-  font-weight: 500;
-  letter-spacing: -0.01em;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
   cursor: pointer;
-  transition:
-    color 0.2s ease,
-    var(--press);
+  transition: var(--press);
 }
-.nsc-tab[aria-selected="true"] {
-  color: var(--accent-ink);
-}
-.nsc-dock {
-  animation: nscDockIn var(--calm) var(--dock-delay, 0.18s) backwards;
+.nsc-tab > svg {
+  flex-shrink: 0;
+  width: 25px;
+  height: 25px;
 }
 .nsc-footer {
   animation: nscFadeIn 0.5s ease-out 0.3s backwards;
@@ -2767,20 +2845,28 @@ input.nsc-switch:checked::before {
 .nsc-header {
   view-transition-name: nsc-header;
 }
-.nsc-tabbar {
+/* On the glass itself: a layer named for a transition cuts what's inside it
+   off from the page, and the glass would have nothing behind it. */
+.nsc-dock {
   view-transition-name: nsc-tabbar;
+}
+.total-chip {
+  view-transition-name: nsc-total;
 }
 ::view-transition-group(nsc-statusbar),
 ::view-transition-group(nsc-header),
 ::view-transition-group(nsc-tabbar),
+::view-transition-group(nsc-total),
 ::view-transition-new(nsc-statusbar),
 ::view-transition-new(nsc-header),
-::view-transition-new(nsc-tabbar) {
+::view-transition-new(nsc-tabbar),
+::view-transition-new(nsc-total) {
   animation: none;
 }
 ::view-transition-old(nsc-statusbar),
 ::view-transition-old(nsc-header),
-::view-transition-old(nsc-tabbar) {
+::view-transition-old(nsc-tabbar),
+::view-transition-old(nsc-total) {
   display: none;
 }
 :root[data-vt="tab-forward"] {
@@ -2848,7 +2934,8 @@ input.nsc-switch:checked::before {
 /* Changing the theme: the whole page fades from one to the other, so nothing
    changes a beat before the rest. The header and tab bar give up their own
    layers for it (or they'd show over an open window while it runs). */
-:root[data-vt="theme"] :is(.nsc-statusbar, .nsc-header, .nsc-tabbar) {
+:root[data-vt="theme"]
+  :is(.nsc-statusbar, .nsc-header, .nsc-dock, .total-chip) {
   view-transition-name: none;
 }
 :root[data-vt="theme"]::view-transition-old(root) {

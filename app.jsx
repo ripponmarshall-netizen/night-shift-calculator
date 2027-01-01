@@ -169,6 +169,14 @@ function App() {
     saveState({ ...dataState, periodAnchor });
   }, [dataState, periodAnchor]);
 
+  // Glass or solid: the tab bar and the floating total (styles.css). Kept on
+  // this phone only, as it's about how this phone draws them.
+  const [solidBars, setSolidBars] = useUiPref("solidBars", false);
+  useLayoutEffect(() => {
+    if (solidBars) document.documentElement.setAttribute("data-bars", "solid");
+    else document.documentElement.removeAttribute("data-bars");
+  }, [solidBars]);
+
   // In the same commit as the change (a layout effect), so the fade between
   // themes (withTransition) has the new colours to fade to.
   useLayoutEffect(() => {
@@ -791,7 +799,7 @@ function App() {
           rates={rates} setRates={setRates}
           tax={tax} setTax={setTax}
           ratesHistory={ratesHistory} setRatesHistory={setRatesHistory}
-          theme={theme} setTheme={(t) => withTransition("theme", () => setTheme(t))}
+          theme={theme} setTheme={(t) => withTransition("theme", () => setTheme(t))} solidBars={solidBars} setSolidBars={setSolidBars}
           otUnit={otUnit} setOtUnit={setOtUnit}
           ratesEffective={ratesEffectiveLabel} period={period}
           onExportICS={exportICS}
@@ -1104,23 +1112,11 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
           is off screen (reading what's coming up, or logging shifts on the
           calendar). Tap it to go to the full result. */}
       {totalSlot && (
-        <div className={"total-chip-slot" + (totalUp ? "" : " is-hidden")} aria-hidden={totalUp ? undefined : "true"}
-          style={{ display: "flex", justifyContent: "center", padding: "0 0 10px", pointerEvents: "none" }}>
+        <div className={"total-chip-slot" + (totalUp ? "" : " is-hidden")} aria-hidden={totalUp ? undefined : "true"}>
           <button ref={totalChipRef} type="button" className="total-chip" onClick={onTotal} tabIndex={totalUp ? undefined : -1}
-            aria-label={`${totalShort} ${fmt(total)}. Show your pay`} style={{
-            color: "var(--ink)", cursor: "pointer", fontFamily: "inherit",
-            background: "var(--float)",
-            border: "none",
-            borderRadius: 999,
-            minHeight: 44, padding: "8px 20px",
-            display: "inline-flex", alignItems: "center", gap: 10,
-            boxShadow: "var(--shadow-float)",
-            pointerEvents: totalUp ? "auto" : "none",
-          }}>
-            <span style={{ fontSize: 13, color: "var(--ink-dim)" }}>{totalShort}</span>
-            <span style={{ fontSize: 17, fontWeight: 500, color: "var(--ink)", letterSpacing: "-0.005em" }}>
-              <AnimatedNumber value={total} format={fmt} />
-            </span>
+            aria-label={`${totalShort} ${fmt(total)}. Show your pay`}>
+            <span className="total-chip-name">{totalShort}</span>
+            <span className="total-chip-sum"><AnimatedNumber value={total} format={fmt} /></span>
             <span aria-hidden style={{ display: "inline-flex", color: "var(--ink-faint)", marginLeft: -2 }}><ChevronIcon size={11} /></span>
           </button>
         </div>
@@ -1128,7 +1124,7 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
 
       <div className="nsc-dock">
         <div role="tablist">
-          {/* The black pill behind the open tab. None on About, which isn't
+          {/* The highlight behind the open tab. None on About, which isn't
               a tab. */}
           <span ref={pillRef} aria-hidden className="nsc-dock-pill" style={{ transform: `translateX(${pillAt.current * 100}%)`, opacity: at < 0 ? 0 : 1 }} />
           {tabs.map((t) => {
@@ -1152,7 +1148,7 @@ const tabIcon = { width: 21, height: 21, viewBox: "0 0 24 24", stroke: "currentC
 function HomeIcon({ filled }) {
   return <svg {...tabIcon}>
     <path d="M4.5 10.6 12 4.5l7.5 6.1V19a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z" fill={filled ? "currentColor" : "none"} />
-    <path d="M10 20v-5h4v5" stroke={filled ? "var(--accent)" : "currentColor"} />
+    <path d="M10 20v-5h4v5" stroke={filled ? "var(--knock)" : "currentColor"} />
   </svg>;
 }
 function CrewIcon({ filled }) {
@@ -1165,7 +1161,7 @@ function CrewIcon({ filled }) {
 function HistoryIcon({ filled }) {
   return <svg {...tabIcon}>
     <rect x="4.5" y="4" width="15" height="16" rx="2.5" fill={filled ? "currentColor" : "none"} />
-    <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" stroke={filled ? "var(--accent)" : "currentColor"} />
+    <path d="M8.5 9h7M8.5 12.5h7M8.5 16h4" stroke={filled ? "var(--knock)" : "currentColor"} />
   </svg>;
 }
 
