@@ -301,7 +301,7 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile, onDelete }) {
           <SplitBar totals={t} delay={0.2} />
         </div>
 
-        <div className="nsc-group">
+        <div className="nsc-group" style={{ paddingBlock: "8px 6px" }}>
         <Row label="Allowance" muted />
         <Row label="SP1" value={fmt(t.sp1)} />
         <Row label="SP2" value={fmt(t.sp2)} />
@@ -310,14 +310,14 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile, onDelete }) {
         <Sub label="Allowance subtotal" value={fmt(t.allowanceSubtotal)} />
 
         </div>
-        <div className="nsc-group">
+        <div className="nsc-group" style={{ paddingBlock: "8px 6px" }}>
         <Row label="Base Pay" muted />
         <Row label="Monthly Basic" value={fmt(t.monthlyBasic)} />
         <Row label="Compulsory assignment" value={fmt(t.compulsory)} />
         <Sub label="Base Pay subtotal" value={fmt(t.baseSubtotal)} />
 
         </div>
-        <div className="nsc-group">
+        <div className="nsc-group" style={{ paddingBlock: "8px 6px" }}>
         <Row label="Extra Hours" muted />
         <Row label="Total hours" value={fmtDur(t.totalHours, t.rates)} />
         <Row label="Holiday hours" value={fmtDur(t.holidayHours, t.rates)} />
