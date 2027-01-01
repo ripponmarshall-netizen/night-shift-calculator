@@ -1,6 +1,5 @@
 /* upcoming.jsx — the top of Home: the shifts coming up, at a glance. A row
-   of the next seven days, then the next few shifts as cards beside their
-   start times. It always starts from today, whichever pay period the pay
+   strip of the next seven days, then the next few shifts as one list. It always starts from today, whichever pay period the pay
    card and the calendar below are on. What it lists comes from the calendar
    and, for days not logged yet, the saved rotation (upcomingRows in
    helpers.jsx); it never changes the pay. */
@@ -67,9 +66,7 @@ function UpcomingShifts({ entries, plan, onDay, onCalendar, onRotation }) {
   return (
     <section aria-label="Upcoming shifts" className="nsc-up">
       <div className="nsc-up-week" role="group" aria-label="Next seven days">
-        {/* The days' tiles, the ink that slides between them, then the days
-            themselves: the ink passes under their words. */}
-        <span aria-hidden className="nsc-up-tiles">{week.map((d) => <i key={d.key} />)}</span>
+        {/* The circle slides from day to day, under their numbers. */}
         <span ref={inkRef} aria-hidden className="nsc-up-ink" style={{ transform: `translateX(calc(${at} * (100% + ${STRIP_GAP}px)))` }} />
         {week.map((d) => <DayPill key={d.key} day={d} today={d.key === today} on={d.key === from} onPick={() => setPicked(d.key)} />)}
       </div>
@@ -108,9 +105,7 @@ function dayMark(day) {
 
 function DayPill({ day, today, on, onPick }) {
   const m = dayMark(day);
-  const color = m.extra ? (on ? "var(--extra-on)" : "var(--extra)")
-    : m.look ? (on ? m.look.on : m.look.color)
-    : on ? "var(--accent-faint)" : "var(--ink-faint)";
+  const color = m.extra ? "var(--extra)" : m.look ? m.look.color : "var(--ink-faint)";
   const what = day.off ? "off day" : day.shifts.map((s) => SHIFT_LABEL[s.k] + (s.duty ? ` (${DUTY_TYPES[s.duty].label})` : "") + (s.extra ? ", extra" : "")).join(" and ") || "nothing logged";
   return (
     <button type="button" onClick={onPick} aria-pressed={on} className={"nsc-up-day" + (on ? " is-on" : "") + (today ? " is-today" : "")}
@@ -139,7 +134,6 @@ function UpcomingRow({ id, row, now, today, lead, onOpen }) {
     const add = day.off ? `${when} off` : `Nothing on ${when.replace(/^T/, "t")}`;
     return (
       <li data-row={id} className="nsc-up-row is-open">
-        <span className="nsc-up-time" aria-hidden><b>{DAY_SHORT[day.date.getDay()]}</b></span>
         <button type="button" className="nsc-up-open" onClick={onOpen}>
           <LineIcon name="plus" size={18} /><span>{add}<em> · add a shift</em></span>
           {day.holiday && <span className="nsc-up-tag is-holiday">Holiday</span>}
@@ -148,7 +142,6 @@ function UpcomingRow({ id, row, now, today, lead, onOpen }) {
     );
   }
   const look = SHIFTS.find((x) => x.k === s.k);
-  const [, clock, half] = /^(.*)([AP]M)$/.exec(clockLabel(SHIFT_START[s.k]));
   const end = clockLabel(s.end.getHours() * 60 + s.end.getMinutes());
   const away = s.state === "away";
   const on = s.state === "on";
@@ -161,15 +154,15 @@ function UpcomingRow({ id, row, now, today, lead, onOpen }) {
   ].filter(Boolean);
   return (
     <li data-row={id} className={"nsc-up-row" + (lead ? " is-lead" : "") + (away ? " is-away" : "")}>
-      <span className="nsc-up-time mono" aria-hidden><b>{clock.includes(":") ? clock : clock + ":00"}</b>{half}</span>
       <button type="button" className="nsc-up-card" onClick={onOpen}
         aria-label={`${when}, ${SHIFT_LABEL[s.k]} shift, ends ${end}${s.extra ? ", extra" : ""}${s.duty ? `, ${DUTY_TYPES[s.duty].label}` : ""}${day.holiday ? ", public holiday" : ""}${on ? ", on now" : lead ? `, ${untilLabel(s.start, now)}` : ""}${s.planned ? ", from your rotation, not logged yet" : ""}`}>
-        <span className="nsc-disc" style={{ background: away ? "var(--fill)" : look.bg, color: away ? "var(--ink-faint)" : look.color }}><LineIcon name={SHIFT_ICON[s.k]} /></span>
+        <span className={"nsc-disc" + (away ? "" : " is-solid")} style={{ color: away ? "var(--ink-faint)" : look.color }}><LineIcon name={SHIFT_ICON[s.k]} /></span>
         <span className="nsc-up-what">
           <span className="nsc-up-when">{when}</span>
-          <span className="nsc-up-sub">{s.k === "sd" ? "Straight Day" : look.label} to {end} · {fmtHM(s.hours)}</span>
+          <span className="nsc-up-sub">{s.k === "sd" ? "Straight Day" : look.label} to {end} · <span style={{ whiteSpace: "nowrap" }}>{fmtHM(s.hours)}</span></span>
         </span>
         {!lead && tags.length > 0 && <span className="nsc-up-tags">{tags}</span>}
+        <span aria-hidden className="nsc-row-go"><ChevronIcon size={13} /></span>
         {lead && (
           <span className="nsc-up-foot">
             <span className="nsc-up-tags">

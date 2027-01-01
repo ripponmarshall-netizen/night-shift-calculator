@@ -262,7 +262,7 @@ function RemindersCard({ reminders: r, onCloud }) {
       padding: "13px 0", borderBottom: "1px solid var(--line-soft)",
     }}>
       <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-        <span className={"nsc-disc" + (r.on ? " is-mint" : " is-cream")} style={{ transition: "background-color 0.25s" }}><BellGlyph size={20} /></span>
+        <span className="nsc-disc"><BellGlyph size={20} /></span>
         <span style={{ minWidth: 0, flex: 1 }}>
           <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>Shift reminders</span>
           <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>{detail}</span>

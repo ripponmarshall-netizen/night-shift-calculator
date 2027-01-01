@@ -137,10 +137,10 @@ function isOvertimeShift(e, k, slot) {
    text on an ink pill. label is
    the short one for calendar chips; SHIFT_LABEL is the name in words. */
 const SHIFTS = [
-  { k: "am7", label: "7AM", color: "var(--am)", bg: "var(--am-bg)", mark: "var(--am-mark)", on: "var(--am-on)" },
-  { k: "pm3", label: "3PM", color: "var(--sp1)", bg: "var(--sp1-bg)", mark: "var(--sp1-mark)", on: "var(--sp1-on)" },
-  { k: "pm10", label: "10PM", color: "var(--sp2)", bg: "var(--sp2-bg)", mark: "var(--sp2-mark)", on: "var(--sp2-on)" },
-  { k: "sd", label: "SD", color: "var(--sd)", bg: "var(--sd-bg)", mark: "var(--sd-mark)", on: "var(--sd-on)" },
+  { k: "am7", label: "7AM", color: "var(--am)", bg: "var(--am-bg)", mark: "var(--am-mark)" },
+  { k: "pm3", label: "3PM", color: "var(--sp1)", bg: "var(--sp1-bg)", mark: "var(--sp1-mark)" },
+  { k: "pm10", label: "10PM", color: "var(--sp2)", bg: "var(--sp2-bg)", mark: "var(--sp2-mark)" },
+  { k: "sd", label: "SD", color: "var(--sd)", bg: "var(--sd-bg)", mark: "var(--sd-mark)" },
 ];
 const SHIFT_LABEL = { am7: "7AM", pm3: "3PM", pm10: "10PM", sd: "Straight Day" };
 /* The shifts of one day in the order they start (7AM, Straight Day at
@@ -304,7 +304,7 @@ const DEFAULT_RATES = {
 };
 const STORAGE = "nsc:v3";
 // Shown in the footer on every screen. Bump with each release (see README).
-const APP_VERSION = "6.1";
+const APP_VERSION = "6.2";
 // One credit line and contact address, shared by every footer and About.
 const APP_CREDIT = "Workflow Coaching and Optimisation · Portland Division";
 const CONTACT_EMAIL = "ripponmarshall@yahoo.com";

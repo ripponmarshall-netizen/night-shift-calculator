@@ -1101,8 +1101,8 @@ function useSlide(ref, key, measure, give = 4) {
 }
 
 /* useReorder — when a short list changes (rows is its keys, in order), the
-   lines that stay slide to their new places and what's under the list moves
-   with its height, instead of everything jumping. New lines rise in by
+   lines that stay slide to their new places and the list grows or shrinks to
+   fit, with what's under it, instead of everything jumping. New lines rise in by
    themselves. The list's children carry data-row. */
 function useReorder(ref, rows) {
   const last = useRefC(null);
@@ -1123,7 +1123,7 @@ function useReorder(ref, rows) {
       const far = was.tops[row.dataset.row] - row.offsetTop;
       if (far) settle(row, far, (y) => ({ transform: `translateY(${y.toFixed(2)}px)` }));
     }
-    if (was.height !== height) settle(el, was.height - height, (y) => ({ marginBottom: `${y.toFixed(2)}px` }));
+    if (was.height !== height) settle(el, was.height - height, (y) => ({ height: `${(height + y).toFixed(2)}px` }));
   }, [rows]);
 }
 
@@ -1494,6 +1494,17 @@ function stepDay(key, delta, period, open) {
   return inPeriod ? () => open(k) : null;
 }
 
+/* StepPair — back and forward through periods, years or days, as one control.
+   A way that's closed has no handler. */
+function StepPair({ back, onBack, next, onNext }) {
+  return (
+    <div className="nsc-pair">
+      <button type="button" onClick={onBack || undefined} disabled={!onBack} aria-label={back} title={back}><ChevronIcon dir="left" /></button>
+      <button type="button" onClick={onNext || undefined} disabled={!onNext} aria-label={next} title={next}><ChevronIcon /></button>
+    </div>
+  );
+}
+
 /* PeriodNav — the pay period with previous / next buttons (Home and Watch). */
 function PeriodNav({ period, onShift, style }) {
   return (
@@ -1502,8 +1513,7 @@ function PeriodNav({ period, onShift, style }) {
         <div className="label nsc-dot">Pay period</div>
         <div className="nsc-h" style={{ marginTop: 3 }}>{periodLabel(period)}</div>
       </div>
-      <button onClick={() => onShift(-1)} style={iconBtn()} aria-label="Previous period"><ChevronIcon dir="left" /></button>
-      <button onClick={() => onShift(1)} style={iconBtn()} aria-label="Next period"><ChevronIcon /></button>
+      <StepPair back="Previous period" onBack={() => onShift(-1)} next="Next period" onNext={() => onShift(1)} />
     </div>
   );
 }
@@ -1880,7 +1890,7 @@ function useModalDismiss(onClose) {
 
 Object.assign(window, {
   Card, ScreenTitle, screenHead, useScreenHead, Cents, SectionHead, Row, Sub, SegToggle,
-  iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
+  StepPair, iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
   ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
   AnimatedNumber, SPRING, springPath, useSlide, useReorder, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
   openBackLayer, closeBackLayer, stepDay,
