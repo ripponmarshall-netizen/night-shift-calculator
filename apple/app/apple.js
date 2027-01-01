@@ -71,6 +71,17 @@
     requestAnimationFrame(() => { queued = false; dress(); });
   }).observe(document.body, { childList: true, subtree: true });
 
+  /* In a picture of a phone: room for a status bar, and one drawn in. */
+  if (/[#&]phone=1/.test(location.hash)) {
+    root.classList.add("in-phone");
+    const t = document.createElement("div"), f = document.createElement("div");
+    t.className = "fake-bar"; f.className = "fake-foot";
+    t.ariaHidden = f.ariaHidden = "true";
+    const d = new Date();
+    t.textContent = (d.getHours() % 12 || 12) + ":" + String(d.getMinutes()).padStart(2, "0");
+    document.body.append(t, f);
+  }
+
   const say = () => parent !== window && parent.postMessage({ nsc: "ready" }, "*");
   const wait = setInterval(() => { if (q(".ap-title")) { clearInterval(wait); say(); } }, 80);
   addEventListener("message", (e) => {
