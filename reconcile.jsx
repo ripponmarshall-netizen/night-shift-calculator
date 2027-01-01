@@ -120,7 +120,7 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
         {/* Pinned to the foot of the dialog, so Save is in reach from any line. */}
         <div className="nsc-sheet-actions">
           <button onClick={close} style={ghostBtn()}>Cancel</button>
-          <button onClick={save} style={{ ...accentBtn(), flex: 1 }}>Save pay slip check</button>
+          <button onClick={save} style={{ ...accentBtn(), flex: 1 }}>Save check</button>
         </div>
     </ModalFrame>
   );
