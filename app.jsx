@@ -31,6 +31,7 @@ const TaskbarMemo = React.memo(Taskbar);
    visit, and the screen couldn't be read until they'd settled. Animations
    that start later (a new pill, the calendar opening) still play. */
 const ENTRANCES = new Set(["nscRise", "nscPopIn", "nscCellIn", "nscRevealX", "nscSheen"]);
+window.settleEntrances = settleEntrances;
 function settleEntrances() {
   if (!document.getAnimations) return;
   for (const a of document.getAnimations()) {
@@ -665,7 +666,7 @@ function App() {
     <div data-screen-label={view === "history" ? "History" : view === "about" ? "About" : view === "crew" ? "Watch" : "Home"}
          style={{ position: "relative", paddingBottom: "calc(var(--dock-h) + var(--dock-gap) + 68px)" }}>
       <div className="nsc-wash" aria-hidden />
-      <Header onSettings={() => setSettingsOpen(true)} cloud={cloud} onCloud={openCloud} />
+      <Header title={view === "home" || view === "crew" ? periodLabel(period) : null} onSettings={() => setSettingsOpen(true)} cloud={cloud} onCloud={openCloud} />
 
       {view === "home" && (
         <HomeScreen
@@ -721,7 +722,6 @@ function App() {
           onDeleteCrew={h.deleteCrewSave}
           theme={theme}
           onDelete={h.deleteSnapshot}
-          onClear={h.clearSnapshots}
           onBack={h.home}
           onReconcile={h.reconcile}
         />
@@ -792,6 +792,7 @@ function App() {
           ratesEffective={ratesEffectiveLabel} period={period}
           onExportICS={exportICS}
           onReset={reset}
+          onClearHistory={snapshots.length ? clearSnapshots : null}
           onExport={exportJson}
           onImport={importJson}
           cloud={cloud}
@@ -831,22 +832,30 @@ function App() {
 }
 
 /* ============ Header ============ */
-/* One quiet line: the app name and Settings. Each screen shows its own pay
-   period, so the header doesn't repeat it. */
-function Header({ onSettings, cloud, onCloud }) {
-  // The hairline under the header only shows once the page has scrolled.
+/* One quiet line: the app name and Settings. Once the page has scrolled it
+   draws in a little, under a hairline, and on Home and Watch (title) says
+   which pay period you're reading in place of the app's name. */
+function Header({ title, onSettings, cloud, onCloud }) {
   const [scrolled, setScrolled] = useState(false);
+  const [small, setSmall] = useState(false);
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 4);
+    const onScroll = () => {
+      setScrolled(window.scrollY > 4);
+      // Two marks, so it can't flicker between them at one.
+      setSmall((was) => window.scrollY > (was ? 40 : 90));
+    };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
   return (
-    <header className={"nsc-header" + (scrolled ? " is-scrolled" : "")}>
-      <div style={{ maxWidth: 1180, margin: "0 auto", padding: "calc(max(var(--safe-top), 3px) + 8px) 16px 8px", display: "flex", alignItems: "center", gap: 8 }}>
-        <img src="icon-192.svg" alt="" width="38" height="38" style={{ borderRadius: "50%", flexShrink: 0, marginRight: 2 }} />
-        <h1 style={{ flex: 1, minWidth: 0, margin: 0, fontSize: "clamp(14px, 4.2vw, 17px)", fontWeight: 500, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>Night Shift Calculator</h1>
+    <header className={"nsc-header" + (scrolled ? " is-scrolled" : "") + (small ? " is-small" : "")}>
+      <div className="nsc-header-row">
+        <img src="icon-192.svg" alt="" width="38" height="38" className="nsc-header-logo" />
+        <h1 className={"nsc-header-title" + (small && title ? " is-period" : "")}>
+          <span>Night Shift Calculator</span>
+          {title && <span aria-hidden="true">{title}</span>}
+        </h1>
         <CloudButton cloud={cloud} onOpen={onCloud} />
         <button onClick={onSettings} title="Settings" aria-label="Settings" style={iconBtn()}>
           <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
@@ -1052,15 +1061,35 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
     return () => vv.removeEventListener("resize", onResize);
   }, []);
 
+  // The floating total steps aside while you scroll down through the page,
+  // and comes back when you stop or turn round, so it's never over a line
+  // you're on the way to.
+  const [reading, setReading] = useState(false);
+  useEffect(() => {
+    if (!showTotal) { setReading(false); return; }
+    let last = window.scrollY, timer = 0;
+    const onScroll = () => {
+      const by = window.scrollY - last;
+      if (Math.abs(by) < 4) return;
+      last = window.scrollY;
+      clearTimeout(timer);
+      setReading(by > 0);
+      if (by > 0) timer = setTimeout(() => setReading(false), 320);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => { clearTimeout(timer); window.removeEventListener("scroll", onScroll); };
+  }, [showTotal]);
+  const totalUp = showTotal && !reading;
+
   return (
     <nav aria-label="Main" className={"nsc-tabbar" + (keyboard ? " is-away" : "")} aria-hidden={keyboard || undefined}>
       {/* Live total: floats above the tabs once Home's own total has
           is off screen (reading what's coming up, or logging shifts on the
           calendar). Tap it to go to the full result. */}
       {totalSlot && (
-        <div className={"total-chip-slot" + (showTotal ? "" : " is-hidden")} aria-hidden={showTotal ? undefined : "true"}
+        <div className={"total-chip-slot" + (totalUp ? "" : " is-hidden")} aria-hidden={totalUp ? undefined : "true"}
           style={{ display: "flex", justifyContent: "center", padding: "0 0 10px", pointerEvents: "none" }}>
-          <button ref={totalChipRef} type="button" className="total-chip" onClick={onTotal} tabIndex={showTotal ? undefined : -1}
+          <button ref={totalChipRef} type="button" className="total-chip" onClick={onTotal} tabIndex={totalUp ? undefined : -1}
             aria-label={`${totalShort} ${fmt(total)}. Show your pay`} style={{
             color: "var(--ink)", cursor: "pointer", fontFamily: "inherit",
             background: "var(--float)",
@@ -1069,7 +1098,7 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
             minHeight: 44, padding: "8px 20px",
             display: "inline-flex", alignItems: "center", gap: 10,
             boxShadow: "var(--shadow-float)",
-            pointerEvents: showTotal ? "auto" : "none",
+            pointerEvents: totalUp ? "auto" : "none",
           }}>
             <span style={{ fontSize: 13, color: "var(--ink-dim)" }}>{totalShort}</span>
             <span style={{ fontSize: 17, fontWeight: 500, color: "var(--ink)", letterSpacing: "-0.005em" }}>

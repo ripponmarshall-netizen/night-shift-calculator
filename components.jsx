@@ -714,7 +714,8 @@ function Collapse({ open, children }) {
 /* Toast — decoupled: any module calls showToast(); ToastHost (mounted once)
    renders an animated, auto-dismissing toast above the taskbar. Pass
    { action: { label, onClick } } for an Undo-style button; those toasts stay
-   up longer so there's time to reach them. */
+   up longer so there's time to reach them, and can be swiped away (down or to
+   either side). A newer toast rises over the one before, which fades. */
 function showToast(message, opts) {
   if (typeof window !== "undefined") {
     window.dispatchEvent(new CustomEvent("nsc-toast", { detail: { message, action: opts?.action || null } }));
@@ -722,59 +723,230 @@ function showToast(message, opts) {
 }
 const TOAST_EXIT_MS = 200;
 function ToastHost() {
-  const [toast, setToast] = useStateC(null);
-  const timerRef = useRefC(null);
-  // Fade the toast out, then unmount it. A newer toast replaces it at once.
-  const dismiss = () => {
-    if (timerRef.current) clearTimeout(timerRef.current);
-    if (prefersReducedMotion()) { setToast(null); return; }
-    setToast((t) => (t ? { ...t, leaving: true } : t));
-    timerRef.current = setTimeout(() => setToast(null), TOAST_EXIT_MS);
+  const [toasts, setToasts] = useStateC([]);
+  const ids = useRefC(0);
+  const drop = (id) => setToasts((l) => l.filter((t) => t.id !== id));
+  const leave = (id) => {
+    if (prefersReducedMotion()) { drop(id); return; }
+    setToasts((l) => l.map((t) => (t.id === id ? { ...t, leaving: true } : t)));
+    setTimeout(() => drop(id), TOAST_EXIT_MS);
   };
-  const dismissRef = useRefC(dismiss);
-  dismissRef.current = dismiss;
   useEffectC(() => {
     const onToast = (e) => {
       const d = e.detail || {};
-      setToast({ id: Date.now(), message: String(d.message || ""), action: d.action });
-      if (timerRef.current) clearTimeout(timerRef.current);
-      timerRef.current = setTimeout(() => dismissRef.current(), d.action ? 6000 : 2200);
+      const id = ++ids.current;
+      setToasts((l) => {
+        l.forEach((t) => { if (!t.leaving) setTimeout(() => drop(t.id), TOAST_EXIT_MS); });
+        return [...l.map((t) => ({ ...t, leaving: true })), { id, message: String(d.message || ""), action: d.action }];
+      });
     };
     window.addEventListener("nsc-toast", onToast);
-    return () => {
-      window.removeEventListener("nsc-toast", onToast);
-      if (timerRef.current) clearTimeout(timerRef.current);
-    };
+    return () => window.removeEventListener("nsc-toast", onToast);
   }, []);
-  if (!toast) return null;
-  const act = () => {
-    if (toast.leaving) return;
-    toast.action?.onClick?.();
-    dismiss();
-  };
   return (
     <div aria-live="polite" className="nsc-toast-wrap" style={{
       position: "fixed", left: 0, right: 0,
-      display: "flex", justifyContent: "center", zIndex: 90, pointerEvents: "none", padding: "0 16px",
+      display: "grid", justifyItems: "center", alignItems: "end", zIndex: 90, pointerEvents: "none", padding: "0 16px",
     }}>
-      <div key={toast.id} className={"nsc-toast" + (toast.leaving ? " is-leaving" : "")} style={{
-        background: "var(--accent)", color: "var(--accent-ink)",
-        borderRadius: 24, padding: toast.action ? "6px 6px 6px 20px" : "14px 20px", fontSize: 14, lineHeight: 1.35,
-        boxShadow: "var(--shadow-float)", maxWidth: 420,
-        display: "flex", alignItems: "center", gap: 12,
-        pointerEvents: toast.action && !toast.leaving ? "auto" : "none",
-      }}>
-        <span>{toast.message}</span>
-        {toast.action && (
-          <button onClick={act} style={{
-            border: "none", borderRadius: 999, padding: "8px 18px", minHeight: 44, flexShrink: 0,
-            background: "color-mix(in srgb, currentColor 16%, transparent)", color: "inherit",
-            fontWeight: 500, fontSize: 14, cursor: "pointer", fontFamily: "inherit",
-          }}>{toast.action.label}</button>
-        )}
-      </div>
+      {toasts.map((t) => <Toast key={t.id} toast={t} onLeave={() => leave(t.id)} onGone={() => drop(t.id)} />)}
     </div>
   );
+}
+function Toast({ toast, onLeave, onGone }) {
+  const ref = useRefC(null);
+  const timer = useRefC(0);
+  const drag = useRefC(null);
+  const wait = () => {
+    clearTimeout(timer.current);
+    timer.current = setTimeout(onLeave, toast.action ? 6000 : 2200);
+  };
+  useEffectC(() => { wait(); return () => clearTimeout(timer.current); }, []);
+  const act = () => {
+    if (toast.leaving) return;
+    toast.action?.onClick?.();
+    clearTimeout(timer.current);
+    onLeave();
+  };
+  // Under the finger it waits; flicked or pulled far enough, it goes on the
+  // way it was going.
+  const down = (e) => {
+    if (toast.leaving || !e.isPrimary) return;
+    drag.current = { id: e.pointerId, x: e.clientX, y: e.clientY, t: e.timeStamp, dx: 0, dy: 0 };
+  };
+  const move = (e) => {
+    const d = drag.current;
+    if (!d || e.pointerId !== d.id) return;
+    d.dx = e.clientX - d.x;
+    d.dy = e.clientY - d.y;
+    if (!d.on) {
+      if (Math.hypot(d.dx, d.dy) < 8) return;
+      d.on = true;
+      clearTimeout(timer.current);
+      ref.current.setPointerCapture?.(e.pointerId);
+    }
+    const y = d.dy > 0 ? d.dy : d.dy * 0.25;
+    ref.current.style.transform = `translate(${d.dx}px, ${y}px)`;
+    ref.current.style.opacity = String(1 - Math.min(0.6, Math.max(Math.abs(d.dx) / 300, y / 120)));
+  };
+  const up = (e) => {
+    const d = drag.current;
+    drag.current = null;
+    if (!d?.on) return;
+    const el = ref.current, ms = Math.max(1, e.timeStamp - d.t);
+    const side = Math.abs(d.dx) > Math.abs(d.dy);
+    const far = side ? Math.abs(d.dx) : d.dy;
+    if (e.type === "pointerup" && (far > 70 || (far > 16 && far / ms > 0.35))) {
+      const to = side ? `translate(${Math.sign(d.dx) * window.innerWidth}px, 0)` : "translate(0, 140px)";
+      if (!el.animate || prefersReducedMotion()) { onGone(); return; }
+      el.animate([{ transform: el.style.transform, opacity: el.style.opacity }, { transform: to, opacity: 0 }], { duration: 180, easing: "cubic-bezier(0.3, 0.7, 0.6, 1)", fill: "forwards" }).onfinish = onGone;
+      return;
+    }
+    el.style.transition = "transform var(--touch), opacity 0.2s ease";
+    el.style.transform = el.style.opacity = "";
+    setTimeout(() => { el.style.transition = ""; }, 500);
+    wait();
+  };
+  return (
+    <div ref={ref} className={"nsc-toast" + (toast.leaving ? " is-leaving" : "")}
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up} style={{
+      gridArea: "1 / 1", touchAction: "none",
+      background: "var(--accent)", color: "var(--accent-ink)",
+      borderRadius: 24, padding: toast.action ? "6px 6px 6px 20px" : "14px 20px", fontSize: 14, lineHeight: 1.35,
+      boxShadow: "var(--shadow-float)", maxWidth: 420,
+      display: "flex", alignItems: "center", gap: 12,
+      pointerEvents: toast.action && !toast.leaving ? "auto" : "none",
+    }}>
+      <span>{toast.message}</span>
+      {toast.action && (
+        <button onClick={act} style={{
+          border: "none", borderRadius: 999, padding: "8px 18px", minHeight: 44, flexShrink: 0,
+          background: "color-mix(in srgb, currentColor 16%, transparent)", color: "inherit",
+          fontWeight: 500, fontSize: 14, cursor: "pointer", fontFamily: "inherit",
+        }}>{toast.action.label}</button>
+      )}
+    </div>
+  );
+}
+
+/* SwipeRow — a row that pulls left to show Delete, and deletes when pulled
+   past half way. It follows the finger exactly and can be caught as it
+   settles. The swipe is a shortcut: what the row opens must have a Delete of
+   its own, for a keyboard, a mouse or a screen reader. */
+const SWIPE_OPEN = 92;
+function SwipeRow({ onDelete, label, children }) {
+  const rootRef = useRefC(null);
+  const rowRef = useRefC(null);
+  const backRef = useRefC(null);
+  const cb = useRefC(onDelete);
+  cb.current = onDelete;
+  useEffectC(() => {
+    const root = rootRef.current, row = rowRef.current, back = backRef.current;
+    let x = 0, run = null, s = null, swallow = false, gone = false;
+    const wide = (v) => `${Math.max(SWIPE_OPEN, -v) - 8}px`;
+    const put = (v) => {
+      x = v;
+      row.style.transform = v ? `translateX(${v}px)` : "";
+      back.style.visibility = v < 0 ? "visible" : "";
+      back.style.width = wide(v);
+      back.classList.toggle("is-far", v < -root.offsetWidth / 2);
+    };
+    const stop = () => {
+      if (!run) return;
+      const now = new DOMMatrix(getComputedStyle(row).transform).m41;
+      run.forEach((a) => { a.onfinish = null; a.cancel(); });
+      run = null;
+      put(now);
+    };
+    const go = (to, velocity, done) => {
+      if (prefersReducedMotion() || !row.animate) { put(to); done?.(); return; }
+      const path = springPath({ from: x, to, velocity, spring: SPRING.calm });
+      const timing = { duration: ((path.length - 1) * 1000) / 60, easing: "linear" };
+      put(to);
+      back.style.visibility = "visible";
+      run = [
+        row.animate(path.map((v) => ({ transform: `translateX(${v.toFixed(2)}px)` })), timing),
+        back.animate(path.map((v) => ({ width: wide(v) })), timing),
+      ];
+      run[0].onfinish = () => { run = null; put(to); done?.(); };
+    };
+    const remove = (velocity = 0) => {
+      if (gone) return;
+      gone = true;
+      tick(12);
+      go(-root.offsetWidth, velocity, () => cb.current());
+    };
+    const down = (e) => {
+      swallow = false;
+      if (gone || s || e.pointerType === "mouse" || !e.isPrimary) return;
+      if (e.clientX < 24 || e.clientX > window.innerWidth - 8) return;
+      if (back.contains(e.target)) return;
+      stop();
+      s = { id: e.pointerId, x: e.clientX, y: e.clientY, base: x, on: false, trail: [{ x: e.clientX, t: e.timeStamp }] };
+    };
+    const move = (e) => {
+      if (!s || e.pointerId !== s.id) return;
+      const dx = e.clientX - s.x, dy = e.clientY - s.y;
+      if (!s.on) {
+        if (Math.abs(dx) < 10 && Math.abs(dy) < 10) return;
+        if (Math.abs(dx) <= Math.abs(dy) * 1.2) { const open = s.base; s = null; if (open) go(0, 0); return; }
+        s.on = true;
+        s.x = e.clientX;
+        try { root.setPointerCapture(e.pointerId); } catch { /* already released */ }
+        return;
+      }
+      const to = s.base + e.clientX - s.x;
+      put(to > 0 ? to * 0.2 : to);
+      s.trail.push({ x: e.clientX, t: e.timeStamp });
+      while (s.trail.length > 2 && e.timeStamp - s.trail[0].t > 90) s.trail.shift();
+    };
+    const up = (e) => {
+      if (!s || e.pointerId !== s.id) return;
+      const { on, trail, base } = s;
+      s = null;
+      // A tap on an open row shuts it rather than opening what's in it.
+      if (!on) { if (base) { swallow = true; go(0, 0); } return; }
+      swallow = true;
+      const a = trail[0], b = trail[trail.length - 1];
+      const v = e.timeStamp - b.t > 80 ? 0 : (b.x - a.x) / Math.max(1, b.t - a.t);
+      if (e.type === "pointerup" && x < -root.offsetWidth / 2 && v < 0.3) remove(v * 1000);
+      else go(x < 0 && (v < -0.3 || (v < 0.3 && x < -SWIPE_OPEN / 2)) ? -SWIPE_OPEN : 0, v * 1000);
+    };
+    const click = (e) => {
+      if (back.contains(e.target)) { remove(); return; }
+      if (!swallow) return;
+      swallow = false;
+      e.stopPropagation();
+      e.preventDefault();
+    };
+    // A touch anywhere else shuts it.
+    const away = (e) => { if (x < 0 && !gone && !root.contains(e.target)) { stop(); go(0, 0); } };
+    root.addEventListener("pointerdown", down);
+    root.addEventListener("pointermove", move);
+    root.addEventListener("pointerup", up);
+    root.addEventListener("pointercancel", up);
+    root.addEventListener("click", click, true);
+    document.addEventListener("pointerdown", away);
+    return () => {
+      run?.forEach((a) => { a.onfinish = null; a.cancel(); });
+      root.removeEventListener("pointerdown", down);
+      root.removeEventListener("pointermove", move);
+      root.removeEventListener("pointerup", up);
+      root.removeEventListener("pointercancel", up);
+      root.removeEventListener("click", click, true);
+      document.removeEventListener("pointerdown", away);
+    };
+  }, []);
+  return (
+    <div ref={rootRef} className="nsc-swipe-row">
+      <button ref={backRef} type="button" tabIndex={-1} aria-hidden="true" className="nsc-swipe-del" title={label}>Delete</button>
+      <div ref={rowRef} className="nsc-swipe-face">{children}</div>
+    </div>
+  );
+}
+
+/* A small ring that turns while a button's work is under way. */
+function Waiting({ children }) {
+  return <span style={{ display: "inline-flex", alignItems: "center", gap: 10 }}><span aria-hidden className="nsc-wait" />{children}</span>;
 }
 
 /* askConfirm — in-app replacement for window.confirm(). Resolves true when the
@@ -1198,6 +1370,10 @@ const LINE_ICONS = {
   people: <><circle cx="9" cy="8.4" r="3" /><path d="M3.5 18.8c0-3 2.4-5 5.5-5s5.5 2 5.5 5" /><path d="M15.4 5.6a3 3 0 0 1 0 5.7M17.2 14.2c2 .6 3.3 2.3 3.3 4.6" /></>,
   sigma: <path d="M17 6V4.8H7l5.4 7.2L7 19.2h10V18" />,
   doc: <><path d="M7 4h7l4 4v10.5A1.5 1.5 0 0 1 16.5 20h-9.5A1.5 1.5 0 0 1 5.5 18.5v-13A1.5 1.5 0 0 1 7 4z" /><path d="M13.5 4.3V8.5H17.7M8.8 12.5h6M8.8 15.8h4" /></>,
+  save: <><path d="M12 4.5v10M8 10.8l4 4 4-4" /><path d="M5 16.5v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1" /></>,
+  restore: <><path d="M12 14.8V4.8M8 8.6l4-4 4 4" /><path d="M5 16.5v1a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-1" /></>,
+  undo: <><path d="M5 12a7.2 7.2 0 1 0 2.2-5.2L5 9" /><path d="M5 4.8V9h4.2" /></>,
+  trash: <><path d="M5 7.5h14M9.5 7.3V5.8A1.3 1.3 0 0 1 10.8 4.5h2.4a1.3 1.3 0 0 1 1.3 1.3v1.5" /><path d="M6.8 7.5l.7 10.2a1.9 1.9 0 0 0 1.9 1.8h5.2a1.9 1.9 0 0 0 1.9-1.8l.7-10.2M10.3 11v5M13.7 11v5" /></>,
   trend: <><path d="M4.5 16l4.7-4.7 3.3 3.3 7-7" /><path d="M14.8 7.6h4.7v4.7" /></>,
 };
 function LineIcon({ name, size = 20 }) {
@@ -1616,7 +1792,7 @@ Object.assign(window, {
   ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
   AnimatedNumber, SPRING, springPath, useSlide, useReorder, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
   openBackLayer, closeBackLayer, stepDay,
-  prefersReducedMotion, Collapse, showToast, ToastHost,
+  prefersReducedMotion, Collapse, showToast, ToastHost, SwipeRow, Waiting,
   askConfirm, ConfirmHost, DutySummary, totalLabel, netApplies, SaveRow, AppFooter, useJfbLogo, JfbLogo,
   copyText, downloadBlob, shareApp,
   withTransition, usePauseCommit, tick, Haptic, useSwipePeriod, PeriodPager,

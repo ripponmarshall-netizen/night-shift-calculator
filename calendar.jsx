@@ -313,6 +313,23 @@ function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive
   const movedRef = React.useRef(false);
   const longPressedRef = React.useRef(false);
   const startPosRef = React.useRef(null);
+  // Held to be copied, the day sinks under the finger, and comes up off the
+  // calendar on --lift's spring as it's copied. Letting go sets it back.
+  const elRef = React.useRef(null);
+  const sizeRef = React.useRef(null);
+  const size = (to, spring) => {
+    const el = elRef.current;
+    if (!el?.animate || prefersReducedMotion()) return;
+    const from = parseFloat(getComputedStyle(el).scale) || 1;
+    sizeRef.current?.cancel();
+    const path = spring ? springPath({ from: from * 1000, to: to * 1000, spring: SPRING.lift }).map((v) => v / 1000) : [from, to];
+    el.style.zIndex = to === 1 ? "" : "2";
+    sizeRef.current = el.animate(path.map((scale) => ({ scale: String(scale) })), {
+      duration: spring ? ((path.length - 1) * 1000) / 60 : 380, delay: spring ? 0 : 70,
+      easing: spring ? "linear" : "cubic-bezier(0.3, 0.5, 0.4, 1)", fill: to === 1 ? "none" : "forwards",
+    });
+  };
+  const rest = () => { if (sizeRef.current) { size(1, true); sizeRef.current = null; } };
 
   const clearTimer = () => {
     if (timerRef.current) { clearTimeout(timerRef.current); timerRef.current = null; }
@@ -323,10 +340,12 @@ function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive
     longPressedRef.current = false;
     startPosRef.current = { x: e.clientX, y: e.clientY };
     if (hasShifts && !isClipboardActive) {
+      size(0.92);
       timerRef.current = setTimeout(() => {
         if (!movedRef.current) {
           longPressedRef.current = true;
           tick(20);
+          size(1.1, true);
           onLongPress?.();
         }
       }, 450);
@@ -334,7 +353,7 @@ function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive
   };
   // A mouse hovering after the press isn't a drag; only track while pressed,
   // or a later keyboard Enter on this day would be swallowed as a scroll.
-  const end = () => { startPosRef.current = null; };
+  const end = () => { startPosRef.current = null; rest(); };
   const move = (e) => {
     if (!startPosRef.current) return;
     const dx = Math.abs(e.clientX - startPosRef.current.x);
@@ -342,6 +361,7 @@ function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive
     if (dx > 8 || dy > 8) {
       movedRef.current = true;
       clearTimer();
+      if (!longPressedRef.current) rest();
     }
   };
   // Tap is handled on `click` so the cell is operable by mouse, touch, keyboard
@@ -357,6 +377,7 @@ function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive
 
   return (
     <button
+      ref={elRef}
       type="button"
       aria-label={ariaLabel}
       className={className}

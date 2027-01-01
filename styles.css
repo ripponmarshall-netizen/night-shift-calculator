@@ -1372,6 +1372,9 @@ button.nsc-tile {
 .nsc-disc.is-sky {
   background: var(--sky);
 }
+.nsc-disc.is-rose {
+  background: var(--rose);
+}
 .nsc-disc.is-cream {
   background: var(--cream);
 }
@@ -1817,10 +1820,115 @@ button:focus-visible {
   transition:
     background-color 0.18s ease,
     border-color 0.2s ease,
-    box-shadow 0.2s ease;
+    margin-bottom var(--calm);
 }
 .nsc-header.is-scrolled {
   border-bottom-color: var(--line-soft);
+}
+/* Scrolled, it draws in by 10px. The margin gives the page back what the
+   header gives up, so nothing under it moves. */
+.nsc-header.is-small {
+  margin-bottom: 10px;
+}
+.nsc-header-row {
+  --pad: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: calc(max(var(--safe-top), 3px) + var(--pad)) 16px var(--pad);
+  transition: padding var(--calm);
+}
+.is-small > .nsc-header-row {
+  --pad: 3px;
+}
+.nsc-header-logo {
+  flex-shrink: 0;
+  margin-right: 2px;
+  border-radius: 50%;
+  transition: scale var(--calm);
+}
+.is-small .nsc-header-logo {
+  scale: 0.8;
+}
+/* The app's name, and the pay period that takes its place. */
+.nsc-header-title {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  font-size: clamp(14px, 4.2vw, 17px);
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.nsc-header-title > span {
+  grid-area: 1 / 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  transition:
+    transform var(--calm),
+    opacity 0.18s ease;
+}
+.nsc-header-title > :nth-child(2),
+.nsc-header-title.is-period > :first-child {
+  opacity: 0;
+}
+.nsc-header-title > :nth-child(2) {
+  transform: translateY(70%);
+}
+.nsc-header-title.is-period > :first-child {
+  transform: translateY(-70%);
+}
+.nsc-header-title.is-period > :nth-child(2) {
+  transform: none;
+  opacity: 1;
+}
+/* A row that pulls left to delete (SwipeRow). */
+.nsc-swipe-row {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.nsc-swipe-face {
+  position: relative;
+  background: var(--bg-1);
+}
+.nsc-swipe-del {
+  position: absolute;
+  inset: 8px 0 8px auto;
+  width: 84px;
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: var(--danger);
+  color: var(--danger-ink);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  visibility: hidden;
+}
+/* Past half way: letting go deletes. */
+.nsc-swipe-del.is-far {
+  font-weight: 600;
+  box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nsc-touch-only {
+    display: none;
+  }
+}
+/* A button at work (Waiting). */
+.nsc-wait {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  animation: nscTurn 0.8s linear infinite;
 }
 /* The tab bar is fixed to the bottom on its own compositing layer, so iOS
    doesn't repaint it a frame behind the page (it judders or drifts during
@@ -2317,6 +2425,13 @@ input.nsc-switch::before {
     0 3px 1px rgba(0, 0, 0, 0.06);
   transition: transform var(--lift);
 }
+input.nsc-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+input.nsc-switch[aria-busy] {
+  opacity: 0.7;
+}
 input.nsc-switch:checked {
   background: var(--switch-on);
 }
@@ -2541,6 +2656,37 @@ input.nsc-switch:checked::before {
   from {
     opacity: 0;
     transform: translateX(var(--vt-dx, 0px));
+  }
+}
+
+/* A person's page on Watch: it slides over the list from the right, which
+   gives way a little, and back out the way it came. */
+:root[data-vt="push"]::view-transition-new(root) {
+  animation: nscPageOver var(--calm) both;
+}
+:root[data-vt="push"]::view-transition-old(root) {
+  animation: nscPageUnder var(--calm) both;
+}
+:root[data-vt="pop"]::view-transition-new(root) {
+  animation: nscPageUnder var(--calm) reverse both;
+}
+:root[data-vt="pop"]::view-transition-old(root) {
+  z-index: 1;
+  animation: nscPageOver var(--calm) reverse both;
+}
+:root:is([data-vt="push"], [data-vt="pop"])::view-transition-new(root),
+:root:is([data-vt="push"], [data-vt="pop"])::view-transition-old(root) {
+  mix-blend-mode: normal;
+}
+@keyframes nscPageOver {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes nscPageUnder {
+  to {
+    transform: translateX(-24%);
+    opacity: 0.6;
   }
 }
 

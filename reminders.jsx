@@ -240,24 +240,6 @@ function BellGlyph({ size = 22 }) {
   );
 }
 
-/* An iOS-style on/off switch. */
-function ReminderSwitch({ on, busy, disabled, onChange, label }) {
-  return (
-    <button role="switch" aria-checked={on} aria-label={label} aria-busy={busy || undefined} disabled={disabled} onClick={onChange} style={{
-      position: "relative", width: 51, height: 31, flexShrink: 0, padding: 0, border: "none", borderRadius: 999,
-      background: on ? "var(--switch-on)" : "var(--switch-off)",
-      opacity: disabled ? 0.45 : busy ? 0.7 : 1, cursor: disabled ? "default" : "pointer",
-      transition: "background 0.25s, opacity 0.2s",
-    }}>
-      <span aria-hidden style={{
-        position: "absolute", top: 2, left: 2, width: 27, height: 27, borderRadius: 999, background: "#fff",
-        boxShadow: "0 2px 5px rgb(0 0 0 / 0.22)", transform: on ? "translateX(20px)" : "none",
-        transition: "transform 0.3s var(--ease-snappy, ease)",
-      }} />
-    </button>
-  );
-}
-
 /* "3PM shift, Mon 21 Dec · reminder at 2PM" */
 function nextReminderText(r) {
   const name = r.shift === "sd" ? "Straight Day" : `${SHIFT_LABEL[r.shift]} shift`;
@@ -285,7 +267,7 @@ function RemindersCard({ reminders: r, onCloud }) {
           <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>Shift reminders</span>
           <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>{detail}</span>
         </span>
-        <ReminderSwitch label="Shift reminders" on={r.on} busy={r.busy}
+        <input type="checkbox" role="switch" className="nsc-switch" aria-label="Shift reminders" checked={r.on} aria-busy={r.busy || undefined}
           disabled={!ready && !r.on} onChange={() => (r.on ? r.disable() : r.enable())} />
       </div>
       {((r.on && ready) || (!r.signedIn && r.support === "ok")) && (

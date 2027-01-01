@@ -18,7 +18,7 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
   const layerRef = useRefW(null);
   useEffectW(() => {
     if (!openId) return;
-    const layer = openBackLayer(() => setOpenId(null));
+    const layer = openBackLayer(() => showPerson(null));
     layerRef.current = layer;
     return () => {
       if (layerRef.current !== layer) return;
@@ -30,9 +30,20 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
     const layer = layerRef.current;
     layerRef.current = null;
     if (layer) closeBackLayer(layer);
-    setOpenId(null);
+    showPerson(null);
   };
-  React.useLayoutEffect(() => { window.scrollTo?.(0, 0); }, [openId]);
+  // A person's page comes in from the right over the list, and goes back the
+  // way it came, to where the list was left.
+  const listAt = useRefW(0);
+  const firstRef = useRefW(true);
+  const showPerson = (id) => {
+    if (id) listAt.current = window.scrollY;
+    withTransition(id ? "push" : "pop", () => setOpenId(id), window.settleEntrances);
+  };
+  React.useLayoutEffect(() => {
+    if (firstRef.current) { firstRef.current = false; return; }
+    window.scrollTo?.(0, openId ? 0 : listAt.current);
+  }, [openId]);
 
   const crewTotals = useMemoW(
     () => aggregate(crew.entries, period, "basic", "S", null, {}, rates, crew.rotations),
@@ -154,16 +165,17 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
         />
       ) : (
         <main key="crew" className="nsc-view nsc-page is-split nsc-split" style={{ padding: "4px 16px 0" }}>
-          <ScreenTitle>Your<br />watch</ScreenTitle>
+          <ScreenTitle>Your watch</ScreenTitle>
           {/* On an iPad: the watch calendar pinned on the left, the people and totals beside it. */}
           <div className="is-pinned">
             <Card tone="sky" style={{ padding: 8 }}>
               <PeriodNav period={period} onShift={onShiftPeriod} style={{ padding: "12px 12px 4px" }} />
               <div style={{ padding: "8px 12px 16px" }}>
-                <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5 }}>
+                {/* Until the watch has shifts; after that the calendar starts higher. */}
+                {Object.keys(crew.entries).length === 0 && <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, marginBottom: 14 }}>
                   The shifts everyone on the watch works. Each person starts from this calendar; open a person to mark their leave, swaps or extra shifts.
-                </div>
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 14 }}>
+                </div>}
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
                   <button onClick={() => setFillOpen(true)} style={crewToolBtn}>Fill rotation</button>
                   <button onClick={copyMine} style={crewToolBtn}>Copy my shifts</button>
                   {periodDays(period).some((d) => crew.entries[ymd(d)]) && <button onClick={clearCrew} style={crewToolBtn}>Clear</button>}
@@ -186,7 +198,7 @@ function CrewView({ period, crew, setCrew, myEntries, myRotation, rates, tax, sa
           <div>
             <CrewPeople crew={crew} rows={rows} period={period}
               onSort={(v) => setCrew((c) => ({ ...c, sortBy: v }))}
-              onAdd={addMember} onOpen={setOpenId} />
+              onAdd={addMember} onOpen={showPerson} />
 
             {rows.length > 0 && (
               <CrewTotals snap={live} crew={crew} period={period} saveStatus={saveStatus}
