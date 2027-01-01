@@ -1,7 +1,7 @@
 /* snapshots.jsx — history list with sparkline */
 const { useState: useStateSn, useMemo: useMemoSn } = React;
 
-function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, onClear, onBack, onReconcile }) {
+function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, onBack, onReconcile }) {
   // Track the open snapshot by id and look it up live, so a reconciliation
   // saved while it's open shows immediately instead of a stale copy.
   const [selectedAt, setSelectedAt] = useStateSn(null);
@@ -43,9 +43,7 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
       {list.length === 0 && crewCard}
       <div>
         <Card>
-          <SectionHead title={crewCard ? "Your saved periods" : "Saved periods"} subtitle={list.length ? `${list.length} saved` : null} right={
-            list.length > 0 && <button onClick={onClear} style={{ ...ghostBtn(), padding: "13px 16px", fontSize: 14 }}>Clear all</button>
-          } />
+          <SectionHead title={crewCard ? "Your saved periods" : "Saved periods"} subtitle={list.length ? <>{list.length} saved<span className="nsc-touch-only"> · swipe one left to delete it</span></> : null} />
 
           {/* Sparkline */}
           {sortedAsc.length >= 2 && (
@@ -97,7 +95,7 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
         {list.length > 0 && crewCard}
       </div>
 
-      {selected && <SnapshotDetail snap={selected} theme={theme} onClose={() => setSelectedAt(null)} onReconcile={onReconcile} />}
+      {selected && <SnapshotDetail snap={selected} theme={theme} onClose={() => setSelectedAt(null)} onReconcile={onReconcile} onDelete={() => remove(selected.at)} />}
     </main>
   );
 }
@@ -214,18 +212,17 @@ function Sparkline({ points, avg, cursor }) {
   );
 }
 
-/* The whole row opens the saved result; delete sits apart with an Undo toast
-   (in the app), so no confirm step is needed. */
+/* The whole row opens the saved result. Swiping it left deletes it, as does
+   Delete in the result it opens; either way there's an Undo toast (in the
+   app), so no confirm step is needed. */
 function SnapRow({ snap, delta, onOpen, onDelete }) {
   const t = snap.totals || {};
   const reconciled = !!snap.reconcile;
   return (
-    <div style={{
-      display: "flex", alignItems: "center", gap: 0,
-      borderTop: "1px solid var(--line-soft)",
-    }}>
+    <div style={{ borderTop: "1px solid var(--line-soft)" }}>
+      <SwipeRow onDelete={onDelete} label={`Delete ${snap.period}`}>
       <button onClick={onOpen} aria-label={`Open ${snap.period}`} style={{
-        flex: 1, minWidth: 0, display: "flex", alignItems: "center", gap: "8px 12px", flexWrap: "wrap",
+        width: "100%", minWidth: 0, display: "flex", alignItems: "center", gap: "8px 12px", flexWrap: "wrap",
         padding: "15px 0", background: "transparent", border: "none", borderRadius: "var(--r-field)",
         color: "var(--ink)", cursor: "pointer", textAlign: "left", fontFamily: "inherit",
       }}>
@@ -250,7 +247,7 @@ function SnapRow({ snap, delta, onOpen, onDelete }) {
           )}
         </div>
       </button>
-      <button onClick={onDelete} style={{ ...bareBtn(), marginRight: -14 }} aria-label={`Delete ${snap.period}`} title="Delete"><XIcon /></button>
+      </SwipeRow>
     </div>
   );
 }
@@ -270,8 +267,10 @@ function EmptyState({ onBack }) {
   );
 }
 
-function SnapshotDetail({ snap, theme, onClose, onReconcile }) {
-  const dismiss = useModalDismiss(onClose);
+function SnapshotDetail({ snap, theme, onClose, onReconcile, onDelete }) {
+  // The row folds away once the sheet has gone, where it can be seen to.
+  const deleting = React.useRef(false);
+  const dismiss = useModalDismiss(() => { onClose(); if (deleting.current) onDelete(); });
   const { close } = dismiss;
   const t = snap.totals || {};
   const copy = () => {
@@ -342,6 +341,7 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile }) {
             <button style={actionTile} onClick={copyPng}><ImageIcon />Copy image</button>
             <button style={actionTile} onClick={copy}><CopyIcon />Copy text</button>
           </div>
+          <button style={{ ...bareBtn(), width: "100%", color: "var(--holiday)", fontSize: 15, fontWeight: 500 }} onClick={() => { deleting.current = true; close(); }}>Delete this result</button>
         </div>
 
         {recon && (

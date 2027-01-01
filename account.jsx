@@ -471,7 +471,7 @@ function CloudModal({ cloud, onClose }) {
           )}
 
           <button type="submit" disabled={busy} style={{ ...wide, marginTop: 4 }}>
-            {busy ? "One moment…"
+            {busy ? <Waiting>{view === "up" ? "Creating your account" : view === "in" ? "Signing in" : codeSent ? "Setting your password" : "Sending the code"}</Waiting>
               : view === "up" ? "Create account"
               : view === "in" ? "Sign in"
               : codeSent ? "Set new password" : "Email me a code"}

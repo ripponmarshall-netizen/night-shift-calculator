@@ -495,7 +495,7 @@ function HoursMinutesRow({ label, raw, std, ariaHours, ariaMinutes, onChange }) 
 }
 
 /* ============ Settings ============ */
-function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, otUnit, setOtUnit, ratesEffective, period, onExportICS, onReset, onExport, onImport, cloud, onCloud, reminders, onAbout, onClose }) {
+function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHistory, theme, setTheme, otUnit, setOtUnit, ratesEffective, period, onExportICS, onReset, onClearHistory, onExport, onImport, cloud, onCloud, reminders, onAbout, onClose }) {
   const [tab, setTab] = useStateM("rates");
   // About (or the Save online sheet) opens once Settings has closed (with
   // its exit, and its Back entry gone), so its own entry lands where Back
@@ -522,7 +522,7 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
         <div style={{ display: tab === "data" ? "block" : "none" }}>
           {cloud && <CloudCard cloud={cloud} onOpen={() => closeThen(onCloud)} />}
           {reminders && <RemindersCard reminders={reminders} onCloud={() => closeThen(onCloud)} />}
-          <DataTab onExport={onExport} onImport={onImport} onExportICS={onExportICS} onReset={onReset} online={!!cloud?.meta.user} />
+          <DataTab onExport={onExport} onImport={onImport} onExportICS={onExportICS} onReset={onReset} onClearHistory={onClearHistory} online={!!cloud?.meta.user} />
         </div>
         <div style={{ borderTop: "1px solid var(--line-soft)", marginTop: 16, paddingTop: 12, textAlign: "center" }}>
           <button onClick={() => closeThen(onAbout)} style={linkBtn(13)}>How to use and about</button>
@@ -532,23 +532,27 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
 }
 
 /* Backup and housekeeping, kept out of the everyday screens. */
-function DataTab({ onExport, onImport, onExportICS, onReset, online }) {
-  const item = (title, detail, onClick, danger) => (
+function DataTab({ onExport, onImport, onExportICS, onReset, onClearHistory, online }) {
+  const item = (icon, tone, title, detail, onClick, danger) => (
     <button onClick={onClick} style={{
-      display: "block", width: "100%", textAlign: "left", padding: "15px 0",
+      display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "13px 0",
       background: "transparent", border: "none", borderBottom: "1px solid var(--line-soft)",
       color: danger ? "var(--holiday)" : "var(--ink)", cursor: "pointer", fontFamily: "inherit",
     }}>
-      <div style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</div>
-      <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>{detail}</div>
+      <span className={`nsc-disc is-${tone}`}><LineIcon name={icon} /></span>
+      <span style={{ minWidth: 0, flex: 1 }}>
+        <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</span>
+        <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>{detail}</span>
+      </span>
     </button>
   );
   return (
     <div>
-      {item("Save a backup", "Download everything as a JSON file", onExport)}
-      {item("Restore a backup", "Load a JSON file you saved before", onImport)}
-      {item("Add shifts to my calendar", "Download this period as an .ics file", onExportICS)}
-      {item("Reset this period", "Clears this period's shifts and roster counts. Pay, rates and History are kept.", onReset, true)}
+      {item("save", "mint", "Save a backup", "Download everything as a JSON file", onExport)}
+      {item("restore", "lav", "Restore a backup", "Load a JSON file you saved before", onImport)}
+      {item("calendarAdd", "sky", "Add shifts to my calendar", "Download this period as an .ics file", onExportICS)}
+      {item("undo", "rose", "Reset this period", "Clears this period's shifts and roster counts. Pay, rates and History are kept.", onReset, true)}
+      {onClearHistory && item("trash", "rose", "Clear History", "Deletes every saved period. Your shifts and pay stay as they are.", onClearHistory, true)}
       <div style={{ fontSize: 13, color: "var(--ink-faint)", lineHeight: 1.5, marginTop: 14 }}>
         {online
           ? "Your data is on this device and saved online. A backup file is still a good idea now and then."
