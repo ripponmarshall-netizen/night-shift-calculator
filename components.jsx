@@ -996,10 +996,12 @@ function ConfirmDialog({ title, body, confirmLabel, danger, onDone }) {
    a small card in the middle that asks one thing. tall: a sheet that keeps
    one height while its content changes (Settings' tabs), so nothing jumps
    from under the finger. Both scroll inside when their content is tall. */
-function ModalFrame({ dismiss, sheet, tall, zIndex = 70, maxWidth = 520, role = "dialog", label, style, children }) {
+/* day: the calendar day (yyyy-mm-dd) a sheet is about, which it opens out of
+   and goes back into. */
+function ModalFrame({ dismiss, sheet, day, tall, zIndex = 70, maxWidth = 520, role = "dialog", label, style, children }) {
   const { ref, closing, close } = dismiss;
   const scrimRef = useRefC(null);
-  useSheet(sheet ? ref : null, scrimRef, dismiss);
+  useSheet(sheet ? ref : null, scrimRef, dismiss, day);
   const c = closing ? " is-closing" : "";
   // Only a press that starts on the backdrop closes the modal. A text
   // selection dragged out of a field ends with a click on the backdrop too.
@@ -1111,6 +1113,21 @@ function useReorder(ref, rows) {
    finger pulling it up, and on its own small bounce as it arrives. */
 const stretch = (y) => (y >= 0 ? y : -(1 - 1 / (1 + (-y * 0.55) / 120)) * 120);
 
+/* dayCell — the day's box on the calendar, when it's in plain sight (not
+   under the header or the tab bar); otherwise null. */
+function dayCell(day) {
+  for (const el of day ? document.querySelectorAll(`[data-day="${day}"]`) : []) {
+    const r = el.getBoundingClientRect();
+    const x = r.left + r.width / 2, y = r.top + r.height / 2;
+    if (r.width && x > 0 && x < window.innerWidth && y > 64 && y < window.innerHeight - 96) return r;
+  }
+  return null;
+}
+/* The last thing pressed, so a day's sheet knows it was opened from the
+   calendar and not from a row elsewhere on the page. */
+let lastPress = null;
+document.addEventListener("click", (e) => { lastPress = { el: e.target, t: e.timeStamp }; }, true);
+
 /* useSheet — how a bottom sheet moves, all of it on springs. It rises in
    (--glide's spring), follows a finger that pulls it down by its top, and on
    release reads the finger's speed: a quick flick or a pull past a third of
@@ -1120,9 +1137,11 @@ const stretch = (y) => (y >= 0 ? y : -(1 - 1 / (1 + (-y * 0.55) / 120)) * 120);
    Touch events, not pointer events: only a non-passive touchmove can stop
    the page scrolling once the sheet has taken the gesture.
    With the on-screen keyboard up, the sheet stands on top of it. */
-function useSheet(sheetRef, scrimRef, dismiss) {
+function useSheet(sheetRef, scrimRef, dismiss, day) {
   const live = useRefC(dismiss);
   live.current = dismiss;
+  const dayRef = useRefC(day);
+  dayRef.current = day;
   // Before paint, so the sheet is never seen in place first.
   React.useLayoutEffect(() => {
     const el = sheetRef?.current;
@@ -1161,25 +1180,72 @@ function useSheet(sheetRef, scrimRef, dismiss) {
       return timing.duration;
     };
 
+    // Out of a day on the calendar, and back into it: the whole sheet, scaled
+    // to the day's box (nearly its shape), so nothing inside is laid out
+    // again on the way. at: 0 open, 1 the day's box.
+    let grown = false, growing = null;
+    const grow = (from, to, cell, opts, done) => {
+      el.style.transform = "";
+      el.style.transformOrigin = "0 0";
+      const box = el.getBoundingClientRect();
+      const small = cell.width / box.width, dx = cell.left - box.left, dy = cell.top - box.top;
+      const path = springPath({ from: from * 1000, to: to * 1000, ...opts }).map((v) => v / 1000);
+      const timing = { duration: ((path.length - 1) * 1000) / 60, easing: "linear", fill: "forwards" };
+      running = [
+        el.animate(path.map((at) => {
+          const in01 = Math.max(0, Math.min(1, at));
+          return {
+            // Its bounce is in where it is, never in its size: wider than the
+            // screen would show as a jump at the sides.
+            transform: `translate(${(dx * in01).toFixed(2)}px, ${(dy * (at < 0 ? at / 2 : in01)).toFixed(2)}px) scale(${(1 - (1 - small) * in01).toFixed(4)})`,
+            opacity: Math.min(1, (1 - in01) * 5),
+          };
+        }), timing),
+        scrim.animate(path.map((at) => ({ opacity: Math.max(0, Math.min(1, 1 - at)) })), timing),
+      ];
+      growing = small;
+      running[0].onfinish = () => { done?.(); };
+      return timing.duration;
+    };
+    const landed = () => {
+      running?.forEach((a) => a.cancel());
+      running = growing = null;
+    };
+
     // Called by close(): returns how long the sheet takes to leave, so the
     // window is taken away as it goes out of sight.
     let fling = 0;
     dismiss.exit.current = () => {
       leaving = true;
       if (still) return 0;
+      // Back into its day, unless it was pulled down or the day can't be seen.
+      const cell = grown && !fling && (growing || (!running && !y)) ? dayCell(dayRef.current) : null;
+      if (cell) {
+        const at = growing ? (1 - new DOMMatrix(getComputedStyle(el).transform).a) / (1 - growing) : 0;
+        landed();
+        return grow(at, 1, cell, { spring: SPRING.calm, until: 975 });
+      }
+      if (growing) landed();
       hold();
       const h = height();
       return play({ to: h * 1.12, velocity: Math.max(fling, 0), spring: SPRING.leave, until: h });
     };
 
     if (!still) {
-      put(height());
-      play({ to: 0 });
+      const fresh = lastPress && performance.now() - lastPress.t < 1500 && lastPress.el.closest?.("[data-day], .nsc-sheet");
+      const cell = fresh ? dayCell(day) : null;
+      if (cell) {
+        grown = true;
+        grow(1, 0, cell, {}, landed);
+      } else {
+        put(height());
+        play({ to: 0 });
+      }
     }
 
     let start = null, dragging = false, samples = [];
     const onStart = (e) => {
-      if (leaving || e.touches.length !== 1) { start = null; return; }
+      if (leaving || growing || e.touches.length !== 1) { start = null; return; }
       const t = e.touches[0];
       // Caught mid-flight: it stops under the finger and goes with it.
       const caught = !!running;
