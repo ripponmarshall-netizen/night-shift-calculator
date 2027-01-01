@@ -17,6 +17,7 @@ html[data-look] body[data-theme] {
   --glass-drop: 0 10px 30px -8px rgba(0, 0, 0, 0.22);
   --pick: rgba(120, 120, 128, 0.2);
   --knob: #fff;
+  --ring: rgba(120, 120, 128, 0.5);
 }
 html[data-look] body { font-family: var(--sys); }
 
@@ -44,6 +45,8 @@ html[data-look] span[data-theme="light"] {
   --cell-line: #c7c7cc;
   --group: #ffffff;
   --sheet: #f2f2f7;
+  --switch-off: #9b9ba1;
+  --knock: #fff;
 }
 html[data-look][data-theme="dark"],
 html[data-look] body[data-theme="dark"],
@@ -72,6 +75,8 @@ html[data-look] span[data-theme="dark"] {
   --pick: rgba(120, 120, 128, 0.36);
   --group: #2c2c2e;
   --sheet: #1c1c1e;
+  --switch-off: #6e6e74;
+  --knock: #2c2c2e;
 }
 /* On the white day strip the marks use their everyday colours. */
 html[data-look],
@@ -135,7 +140,8 @@ html[data-look] .nsc-dock, html[data-look] .total-chip {
 html[data-look] .nsc-tabbar { padding-inline: 20px; view-transition-name: none; }
 html[data-look] .nsc-dock { view-transition-name: nsc-tabbar; }
 html[data-look][data-vt="theme"] .nsc-dock { view-transition-name: none; }
-html[data-look] .nsc-tabbar::before { height: calc(var(--dock-h) + var(--dock-gap)); background: linear-gradient(to top, color-mix(in srgb, var(--bg) 82%, transparent), color-mix(in srgb, var(--bg) 0%, transparent)); }
+html[data-look] .nsc-tabbar::before { height: calc(var(--dock-h) + var(--dock-gap)); background: linear-gradient(to top, var(--bg) calc(var(--dock-gap) - 6px), color-mix(in srgb, var(--bg) 0%, transparent)); }
+html[data-look] .nsc-tab[aria-selected="true"] svg [stroke^="var"] { stroke: var(--knock); stroke-width: 1.9; }
 html[data-look] .nsc-dock { padding: 4px; max-width: 400px; margin: 0 auto 0 0; width: 100%; transition: width var(--calm); overflow: hidden; }
 html[data-look] .nsc-dock > [role="tablist"] { transition: grid-template-columns var(--calm); }
 html[data-look] .nsc-dock-pill { background: var(--pick); }
@@ -270,7 +276,7 @@ html[data-look="full"] .nsc-header::after { inset: 0 0 -14px; height: auto; z-in
 html[data-look] .nsc-statusbar { background: var(--bg) !important; }
 html[data-look="full"] .nsc-statusbar { background: none !important; }
 /* A drawn status bar, only where the page stands in a picture of a phone. */
-html.in-phone { --safe-top: 52px; --safe-bottom: 30px; }
+html.in-phone, html.in-phone body[data-theme] { --safe-top: 52px; --safe-bottom: 30px; }
 .fake-bar { position: fixed; z-index: 2000; inset: 0 0 auto; height: 52px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 46px; font: 600 17px/1 -apple-system, "Inter", system-ui, sans-serif; letter-spacing: -0.02em; color: var(--ink); pointer-events: none; }
 .fake-bar::after { content: ""; width: 27px; height: 13px; border-radius: 4px; background: currentColor; opacity: 0.9; }
 .fake-foot { position: fixed; z-index: 2000; left: 50%; bottom: 8px; width: 139px; height: 5px; margin-left: -69px; border-radius: 3px; background: var(--ink); pointer-events: none; }
