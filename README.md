@@ -90,7 +90,7 @@ Feel:
 - Lists are grouped the way iOS groups them: rows on one card, each led by an icon on a small square tile, and darkening under the finger instead of shrinking. Where the browser has `corner-shape` (iOS 27.3 on), corners are squircles.
 - Hold a day on the calendar to copy it: it sinks under the finger, then comes up off the calendar as it's copied (`DayButton`).
 - In History, swipe a saved period left to delete it, with Undo (`SwipeRow` in `components.jsx`); the result it opens has a Delete too, for a mouse, a keyboard or a screen reader. **Clear History** is in Settings, Backup.
-- Scrolled, the header draws in a little and its large name gives way to a small one: the pay period you're reading on Home and Watch. The floating total steps aside while you scroll down and comes back when you stop.
+- Scrolled, the header draws in a little and its large name gives way to a small one: the pay period you're reading on Home and Watch. Once your total has scrolled away the floating total comes up over the tabs; scrolling on down tucks the tabs into a circle with the total beside it, and scrolling up, or a tap on the circle, brings them back.
 - A toast with a button can be swiped away, and waits while it's held.
 - A tap on an empty day on Home's calendar opens **Add a shift** (`QuickAddSheet` in `modals.jsx`): one more tap adds 7AM, 3PM, 10PM or Straight Day, marked extra where the rotation has the day off or another shift, with Undo. **More options** opens the full day editor.
 
