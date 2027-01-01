@@ -82,12 +82,28 @@
     document.body.append(t, f);
   }
 
+  /* Take the app to one of the screens in the pictures. */
+  const rest = (ms) => new Promise((r) => setTimeout(r, ms));
+  async function go(to) {
+    const shut = q(".nsc-backdrop .nsc-modal-head button");
+    if (shut) { shut.click(); await rest(450); }
+    const tab = { history: "History", watch: "Watch" }[to] || "Home";
+    [...document.querySelectorAll('[role="tab"].nsc-tab')].find((t) => t.textContent.trim() === tab)?.click();
+    await rest(350);
+    const to_ = { pay: [".nsc-hero", 90], calendar: [".nsc-cal-week", 210] }[to];
+    const el = to_ && q(to_[0]);
+    scrollTo({ top: el ? el.getBoundingClientRect().top + scrollY - to_[1] : 0, behavior: "smooth" });
+    if (to === "day") press(".nsc-up-card")();
+    if (to === "settings") press('.nsc-header-row > button[aria-label="Settings"]')();
+  }
+
   const say = () => parent !== window && parent.postMessage({ nsc: "ready" }, "*");
   const wait = setInterval(() => { if (q(".ap-title")) { clearInterval(wait); say(); } }, 80);
   addEventListener("message", (e) => {
     const d = e.data || {};
     if (d.look) { if (d.look === "now") root.removeAttribute("data-look"); else root.setAttribute("data-look", d.look); dress(); }
     if (d.theme) { root.setAttribute("data-theme", d.theme); document.body.setAttribute("data-theme", d.theme); }
+    if (d.go) go(d.go);
     if (d.tap) press(d.tap)();
     if (d.y != null) scrollTo({ top: d.y, behavior: "instant" });
   });
