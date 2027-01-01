@@ -1,8 +1,9 @@
 /* share.jsx — render snapshot as PNG image for sharing */
 
-// The app's own type (styles.css). The page has it loaded by the time there's
-// a result to share.
-const SANS = '"Figtree", -apple-system, system-ui, sans-serif';
+// The app's own type (--type and --round in styles.css). Figtree, where the
+// phone uses it, is loaded by the time there's a result to share.
+const SANS = '-apple-system, "Figtree", system-ui, sans-serif';
+const ROUND = 'ui-rounded, -apple-system, "Figtree", system-ui, sans-serif';
 
 function renderSnapshotCanvas(snap, theme = "dark") {
   // Legacy/imported snapshots may lack totals; draw zeros rather than throw.
@@ -15,13 +16,13 @@ function renderSnapshotCanvas(snap, theme = "dark") {
   const isDark = theme !== "light";
   // The theme's own colours (styles.css), as a canvas can't read the tokens.
   const colors = isDark ? {
-    bg: "#121214",
-    card: "#1d1d20",
+    bg: "#000000",
+    card: "#1c1c1e",
     tone: "#2d3725",
-    line: "#2c2c30",
-    ink: "#f5f3f0",
-    dim: "#bbb9be",
-    faint: "#a09ea5",
+    line: "#38383a",
+    ink: "#ffffff",
+    dim: "#bcbcc2",
+    faint: "#a1a1a8",
     toneFaint: "#b6b4ba",
     partBase: "#f5f3f0",
     partAllow: "#929a88",
@@ -29,13 +30,13 @@ function renderSnapshotCanvas(snap, theme = "dark") {
     // The shift colours, as in the shift breakdown.
     shift: { am7: "#72a54f", pm3: "#6c9de8", pm10: "#9a5fc4", sd: "#2fa598", extra: "#f3c061" },
   } : {
-    bg: "#e9e7e0",
+    bg: "#f2f2f7",
     card: "#ffffff",
     tone: "#dfe8cb",
-    line: "#ece9e4",
-    ink: "#1b1b1d",
-    dim: "#525157",
-    faint: "#5f5e64",
+    line: "#e5e5ea",
+    ink: "#000000",
+    dim: "#545458",
+    faint: "#68686d",
     toneFaint: "#5f5e64",
     partBase: "#1c1c1e",
     partAllow: "#77806a",
@@ -80,16 +81,16 @@ function paintSnapshot(ctx, snap, colors, W, H) {
   ctx.font = `400 28px ${SANS}`;
   // What the number actually is: gross only when a monthly basic was set.
   ctx.fillText(`${totalLabel(snap.totals)} · ${taxi}`, pad + 54, pad + 102);
-  // Light and large, its cents smaller.
+  // Bold and rounded, its cents smaller.
   const money = fmt(snap.totals.grand);
   ctx.textBaseline = "alphabetic";
   ctx.fillStyle = colors.ink;
-  ctx.font = `350 136px ${SANS}`;
-  if ("letterSpacing" in ctx) ctx.letterSpacing = "-6px";
+  ctx.font = `700 126px ${ROUND}`;
+  if ("letterSpacing" in ctx) ctx.letterSpacing = "-4px";
   ctx.fillText(money.slice(0, -3), pad + 48, pad + 288);
   const whole = ctx.measureText(money.slice(0, -3)).width;
   ctx.fillStyle = colors.toneFaint;
-  ctx.font = `350 68px ${SANS}`;
+  ctx.font = `700 63px ${ROUND}`;
   if ("letterSpacing" in ctx) ctx.letterSpacing = "-2px";
   ctx.fillText(money.slice(-3), pad + 50 + whole, pad + 288);
   if ("letterSpacing" in ctx) ctx.letterSpacing = "0px";

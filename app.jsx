@@ -180,12 +180,12 @@ function App() {
       // wrong theme); keep the two in step.
       document.documentElement.setAttribute("data-theme", resolved);
       const meta = document.getElementById("theme-color-meta");
-      if (meta) meta.setAttribute("content", resolved === "light" ? "#e9e7e0" : "#121214");
+      if (meta) meta.setAttribute("content", resolved === "light" ? "#f2f2f7" : "#000000");
       // iOS colours the status bar from this strip (index.html, styles.css)
       // and can hold on to its old colour when only a CSS variable changes,
       // so set the colour on the strip itself.
       const strip = document.querySelector(".nsc-statusbar");
-      if (strip) strip.style.backgroundColor = resolved === "light" ? "#e9e7e0" : "#121214";
+      if (strip) strip.style.backgroundColor = resolved === "light" ? "#f2f2f7" : "#000000";
     };
     apply();
     if (theme === "auto" && mq) {

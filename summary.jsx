@@ -252,7 +252,7 @@ function MathPopover({ label, formula, value, unit, rates, onClose }) {
         }}>{formula}</pre>
         <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", marginTop: 18 }}>
           <span className="label">Result</span>
-          <span className="mono" style={{ fontSize: 26, fontWeight: 400, letterSpacing: "-0.035em" }}>{unit === "hm" || (unit === "h" && inMinutes(rates)) ? fmtHM(value) : unit === "h" ? `${fmtH(value)}h` : fmt(value)}</span>
+          <span className="mono nsc-figure" style={{ fontSize: 26 }}>{unit === "hm" || (unit === "h" && inMinutes(rates)) ? fmtHM(value) : unit === "h" ? `${fmtH(value)}h` : fmt(value)}</span>
         </div>
         <button onClick={close} style={{ ...primaryBtn(), width: "100%", marginTop: 18 }}>Got it</button>
     </ModalFrame>

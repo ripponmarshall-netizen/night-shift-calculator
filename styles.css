@@ -1,9 +1,11 @@
 /* Night Shift Calculator — base styles (theme tokens, typography, reset).
    Component-level CSS is colocated in the React files. */
 
-/* Figtree, a rounded geometric face, served from here so it's there offline
-   and on every phone (SIL Open Font License, vendor/figtree.LICENSE.txt). A
-   character it doesn't have (→, ✓, ▲) falls to the phone's own font. */
+/* The type is the phone's own. An iPhone uses San Francisco, asked for by
+   name (--type, --round below): nothing is downloaded, and Apple's licence
+   doesn't allow shipping the font files. Android doesn't know those names
+   and falls to Figtree, served from here so it's there offline (SIL Open
+   Font License, vendor/figtree.LICENSE.txt). */
 @font-face {
   font-family: "Figtree";
   src: url("vendor/figtree.woff2") format("woff2");
@@ -12,8 +14,8 @@
   font-display: swap;
 }
 
-/* The design in one paragraph: soft pastel cards on a warm off-white page,
-   one big light figure to a screen, round white buttons and a floating tab
+/* The design in one paragraph: soft pastel cards on the iPhone's own grey
+   page (true black in the dark), one big rounded figure to a screen, round white buttons and a floating tab
    bar with the open tab in black. Two sets of colour, kept apart. Surfaces
    (sage, sky, lavender, cream, mint, rose) say where you are: sage is your
    pay, sky the watch, lavender History. The shift colours mean the same
@@ -29,17 +31,22 @@
 :root,
 [data-theme="dark"] {
   color-scheme: dark;
-  --bg: #121214;
-  --bg-1: #1d1d20;
-  --bg-2: #262629;
-  --bg-3: #333338;
-  --line: #3d3d43;
-  --line-soft: #2c2c30;
+  /* Words, and figures. --round is San Francisco's rounded cut. */
+  --type: -apple-system, "Figtree", system-ui, sans-serif;
+  --round: ui-rounded, -apple-system, "Figtree", system-ui, sans-serif;
+  /* The page and plain cards are iOS's grouped backgrounds. The greys for
+     text are darker than its standard ones, which are under 4.5:1. */
+  --bg: #000000;
+  --bg-1: #1c1c1e;
+  --bg-2: #2c2c2e;
+  --bg-3: #3a3a3c;
+  --line: #48484a;
+  --line-soft: rgba(84, 84, 88, 0.62);
   /* An empty tick circle: 3:1 on the cards it sits on. */
-  --ring: #77757d;
-  --ink: #f5f3f0;
-  --ink-dim: #bbb9be;
-  --ink-faint: #a09ea5;
+  --ring: #8e8e93;
+  --ink: #ffffff;
+  --ink-dim: #bcbcc2;
+  --ink-faint: #a1a1a8;
   /* Buttons, selection and focus. */
   --accent: #f5f3f0;
   --accent-ink: #141416;
@@ -81,8 +88,8 @@
   --extra-on: #7a4a00;
   --accent-faint: #5f5e64;
   /* The colour that washes the page behind the cards. */
-  --wash-1: rgba(140, 116, 226, 0.3);
-  --wash-2: rgba(201, 112, 150, 0.2);
+  --wash-1: rgba(140, 116, 226, 0.16);
+  --wash-2: rgba(201, 112, 150, 0.1);
   /* A day's outline on a calendar. */
   --cell-line: #46464c;
   --holiday: #ff9d92;
@@ -98,11 +105,11 @@
   --part-extra: #f0b34a;
   /* The line of a trend. */
   --trend: #9abdf6;
-  --fill: #2a2a2e;
-  --disc: #252529;
-  --seg: #2a2732;
-  --seg-pill: #48444f;
-  --switch-off: #6c6b73;
+  --fill: rgba(118, 118, 128, 0.26);
+  --disc: #2c2c2e;
+  --seg: rgba(118, 118, 128, 0.26);
+  --seg-pill: #636366;
+  --switch-off: #6e6e74;
   --switch-on: #6fa556;
   --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
   --shadow-float: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
@@ -114,10 +121,10 @@
   --r-tile: 20px;
   --r-field: 16px;
   /* The plain card's values, by names a pastel card doesn't change. */
-  --inset: #1d1d20;
-  --inset-fill: #2a2a2e;
-  --inset-line: #2c2c30;
-  --inset-faint: #a09ea5;
+  --inset: #1c1c1e;
+  --inset-fill: rgba(118, 118, 128, 0.26);
+  --inset-line: rgba(84, 84, 88, 0.62);
+  --inset-faint: #a1a1a8;
   --safe-top: env(safe-area-inset-top, 0px);
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   /* The tab bar: its height and its gap from the bottom of the screen
@@ -246,16 +253,16 @@
 /* Text colours are all 4.5:1 or better on every surface they're used on. */
 [data-theme="light"] {
   color-scheme: light;
-  --bg: #e9e7e0;
+  --bg: #f2f2f7;
   --bg-1: #ffffff;
-  --bg-2: #f4f3f1;
-  --bg-3: #e6e3de;
-  --line: #d8d4ce;
-  --line-soft: #ece9e4;
-  --ring: #8d8982;
-  --ink: #1b1b1d;
-  --ink-dim: #525157;
-  --ink-faint: #5f5e64;
+  --bg-2: #f2f2f7;
+  --bg-3: #e5e5ea;
+  --line: #d1d1d6;
+  --line-soft: rgba(60, 60, 67, 0.17);
+  --ring: #8e8e93;
+  --ink: #000000;
+  --ink-dim: #545458;
+  --ink-faint: #68686d;
   --accent: #1c1c1e;
   --accent-ink: #ffffff;
   --sage: #dfe8cb;
@@ -290,9 +297,9 @@
   --sd-on: #8fdacf;
   --extra-on: #f3c061;
   --accent-faint: #b9b7bd;
-  --wash-1: rgba(168, 146, 240, 0.36);
-  --wash-2: rgba(212, 143, 174, 0.28);
-  --cell-line: #bdb9b1;
+  --wash-1: rgba(168, 146, 240, 0.13);
+  --wash-2: rgba(212, 143, 174, 0.1);
+  --cell-line: #c7c7cc;
   --holiday: #ad3127;
   --danger: #ad3127;
   --danger-ink: #ffffff;
@@ -302,19 +309,19 @@
   --part-allow: #77806a;
   --part-extra: #c98216;
   --trend: #5f7dc4;
-  --fill: #f3f1ee;
+  --fill: rgba(118, 118, 128, 0.12);
   --disc: #ffffff;
-  --seg: #ece7f2;
+  --seg: rgba(118, 118, 128, 0.12);
   --seg-pill: #ffffff;
-  --switch-off: #959189;
+  --switch-off: #9b9ba1;
   --switch-on: #4f8a3c;
   --shadow: 0 24px 60px -24px rgba(40, 34, 28, 0.35);
   --shadow-float: 0 12px 32px -14px rgba(40, 34, 28, 0.32);
   --float: #ffffff;
   --inset: #ffffff;
-  --inset-fill: #f3f1ee;
-  --inset-line: #ece9e4;
-  --inset-faint: #5f5e64;
+  --inset-fill: rgba(118, 118, 128, 0.12);
+  --inset-line: rgba(60, 60, 67, 0.17);
+  --inset-faint: #68686d;
 }
 
 * {
@@ -332,12 +339,7 @@ html {
   overscroll-behavior: none;
 }
 body {
-  font-family:
-    "Figtree",
-    -apple-system,
-    BlinkMacSystemFont,
-    system-ui,
-    sans-serif;
+  font-family: var(--type);
   background: var(--bg);
   color: var(--ink);
   -webkit-font-smoothing: antialiased;
@@ -860,10 +862,10 @@ pre.mono {
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: clamp(30px, 8.9vw, 38px);
-  font-weight: 400;
-  line-height: 1.1;
-  letter-spacing: -0.035em;
+  font-size: clamp(27px, 8.6vw, 34px);
+  font-weight: 700;
+  line-height: 1.2;
+  letter-spacing: -0.025em;
 }
 .nsc-up-month {
   display: inline-flex;
@@ -1208,10 +1210,10 @@ pre.mono {
   justify-content: space-between;
   gap: 10px;
   margin-top: 2px;
-  font-size: 26px;
+  font-size: 22px;
   font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.035em;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
   white-space: nowrap;
 }
 .nsc-month > span {
@@ -1219,21 +1221,21 @@ pre.mono {
   letter-spacing: -0.01em;
 }
 
-/* A screen's title: large, light, up to two lines. */
+/* A screen's title: large and bold, up to two lines. */
 .nsc-title {
   margin: 0;
   padding: 10px 4px 18px;
-  font-size: clamp(30px, 8.9vw, 38px);
-  font-weight: 400;
-  line-height: 1.06;
-  letter-spacing: -0.035em;
+  font-size: clamp(28px, 8.6vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
   text-wrap: balance;
 }
 /* The heading of a card. */
 .nsc-h {
   margin: 0;
   font-size: 20px;
-  font-weight: 500;
+  font-weight: 600;
   letter-spacing: -0.02em;
   line-height: 1.25;
 }
@@ -1287,8 +1289,6 @@ button.nsc-tile {
   margin-top: 8px;
   overflow: hidden;
   font-size: clamp(12.5px, 4.05vw, 17px);
-  font-weight: 500;
-  letter-spacing: -0.03em;
   line-height: 1.25;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1318,7 +1318,7 @@ button.nsc-tile {
 }
 @supports (width: 1cqi) {
   .nsc-tiles.is-money .nsc-tile-value {
-    font-size: min(18px, calc(100cqi / (var(--n, 11) * 0.5)));
+    font-size: min(18px, calc(100cqi / (var(--n, 11) * 0.55)));
   }
 }
 /* Cents leave no room for the rest on a small phone. The exact amount is
@@ -1461,7 +1461,7 @@ button.nsc-tile {
    uppercase monospace eyebrows so text is calmer to scan. */
 .label {
   font-size: 13px;
-  font-weight: 500;
+  font-weight: 400;
   color: var(--ink-dim);
 }
 
@@ -2129,14 +2129,20 @@ button:focus-visible {
   padding: 24px 0 18px;
 }
 .nsc-total {
-  font-size: clamp(42px, 13.4vw, 54px);
-  font-weight: 350;
+  font-size: clamp(38px, 12.2vw, 50px);
   line-height: 1;
-  letter-spacing: -0.05em;
+}
+/* Figures worth reading at a glance: bold and rounded. */
+.nsc-figure,
+.nsc-total,
+.nsc-tile-value {
+  font-family: var(--round);
+  font-weight: 700;
+  letter-spacing: -0.03em;
 }
 /* A total that can run to seven figures (the year, a watch). */
 .nsc-total.is-wide {
-  font-size: clamp(38px, 12vw, 48px);
+  font-size: clamp(35px, 11vw, 46px);
 }
 /* Its cents step back, as "out of 100" does beside a score. */
 .nsc-total .is-cents {

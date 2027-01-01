@@ -1350,7 +1350,7 @@ function ModalHead({ eyebrow, title, onClose, children }) {
     <div className="nsc-modal-head" style={{ alignItems: eyebrow || children ? "flex-start" : "center" }}>
       <div style={{ minWidth: 0 }}>
         {eyebrow && <div className="label">{eyebrow}</div>}
-        <div className="nsc-h" style={{ fontSize: 26, fontWeight: 400, letterSpacing: "-0.03em", lineHeight: 1.2, marginTop: eyebrow ? 3 : 0 }}>{title}</div>
+        <div className="nsc-h" style={{ fontSize: 24, letterSpacing: "-0.025em", lineHeight: 1.2, marginTop: eyebrow ? 3 : 0 }}>{title}</div>
         {children}
       </div>
       <button onClick={onClose} style={iconBtn()} aria-label="Close"><XIcon /></button>
@@ -1398,8 +1398,8 @@ function CopyIcon({ size = 17 }) {
   );
 }
 
-/* Marks that sit in a line of text. Drawn, because Figtree has no tick,
-   arrow or triangle, and the phone would borrow them from another font.
+/* Marks that sit in a line of text. Drawn, because type draws them
+   differently from phone to phone (Figtree has none at all).
    Sized in em, so each follows the text it's in. */
 function TickMark({ style }) {
   return (

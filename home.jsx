@@ -538,7 +538,7 @@ function SetupWizard({ period, entries, mode, basePay, basicDistance, counts, to
         {last && (
           <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 12 }}>
             <span className="label">{totalLabel(plan.preview)}</span>
-            <span style={{ fontSize: 26, fontWeight: 400, letterSpacing: "-0.035em" }}>
+            <span className="nsc-figure" style={{ fontSize: 26 }}>
               {totalsErr ? <span className="mono">—</span> : <AnimatedNumber value={plan.preview.grand} format={fmt} />}
             </span>
           </div>
