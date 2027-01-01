@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Night shift app: new welcome and setup</title>
+<meta name="claude:search" content="A version of the Night Shift Calculator you can tap through, showing its new first-open welcome, the three setup questions and Set up again, with still pictures below. Switch between someone new and someone already set up, in light or dark. Made-up shifts, pay and names. Onboarding preview, prototype, version 6.9.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root { --bg:#f2f2f7; --card:#fff; --ink:#000; --dim:#545458; --line:rgba(60,60,67,.18); --fill:rgba(118,118,128,.14); --pill:#fff; color-scheme:light; }
+@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --ink:#fff; --dim:#b4b4ba; --line:rgba(84,84,88,.65); --fill:rgba(118,118,128,.28); --pill:#636366; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#000; --card:#1c1c1e; --ink:#fff; --dim:#b4b4ba; --line:rgba(84,84,88,.65); --fill:rgba(118,118,128,.28); --pill:#636366; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif; letter-spacing:-.01em; -webkit-text-size-adjust:100%; }
+main { max-width:900px; margin:0 auto; padding:calc(28px + env(safe-area-inset-top,0px)) 16px calc(56px + env(safe-area-inset-bottom,0px)); }
+h1 { margin:0 0 8px; font-size:34px; line-height:1.1; letter-spacing:-.028em; text-wrap:balance; }
+h2 { margin:48px 0 6px; font-size:26px; line-height:1.2; letter-spacing:-.022em; text-wrap:balance; }
+p { margin:0 0 12px; max-width:60ch; }
+.dim { color:var(--dim); font-size:15px; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:3px solid #0088ff; outline-offset:2px; }
+.seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; padding:3px; border-radius:25px; background:var(--fill); }
+.seg button { min-height:44px; padding:4px 8px; border:0; border-radius:22px; background:none; font-size:15px; font-weight:500; line-height:1.15; }
+.seg button[aria-pressed="true"] { background:var(--pill); box-shadow:0 1px 5px rgba(0,0,0,.14); font-weight:600; }
+.controls { display:grid; gap:8px; margin:18px 0 12px; max-width:430px; }
+.row { display:flex; gap:8px; } .row .seg { flex:1; }
+.pill { min-height:50px; padding:0 18px; border:0; border-radius:25px; background:var(--fill); font-size:15px; font-weight:600; white-space:nowrap; }
+.stage { position:relative; width:100%; max-width:430px; height:min(800px,84vh); height:min(800px,84svh); border-radius:40px; overflow:hidden; background:var(--card); box-shadow:0 0 0 1px var(--line),0 24px 60px -30px rgba(0,0,0,.45); }
+.stage iframe { display:block; width:100%; height:100%; border:0; }
+.stage.is-full { position:fixed; inset:0; z-index:50; max-width:none; height:auto; border-radius:0; }
+.shut { position:fixed; z-index:60; left:50%; top:calc(4px + env(safe-area-inset-top,0px)); translate:-50% 0; min-height:44px; padding:0 16px; border:0; border-radius:22px; background:rgba(40,40,44,.86); color:#fff; font-size:14px; font-weight:600; }
+[hidden] { display:none !important; }
+.shots { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:22px 14px; margin-top:18px; }
+figure { margin:0; }
+figure img { display:block; width:100%; height:auto; aspect-ratio:393/852; border-radius:12.4%/5.7%; box-shadow:0 0 0 1px var(--line); background:var(--card); }
+figcaption { margin:8px 4px 0; font-size:15px; line-height:1.35; color:var(--dim); } figcaption b { display:block; color:var(--ink); font-weight:600; }
+ul { margin:12px 0 0; padding:4px 16px; list-style:none; background:var(--card); border-radius:22px; }
+li { padding:12px 0; border-bottom:.5px solid var(--line); font-size:16px; line-height:1.4; }
+li:last-child { border:0; } li b { display:block; font-weight:600; } li span { color:var(--dim); font-size:15px; }
+@media (min-width:620px) { .shots { grid-template-columns:repeat(3,minmax(0,1fr)); gap:28px 24px; } h1 { font-size:42px; } }
+@media (prefers-reduced-motion:no-preference) { .seg button { transition:background-color .2s; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Your app's new welcome and setup</h1>
+<p>Tap through it below as someone new, or as someone who already has shifts saved. The shifts, pay and names are made up, and nothing you do here is saved.</p>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="Who is opening the app">
+    <button type="button" data-who="new">Someone new</button>
+    <button type="button" data-who="set">Already set up</button>
+  </div>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Light or dark">
+      <button type="button" data-tone="light">Light</button>
+      <button type="button" data-tone="dark">Dark</button>
+    </div>
+    <button type="button" class="pill" id="full">Full screen</button>
+  </div>
+</div>
+<div class="stage" id="stage"><iframe id="app" title="The night shift app with sample data"></iframe></div>
+<button type="button" class="shut" id="shut" hidden>Close full screen</button>
+<p class="dim" id="hint" style="margin-top:12px"></p>
+<button type="button" class="pill" id="again">Start over</button>
+
+<h2>The first time it opens</h2>
+<p>Nothing is saved until the last button, and Back goes one screen at a time.</p>
+<div class="shots">
+  <figure><img src="shots/welcome.webp" width="393" height="852" alt="The welcome: what the app does, with Get started, I already use it and Look around first."><figcaption><b>Welcome</b>In Safari on an iPhone, it also says to add the app to the Home Screen first.</figcaption></figure>
+  <figure><img src="shots/shifts.webp" width="393" height="852" alt="The first question: how your shifts run, with a calendar to tap a 7AM day on."><figcaption><b>Three questions</b>Your shifts, your taxi distance and your monthly pay. Pay can be left blank.</figcaption></figure>
+  <figure><img src="shots/check.webp" width="393" height="852" alt="The last look: the estimate, the next shift and each answer."><figcaption><b>A last look</b>What your answers come to. Tap one to change it.</figcaption></figure>
+</div>
+
+<h2>Starting again</h2>
+<p>Set up again is at the foot of Settings, whichever tab you're on, and on How to use.</p>
+<div class="shots">
+  <figure><img src="shots/settings.webp" width="393" height="852" loading="lazy" alt="Settings, with Set up again and How to use the app at the foot."><figcaption><b>In Settings</b>With How to use right under it.</figcaption></figure>
+  <figure><img src="shots/again.webp" width="393" height="852" loading="lazy" alt="Set up again: what changes and what stays, with Start and Keep my setup."><figcaption><b>What changes, what stays</b>It tells you before you start.</figcaption></figure>
+  <figure><img src="shots/howto.webp" width="393" height="852" loading="lazy" alt="How to use: three steps, Set up again and folded sections."><figcaption><b>How to use</b>Rewritten for the tabs and the + button.</figcaption></figure>
+</div>
+
+<h2>What starting again does to your data</h2>
+<ul>
+  <li><b>Changes</b><span>The days your last setup filled in for this pay period, your rotation from this period on, your taxi distance and your monthly pay.</span></li>
+  <li><b>Stays</b><span>Days you changed by hand, like leave, swaps and extra shifts, unless you switch that off. History, every other pay period's shifts, your watch, rates, tax and templates always stay.</span></li>
+  <li><b>The exception</b><span>If you choose “I know my totals”, they replace this whole pay period's calendar. The screen says so first.</span></li>
+  <li><b>Changed your mind</b><span>Cancel, or keep tapping Back, and nothing changes. After you finish, there's an Undo.</span></li>
+</ul>
+<p class="dim" style="margin-top:18px">The still pictures were taken on a computer, so their lettering differs a little from your iPhone's. None of this has been tried on a real iPhone yet.</p>
+</main>
+<script>
+{
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const root = document.documentElement, frame = $("#app"), stage = $("#stage");
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const at = { who: "new", tone: dark ? "dark" : "light" };
+  const HINT = {
+    new: "Tap Get started. Saving online and restoring a backup don't work in this sample.",
+    set: "It opens on Home, as yours will after the update. Tap the gear, then Set up again at the foot.",
+  };
+  function draw() {
+    $$("[data-who]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.who === at.who));
+    $$("[data-tone]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tone === at.tone));
+    $("#hint").textContent = HINT[at.who];
+  }
+  let run = 0;
+  const open = () => { draw(); frame.contentWindow.location.replace(`app/index.html?r=${++run}#who=${at.who}&theme=${at.tone}`); };
+  function full(on) { stage.classList.toggle("is-full", on); $("#shut").hidden = !on; document.body.style.overflow = on ? "hidden" : ""; (on ? $("#shut") : $("#full")).focus({ preventScroll: true }); }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.who) { at.who = b.dataset.who; open(); }
+    else if (b.dataset.tone) { at.tone = b.dataset.tone; draw(); frame.contentWindow.postMessage({ theme: at.tone }, "*"); }
+    else if (b.id === "again") { open(); stage.scrollIntoView({ block: "center" }); }
+    else if (b.id === "full") full(true);
+    else if (b.id === "shut") full(false);
+  });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") full(false); });
+  draw();
+  frame.src = `app/index.html?r=0#who=${at.who}&theme=${at.tone}`;
+}
+</script>
+</body>
+</html>

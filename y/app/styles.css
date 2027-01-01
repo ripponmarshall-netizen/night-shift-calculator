@@ -1,0 +1,3501 @@
+/* Night Shift Calculator — base styles (theme tokens, typography, reset).
+   Component-level CSS is colocated in the React files. */
+
+/* The type is the phone's own. An iPhone uses San Francisco, asked for by
+   name (--type, --round below): nothing is downloaded, and Apple's licence
+   doesn't allow shipping the font files. Android doesn't know those names
+   and falls to Figtree, served from here so it's there offline (SIL Open
+   Font License, vendor/figtree.LICENSE.txt). */
+@font-face {
+  font-family: "Figtree";
+  src: url("vendor/figtree.woff2") format("woff2");
+  font-weight: 300 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* The design in one paragraph: soft pastel cards on the iPhone's own grey
+   page (true black in the dark), one big rounded figure to a screen, round white buttons and a floating tab
+   bar with the open tab in black. Two sets of colour, kept apart. Surfaces
+   (sage, sky, lavender, cream, mint, rose) say where you are: sage is your
+   pay, sky the watch, lavender History. The shift colours mean the same
+   thing everywhere: green, blue, plum and teal are 7AM, 3PM, 10PM and
+   Straight Day, red a public holiday, amber extra time and nothing else.
+   Buttons and selections are ink. The dark theme is the same design with the
+   lights down, not an inversion: deep versions of the same surfaces.
+
+   Each shift has three steps of its colour: --x for text, --x-bg for the
+   chip it sits on (4.5:1 between the two), --x-mark for bars and swatches
+   (steps that stay apart for colour-blind readers, blue from plum most of
+   all). */
+:root,
+[data-theme="dark"] {
+  color-scheme: dark;
+  /* Words, and figures. --round is San Francisco's rounded cut. */
+  --type: -apple-system, "Figtree", system-ui, sans-serif;
+  --round: ui-rounded, -apple-system, "Figtree", system-ui, sans-serif;
+  /* The page and plain cards are iOS's grouped backgrounds. The greys for
+     text are darker than its standard ones, which are under 4.5:1. */
+  --bg: #000000;
+  --bg-1: #1c1c1e;
+  --bg-2: #2c2c2e;
+  --bg-3: #3a3a3c;
+  --line: #48484a;
+  --line-soft: rgba(84, 84, 88, 0.62);
+  /* An empty tick circle: 3:1 on the cards it sits on. */
+  --ring: #8e8e93;
+  --ink: #ffffff;
+  --ink-dim: #bcbcc2;
+  --ink-faint: #a1a1a8;
+  /* Buttons, selection and focus. */
+  --accent: #f5f3f0;
+  --accent-ink: #141416;
+  /* Pastel surfaces. */
+  --sage: #2d3725;
+  --sky: #24314a;
+  --lav: #322a47;
+  --cream: #3a3121;
+  --mint: #20352b;
+  --rose: #432826;
+  /* A tile, a round button and the open tile on one of them. */
+  --on-tone: rgba(255, 255, 255, 0.07);
+  --on-tone-disc: rgba(255, 255, 255, 0.12);
+  --on-tone-open: rgba(255, 255, 255, 0.14);
+  --on-tone-faint: #b6b4ba;
+  --on-tone-line: rgba(255, 255, 255, 0.12);
+  --am: #b9dc98;
+  --am-bg: #33421f;
+  --am-mark: #72a54f;
+  --sp1: #a9c8f8;
+  --sp1-bg: #263a5c;
+  --sp1-mark: #6c9de8;
+  --sp2: #dcb8f0;
+  --sp2-bg: #432d52;
+  --sp2-mark: #9a5fc4;
+  --sd: #8fdacf;
+  --sd-bg: #1c423d;
+  --sd-mark: #2fa598;
+  --extra: #f3c061;
+  /* The solid chip an extra shift gets, and its text. */
+  --extra-fill: #f3c061;
+  --extra-fill-ink: #241700;
+  /* The colour that washes the page behind the cards. */
+  --wash-1: rgba(140, 116, 226, 0.16);
+  --wash-2: rgba(201, 112, 150, 0.1);
+  /* The glass of the tab bar: what it's tinted with, the light on its rim, its
+     edge and its shadow. --pick marks the open tab on it, and --knock is the
+     detail cut out of that tab's filled icon. */
+  --glass: rgba(44, 44, 48, 0.56);
+  --glass-rim: rgba(255, 255, 255, 0.2);
+  --glass-edge: rgba(255, 255, 255, 0.07);
+  --glass-drop: 0 10px 30px -6px rgba(0, 0, 0, 0.7);
+  --pick: rgba(120, 120, 128, 0.36);
+  --knock: #2c2c2e;
+  /* A window, and a group of rows in it. */
+  --sheet: #1c1c1e;
+  --group: #2c2c2e;
+  /* An icon on a tile filled with its own colour. */
+  --on-tile: #000000;
+  /* A day's outline on a calendar. */
+  --cell-line: #46464c;
+  --holiday: #ff9d92;
+  /* A destructive button, and its text. */
+  --danger: #ff9d92;
+  --danger-ink: #33100c;
+  --warn: #ecc873;
+  --ok: #a0d494;
+  /* The three parts of a total (base pay, allowances, extra hours). Not the
+     shift colours, so a blue bar never reads as "3PM". */
+  --part-base: #f5f3f0;
+  --part-allow: #929a88;
+  --part-extra: #f0b34a;
+  /* The line of a trend. */
+  --trend: #9abdf6;
+  --fill: rgba(118, 118, 128, 0.26);
+  --disc: #2c2c2e;
+  --seg: rgba(118, 118, 128, 0.26);
+  --seg-pill: #636366;
+  --switch-off: #6e6e74;
+  --switch-on: #6fa556;
+  --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
+  --shadow-float: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+  /* The header's buttons, which are the colour of a card. */
+  --shadow-bar:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
+  /* Surfaces floating over the page (floating total, toasts, chart tips). */
+  --float: #2f2f34;
+  /* Corners: a card, a tile inside one, a field, a small mark. Buttons and
+     chips are round-ended. */
+  --r-card: 26px;
+  --r-tile: 18px;
+  --r-field: 14px;
+  /* The plain card's values, by names a pastel card doesn't change. */
+  --inset: #1c1c1e;
+  --inset-fill: rgba(118, 118, 128, 0.26);
+  --inset-line: rgba(84, 84, 88, 0.62);
+  --inset-faint: #a1a1a8;
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  /* The tab bar: its height and its gap from the bottom of the screen
+     (clear of the home indicator). */
+  --dock-h: 62px;
+  --dock-gap: max(12px, calc(var(--safe-bottom) - 8px));
+  /* Motion: four springs, and nothing else moves things about. Each token
+     is a duration and an easing together ("transform var(--calm)"), since a
+     spring's length is part of it. The curves are the springs SPRING has in
+     components.jsx (mass 1), worked out as CSS linear() easings (Safari
+     17.2+); older browsers get the quick ease-out below.
+       --glide  windows (300 / 25): comes up with a soft give
+       --touch  what slides to the thing picked (420 / 26): a small bounce
+       --lift   ticks, switches and a held day (520 / 20): a proper bounce
+       --calm   money, pages, folds and lists (420 / 36): none at all
+     --ease-snappy is the calm curve for the few things with a length of
+     their own (bars growing). */
+  --glide: 0.36s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --touch: 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --lift: 0.26s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --calm: 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-snappy: cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Press feedback: buttons give slightly under the finger. Inline
+     transitions list var(--press) so they keep it. */
+  --press: scale var(--touch);
+}
+@supports (transition-timing-function: linear(0, 1)) {
+  :root,
+  [data-theme] {
+    --glide: 0.43s
+      linear(
+        0,
+        0.01 2%,
+        0.048 4.5%,
+        0.119 7.5%,
+        0.256 12%,
+        0.551 21%,
+        0.693 26%,
+        0.808 31%,
+        0.896 36%,
+        0.959 41%,
+        1.005 47%,
+        1.031 54%,
+        1.037 64.5%,
+        1
+      );
+    --touch: 0.47s
+      linear(
+        0,
+        0.01 1.5%,
+        0.049 3.5%,
+        0.129 6%,
+        0.277 9.5%,
+        0.596 16.5%,
+        0.735 20%,
+        0.851 23.5%,
+        0.939 27%,
+        1.003 30.5%,
+        1.048 34.5%,
+        1.072 39%,
+        1.073 45%,
+        1.008 67.5%,
+        0.994 82.5%,
+        1
+      );
+    --lift: 0.54s
+      linear(
+        0,
+        0.007 1%,
+        0.043 2.5%,
+        0.104 4%,
+        0.213 6%,
+        0.379 8.5%,
+        0.729 13.5%,
+        0.883 16%,
+        0.987 18%,
+        1.071 20%,
+        1.135 22%,
+        1.18 24%,
+        1.21 26.5%,
+        1.215 29%,
+        1.197 32%,
+        1.14 36.5%,
+        1.024 44.5%,
+        0.976 49.5%,
+        0.955 54.5%,
+        0.959 61%,
+        1.005 77.5%,
+        1.009 90%,
+        1
+      );
+    --calm: 0.34s
+      linear(
+        0,
+        0.014 2.5%,
+        0.059 5.5%,
+        0.149 9.5%,
+        0.5 22.5%,
+        0.637 28.5%,
+        0.748 34.5%,
+        0.831 40.5%,
+        0.9 47.5%,
+        0.95 55.5%,
+        0.984 66%,
+        1.001 82.5%,
+        1
+      );
+    --ease-snappy: linear(
+      0,
+      0.014 2.5%,
+      0.059 5.5%,
+      0.149 9.5%,
+      0.5 22.5%,
+      0.637 28.5%,
+      0.748 34.5%,
+      0.831 40.5%,
+      0.9 47.5%,
+      0.95 55.5%,
+      0.984 66%,
+      1.001 82.5%,
+      1
+    );
+  }
+}
+
+/* Text colours are all 4.5:1 or better on every surface they're used on. */
+[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f2f2f7;
+  --bg-1: #ffffff;
+  --bg-2: #f2f2f7;
+  --bg-3: #e5e5ea;
+  --line: #d1d1d6;
+  --line-soft: rgba(60, 60, 67, 0.17);
+  --ring: #8e8e93;
+  --ink: #000000;
+  --ink-dim: #545458;
+  --ink-faint: #68686d;
+  --accent: #1c1c1e;
+  --accent-ink: #ffffff;
+  --sage: #dfe8cb;
+  --sky: #d3dff5;
+  --lav: #e7dcf3;
+  --cream: #f6ecd4;
+  --mint: #dcebe2;
+  --rose: #f8e1dc;
+  --on-tone: rgba(255, 255, 255, 0.5);
+  --on-tone-disc: rgba(255, 255, 255, 0.78);
+  --on-tone-open: rgba(255, 255, 255, 0.9);
+  --on-tone-faint: #5f5e64;
+  --on-tone-line: rgba(27, 27, 29, 0.1);
+  --am: #33601f;
+  --am-bg: #dfe8cb;
+  --am-mark: #6b9a45;
+  --sp1: #1f559c;
+  --sp1-bg: #d3dff5;
+  --sp1-mark: #4a86e0;
+  --sp2: #753087;
+  --sp2-bg: #ecdcf4;
+  --sp2-mark: #8f449f;
+  --sd: #0b5f59;
+  --sd-bg: #d3ebe7;
+  --sd-mark: #22988c;
+  --extra: #855000;
+  --extra-fill: #f3c668;
+  --extra-fill-ink: #2e1d00;
+  --wash-1: rgba(168, 146, 240, 0.13);
+  --wash-2: rgba(212, 143, 174, 0.1);
+  --glass: rgba(255, 255, 255, 0.58);
+  --glass-rim: rgba(255, 255, 255, 0.85);
+  --glass-edge: rgba(0, 0, 0, 0.07);
+  --glass-drop: 0 10px 30px -8px rgba(0, 0, 0, 0.22);
+  --pick: rgba(118, 118, 128, 0.2);
+  --knock: #ffffff;
+  --sheet: #f2f2f7;
+  --group: #ffffff;
+  --on-tile: #ffffff;
+  --cell-line: #c7c7cc;
+  --holiday: #ad3127;
+  --danger: #ad3127;
+  --danger-ink: #ffffff;
+  --warn: #7a5400;
+  --ok: #2f6a3b;
+  --part-base: #1c1c1e;
+  --part-allow: #77806a;
+  --part-extra: #c98216;
+  --trend: #5f7dc4;
+  --fill: rgba(118, 118, 128, 0.12);
+  --disc: #ffffff;
+  --seg: rgba(118, 118, 128, 0.12);
+  --seg-pill: #ffffff;
+  --switch-off: #9b9ba1;
+  --switch-on: #4f8a3c;
+  --shadow: 0 24px 60px -24px rgba(40, 34, 28, 0.35);
+  --shadow-float: 0 12px 32px -14px rgba(40, 34, 28, 0.32);
+  --shadow-bar:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 18px -8px rgba(0, 0, 0, 0.2);
+  --float: #ffffff;
+  --inset: #ffffff;
+  --inset-fill: rgba(118, 118, 128, 0.12);
+  --inset-line: rgba(60, 60, 67, 0.17);
+  --inset-faint: #68686d;
+}
+
+* {
+  box-sizing: border-box;
+}
+html,
+body {
+  margin: 0;
+  padding: 0;
+}
+/* No rubber-band at the ends of the page. It has to be set on the root:
+   on body it doesn't reach the page's own scrolling, so the whole app
+   (tab bar included) could still be dragged past its ends and spring back. */
+html {
+  overscroll-behavior: none;
+}
+body {
+  font-family: var(--type);
+  background: var(--bg);
+  color: var(--ink);
+  -webkit-font-smoothing: antialiased;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
+}
+
+button {
+  font-family: inherit;
+}
+input,
+select,
+button {
+  font-family: inherit;
+  color: inherit;
+}
+
+/* Figures: the body font with tabular digits (as Apple's apps set money
+   and times), so amounts line up and don't jitter while they count. */
+.mono {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+pre.mono {
+  font-family: inherit;
+}
+
+#root {
+  min-height: 100vh;
+}
+
+/* A wash of lilac and rose behind the cards, on every screen. It's painted
+   on the page and scrolls away with it. Two soft gradients rather than a
+   blurred shape, so it costs nothing to scroll. It has faded out by the
+   header, which stays the plain page colour (see .nsc-statusbar). */
+.nsc-wash {
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 auto;
+  height: 1000px;
+  max-height: 100%;
+  pointer-events: none;
+  background:
+    radial-gradient(
+      ellipse 300px 330px at calc(100% + 30px) 400px,
+      var(--wash-1),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 210px 190px at calc(100% + 20px) 260px,
+      var(--wash-2),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 290px 300px at -40px 690px,
+      var(--wash-1),
+      transparent
+    ),
+    radial-gradient(
+      ellipse 230px 210px at -30px 800px,
+      var(--wash-2),
+      transparent
+    );
+}
+
+/* The strip under the status bar and Dynamic Island. Since iOS 26, Safari
+   and Home Screen apps no longer take the status bar's colour from
+   theme-color: iOS looks for a fixed, full-width, opaque layer along the top
+   of the screen and paints the status bar to match it, and where it finds
+   none it lays a soft blur there instead, which smeared the header's logo
+   and title under the Dynamic Island. The sticky header doesn't reliably
+   count (it sits in the page's flow and fades in on launch), so this plain
+   fixed strip, the page's colour, is there for it from the first paint.
+   Reportedly iOS passes over anything 10px tall or less. Over the header
+   (z 30), under the tab bar, dialogs and the loading screen. */
+.nsc-statusbar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 35;
+  height: max(var(--safe-top), 11px);
+  background-color: var(--bg);
+  transition: background-color 0.18s ease;
+}
+
+/* Loading screen in index.html: an overlay above the app, drawn in depth.
+   The app icon floats in 3D, its layers (tile, ring, hands, dot) hanging
+   apart in front of the tile, and rocks slowly so they slide against each
+   other; the tile has a little thickness to it. The ring runs round as the
+   loading arc. When the app
+   has mounted, .is-ready turns the icon to face you (index.html takes it
+   over from wherever the rock has it), the layers click down onto the
+   tile, the arc closes into the ring and the hands wind to the hour. Then
+   index.html opens it into the app as iOS opens an app from its icon (see
+   reveal): .is-opening drops this screen behind the app, which grows out
+   of the icon in a rounded window (#nsc-app.is-revealing, .nsc-cover).
+   .is-leaving is the plain fade for reduced motion. See nscSplashDone. */
+.nsc-splash {
+  /* Where the icon sits. */
+  --mid: 46%;
+  position: fixed;
+  inset: 0;
+  z-index: 200;
+  overflow: hidden;
+  /* Solid, so iOS colours the status bar from it (see .nsc-statusbar). */
+  background-color: var(--bg);
+  transition:
+    opacity 0.35s ease,
+    visibility 0s linear 0.35s;
+}
+/* Behind the app (which paints its own background inside the window), so
+   the window opens over it. */
+.nsc-splash.is-opening {
+  z-index: -1;
+  pointer-events: none;
+}
+.nsc-splash.is-opening .nsc-scene {
+  visibility: hidden;
+}
+.nsc-splash.is-leaving {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+/* A soft glow behind the icon, breathing with the rock. */
+.nsc-glow {
+  position: absolute;
+  left: 50%;
+  top: var(--mid);
+  width: 0;
+  height: 0;
+}
+.nsc-glow i {
+  position: absolute;
+  left: -160px;
+  top: -160px;
+  width: 320px;
+  height: 320px;
+  border-radius: 50%;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--ink) 9%, transparent),
+    transparent
+  );
+  animation: nscBreathe 4.4s ease-in-out infinite;
+}
+@keyframes nscBreathe {
+  0%,
+  100% {
+    opacity: 0.55;
+    transform: scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The icon is one 3D object: .nsc-float bobs it, .nsc-obj rocks it. */
+.nsc-scene {
+  position: absolute;
+  left: 50%;
+  top: var(--mid);
+  width: 0;
+  height: 0;
+  perspective: 700px;
+}
+.nsc-float,
+.nsc-obj {
+  position: absolute;
+  transform-style: preserve-3d;
+}
+.nsc-float {
+  left: -56px;
+  top: -56px;
+  width: 112px;
+  height: 112px;
+  animation: nscBob 2.2s ease-in-out infinite alternate;
+}
+.nsc-obj {
+  inset: 0;
+  animation: nscRock 4.4s ease-in-out infinite;
+}
+@keyframes nscBob {
+  from {
+    transform: translateY(-7px);
+  }
+  to {
+    transform: translateY(3px);
+  }
+}
+@keyframes nscRock {
+  0%,
+  100% {
+    transform: rotateX(16deg) rotateY(-30deg) rotateZ(-2deg);
+  }
+  50% {
+    transform: rotateX(8deg) rotateY(30deg) rotateZ(2deg);
+  }
+}
+/* Its shadow on the floor, smaller and fainter while it bobs up. Light
+   on the dark theme, as the glow lights the floor there. */
+.nsc-floor {
+  position: absolute;
+  left: -50px;
+  top: 72px;
+  width: 100px;
+  height: 16px;
+  background: radial-gradient(
+    closest-side,
+    color-mix(in oklab, var(--ink) 16%, transparent),
+    transparent
+  );
+  animation: nscFloor 2.2s ease-in-out infinite alternate;
+  transition: opacity 0.4s ease;
+}
+.nsc-splash.is-ready .nsc-floor {
+  opacity: 0;
+}
+@keyframes nscFloor {
+  from {
+    transform: scale(0.78);
+  }
+  to {
+    transform: none;
+  }
+}
+.nsc-obj > * {
+  position: absolute;
+  inset: 0;
+}
+/* The tile: its face (icon-192.svg's rounded square, rx 42 of 192), with a
+   faint highlight and edge that catch the light as it turns, on five thin
+   slices that give it its edge. The highlight is painted on the face, not
+   a layer clipped to it (a clipped layer inside a 3D scene can render as a
+   dark stripe), and fades once the icon faces you, so the face matches the
+   flat copy the window opens from. */
+.nsc-side,
+.nsc-face {
+  border-radius: 24.5px;
+}
+.nsc-side {
+  background: #222226;
+  transform: translateZ(calc(var(--i) * -2.2px));
+}
+.nsc-side:first-child {
+  background: #121214;
+}
+.nsc-face {
+  background: #0b0b0c;
+}
+.nsc-face::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(
+    115deg,
+    transparent 35%,
+    rgba(255, 255, 255, 0.055) 50%,
+    transparent 65%
+  );
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.09);
+  transition: opacity 0.5s ease;
+}
+.nsc-splash.is-ready .nsc-face::before {
+  opacity: 0;
+}
+/* Ring, hands and dot, each hanging in front of the tile (--z). Ready,
+   they come down onto it without overshooting (a layer that swung past the
+   tile would vanish behind it), to just above it (--zr): flush with it,
+   iOS can't tell which to draw on top. */
+.nsc-layer {
+  transform: translateZ(var(--z));
+  transition: transform 0.65s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.nsc-layer svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.nsc-splash.is-ready .nsc-layer {
+  transform: translateZ(var(--zr));
+}
+/* The loading arc runs round on its own layer (a transform, so it keeps
+   going while the scripts compile). Ready, it grows until it closes into
+   the ring; once whole, its turning no longer shows. */
+.nsc-spin {
+  position: absolute;
+  inset: 0;
+  animation: nscTurn 1.1s linear infinite;
+}
+@keyframes nscTurn {
+  to {
+    transform: rotate(360deg);
+  }
+}
+.nsc-arc {
+  stroke-dasharray: 377;
+  stroke-dashoffset: 290;
+  transition: stroke-dashoffset 0.45s cubic-bezier(0.45, 0, 0.2, 1);
+}
+.nsc-splash.is-ready .nsc-arc {
+  stroke-dashoffset: 0;
+}
+/* The hands draw in as they wind round, then swing back and settle on
+   the hour like a clock spring let go. */
+.nsc-hands {
+  stroke-dasharray: 80;
+  stroke-dashoffset: 80;
+  transform-box: view-box;
+  transform-origin: 96px 96px;
+}
+.nsc-splash.is-ready .nsc-hands {
+  animation:
+    nscDraw 0.25s ease-out 0.1s forwards,
+    nscWind 0.6s var(--ease-snappy) 0.1s backwards;
+}
+@keyframes nscWind {
+  from {
+    transform: rotate(-300deg);
+  }
+  to {
+    transform: rotate(0deg);
+  }
+}
+/* The name, under the icon. */
+.nsc-splash-text {
+  position: absolute;
+  top: calc(var(--mid) + 100px);
+  left: 0;
+  right: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 0 24px;
+}
+.nsc-splash-title {
+  position: relative;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+}
+.nsc-splash-sub {
+  font-size: 13px;
+  color: var(--ink-faint);
+  transition: opacity 0.3s ease;
+}
+.nsc-splash.is-ready .nsc-splash-sub {
+  opacity: 0;
+}
+/* Reduced motion: the icon whole and still, facing you, with no rings;
+   it fades away when the app is ready. */
+@media (prefers-reduced-motion: reduce) {
+  .nsc-float,
+  .nsc-obj,
+  .nsc-spin,
+  .nsc-glow i {
+    animation: none;
+  }
+  .nsc-obj,
+  .nsc-layer {
+    transform: none;
+  }
+  .nsc-floor,
+  .nsc-side {
+    display: none;
+  }
+  .nsc-arc,
+  .nsc-hands {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* While the splash is up, screen entrances wait, so nothing plays hidden
+   under it. The window opens on the page as it is (.nsc-intro holds the
+   cards still: nscRise reads these variables, and changing them restarts
+   nothing), and the tab bar rises into place as the window lands. */
+.nsc-booting #root * {
+  animation-play-state: paused !important;
+}
+.nsc-intro {
+  --rise-from: 0px;
+  --rise-o: 1;
+  --dock-delay: 0.66s;
+}
+/* An ordinary open (not the first, nor the first after an update): the icon
+   stands still and whole, and clears straight onto the page. If loading
+   takes a while, the word under it comes in to say so. */
+.nsc-quick :is(.nsc-float, .nsc-obj, .nsc-spin, .nsc-glow i) {
+  animation: none;
+}
+.nsc-quick :is(.nsc-obj, .nsc-layer) {
+  transform: none;
+}
+.nsc-quick :is(.nsc-floor, .nsc-side) {
+  display: none;
+}
+.nsc-quick :is(.nsc-arc, .nsc-hands) {
+  stroke-dashoffset: 0;
+}
+.nsc-quick .nsc-splash-sub {
+  animation: nscFadeIn 0.3s ease 0.8s backwards;
+}
+.nsc-quick .nsc-splash {
+  transition:
+    opacity 0.26s ease,
+    visibility 0s linear 0.26s;
+}
+.nsc-quick .nsc-scene {
+  transition: scale var(--touch);
+}
+.nsc-quick .is-leaving .nsc-scene {
+  scale: 1.08;
+}
+.nsc-quick.nsc-intro :is(.nsc-dock, .nsc-add, .nsc-footer) {
+  animation: none;
+}
+/* The app while it opens out of the icon (index.html, reveal): it paints
+   its own background inside the window, and scales from its top left
+   corner (the window's maths assumes so). */
+#nsc-app.is-revealing {
+  position: relative;
+  background: var(--bg);
+  transform-origin: 0 0;
+}
+/* The icon's face, flat, filling the window as it starts to open; it
+   clears as the window grows, its clock first. Its opacity is only ever
+   set by that animation. */
+.nsc-cover {
+  position: absolute;
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b0b0c;
+  opacity: 0;
+  pointer-events: none;
+}
+.nsc-cover svg {
+  flex: none;
+}
+/* Dims the loading screen behind the opening window, as the Home Screen
+   dims behind an opening app. Its opacity is only ever set by reveal. */
+.nsc-dim {
+  position: absolute;
+  inset: 0;
+  background: #000;
+  opacity: 0;
+  pointer-events: none;
+}
+:root[data-theme="light"] .nsc-dim {
+  background: rgba(0, 0, 0, 0.16);
+}
+
+/* ----- surfaces -----
+   A card is white (or, .is-*, a pastel). On a pastel the tokens inside it
+   change with it: fields, tiles and round buttons go translucent white and
+   hairlines and faint text follow, so anything put on one just fits. */
+.nsc-card {
+  --disc: var(--fill);
+  background: var(--bg-1);
+  border-radius: var(--r-card);
+  padding: 20px;
+  margin-bottom: 12px;
+}
+.nsc-card.is-sage {
+  --tone: var(--sage);
+}
+.nsc-card.is-sky {
+  --tone: var(--sky);
+}
+.nsc-card.is-lav {
+  --tone: var(--lav);
+}
+.nsc-card.is-cream {
+  --tone: var(--cream);
+}
+.nsc-card.is-tone {
+  --bg-1: var(--tone);
+  --bg-2: var(--on-tone);
+  --fill: var(--on-tone);
+  --disc: var(--on-tone-disc);
+  --seg: var(--on-tone);
+  --ink-faint: var(--on-tone-faint);
+  --line-soft: var(--on-tone-line);
+  background: var(--tone);
+}
+/* A white panel set into a pastel card (the watch's calendar), back on the
+   plain tokens. */
+.nsc-inset {
+  --bg-1: var(--inset);
+  --fill: var(--inset-fill);
+  --disc: var(--inset-fill);
+  --line-soft: var(--inset-line);
+  --ink-faint: var(--inset-faint);
+  background: var(--inset);
+  border-radius: 22px;
+}
+
+/* Corners that ease into the edge, as Apple draws them, where the browser can
+   (iOS 27.3 on). That shape looks tighter than a plain corner of the same
+   size, so the sizes go up with it. */
+@supports (corner-shape: squircle) {
+  :root {
+    --r-card: 36px;
+    --r-tile: 25px;
+    --r-field: 20px;
+  }
+  .nsc-card,
+  .nsc-tile,
+  .nsc-panel,
+  .nsc-inset,
+  .nsc-group,
+  .nsc-field,
+  .nsc-up-week,
+  .nsc-up-list,
+  .nsc-disc:not(.is-round, .is-big),
+  .nsc-day,
+  [style*="--r-tile"] {
+    corner-shape: squircle;
+  }
+}
+
+/* ----- upcoming (upcoming.jsx) -----
+   The top of Home: the next seven days in one strip, then the next shifts as
+   one list. */
+.nsc-up {
+  margin-bottom: 14px;
+}
+.nsc-up-week {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  padding: 10px 6px 9px;
+  border-radius: var(--r-card);
+  background: var(--bg-1);
+}
+/* As wide as a day, so it slides a day at a time; the circle is what shows. */
+.nsc-up-ink {
+  position: absolute;
+  z-index: -1;
+  top: 10px;
+  left: 6px;
+  width: calc((100% - 42px) / 7);
+  height: 76px;
+}
+.nsc-up-ink::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.nsc-up-day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 0;
+  height: 76px;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  transition: var(--press);
+}
+.nsc-up-dow {
+  font-size: 12px;
+  line-height: 19px;
+  color: var(--ink-faint);
+}
+.nsc-up-num {
+  position: relative;
+  font-size: 20px;
+  line-height: 36px;
+  transition: color 0.15s ease;
+}
+.is-today > .nsc-up-num {
+  font-weight: 700;
+}
+.is-on > .nsc-up-num {
+  font-weight: 600;
+  color: var(--accent-ink);
+}
+/* A public holiday, as on the calendar. */
+.nsc-up-num > i {
+  position: absolute;
+  top: 8px;
+  right: -7px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--holiday);
+}
+.is-on > .nsc-up-num > i {
+  background: #e5695c;
+}
+.nsc-up-mark {
+  margin-top: 3px;
+  font-size: clamp(10px, 3.05vw, 12px);
+  font-weight: 600;
+  line-height: 1.2;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.nsc-up-mark.is-small {
+  font-size: clamp(9px, 2.7vw, 11px);
+  letter-spacing: -0.03em;
+}
+.nsc-up-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  margin: 12px 0 0;
+  padding: 4px 0;
+  border-radius: var(--r-card);
+  background: var(--bg-1);
+  overflow: hidden;
+  list-style: none;
+}
+.nsc-up-row {
+  position: relative;
+  animation: nscRise var(--calm) backwards;
+}
+/* The line between two rows starts where their words do. */
+.nsc-up-row + .nsc-up-row::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 62px;
+  right: 16px;
+  height: 1px;
+  background: var(--line-soft);
+}
+.nsc-up-row:nth-child(2) {
+  animation-delay: 0.03s;
+}
+.nsc-up-row:nth-child(3) {
+  animation-delay: 0.06s;
+}
+.nsc-up-row:nth-child(4) {
+  animation-delay: 0.09s;
+}
+.nsc-up-card {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 14px;
+  width: 100%;
+  min-width: 0;
+  margin: 0;
+  padding: 10px 34px 10px 16px;
+  border: none;
+  background: transparent;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+}
+/* A row's arrow. On the leading row it stays level with the first two lines,
+   and the line under them runs the full width. */
+.nsc-row-go {
+  position: absolute;
+  top: calc(50% - 7px);
+  right: 14px;
+  display: inline-flex;
+  color: var(--ink-faint);
+  opacity: 0.7;
+}
+.is-lead .nsc-row-go {
+  top: 24px;
+}
+.nsc-up-what {
+  flex: 1;
+  min-width: 0;
+}
+.nsc-up-when {
+  display: block;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 22px;
+}
+.nsc-up-sub {
+  display: block;
+  font-size: 15px;
+  letter-spacing: -0.012em;
+  line-height: 20px;
+  color: var(--ink-faint);
+}
+.nsc-up-row.is-away .nsc-up-when {
+  color: var(--ink-dim);
+}
+.nsc-up-tags {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 4px;
+  max-width: 46%;
+}
+.nsc-up-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex: 1 0 calc(100% + 18px);
+  margin-right: -18px;
+  padding-left: 46px;
+}
+.nsc-up-foot > .nsc-up-tags {
+  justify-content: flex-start;
+  max-width: none;
+}
+.nsc-up-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--ink-dim);
+  white-space: nowrap;
+}
+.nsc-up-tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--fill);
+  color: var(--ink-dim);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.nsc-up-tag.is-ink {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+.nsc-up-tag.is-extra {
+  background: var(--extra-fill);
+  color: var(--extra-fill-ink);
+}
+.nsc-up-tag.is-holiday {
+  background: var(--rose);
+  color: var(--holiday);
+}
+.nsc-up-tag.is-dot::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  margin-right: 6px;
+  border-radius: 50%;
+  background: var(--ink-faint);
+}
+/* A day off: nothing on it. Tap it to add a shift. */
+.nsc-up-open {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  width: 100%;
+  min-height: 52px;
+  margin: 0;
+  padding: 8px 16px 8px 23px;
+  border: none;
+  background: transparent;
+  color: var(--ink-dim);
+  font-size: 15px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+.nsc-up-week + .nsc-up-open {
+  margin-top: 12px;
+  border-radius: var(--r-card);
+  background: var(--bg-1);
+}
+.nsc-up-open > span:nth-of-type(1) {
+  flex: 1;
+  min-width: 0;
+}
+.nsc-up-open em {
+  font-style: normal;
+}
+/* A row in a list darkens under the finger; it doesn't shrink. */
+.nsc-up-card:not(:disabled):active,
+.nsc-up-open:not(:disabled):active {
+  scale: 1;
+  background: var(--fill);
+}
+
+/* A small phone (320px): a shift's tags get a row of their own. */
+@media (max-width: 359px) {
+  .nsc-up-foot {
+    padding-left: 0;
+  }
+  .nsc-up-foot > .nsc-up-tags {
+    flex-wrap: nowrap;
+  }
+  .nsc-up-card > .nsc-up-tags {
+    flex-basis: 100%;
+    max-width: none;
+    padding-left: 46px;
+    justify-content: flex-start;
+  }
+  .nsc-up-tag {
+    padding-inline: 8px;
+    font-size: 11.5px;
+  }
+  .nsc-up-left {
+    font-size: 13px;
+  }
+  .nsc-up-left > svg {
+    display: none;
+  }
+}
+
+/* The weekday names over a calendar, in an outlined capsule. */
+.nsc-cal-week {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  padding: 8px 0;
+  border-radius: 14px;
+  box-shadow: inset 0 0 0 1px var(--cell-line);
+  font-size: clamp(9.5px, 2.8vw, 11.5px);
+  font-weight: 500;
+  line-height: 1.2;
+  letter-spacing: 0.02em;
+  text-align: center;
+  text-transform: uppercase;
+  color: var(--ink-dim);
+}
+/* Figures in a row, each with its word (Counts in components.jsx). */
+.nsc-counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px clamp(7px, 2.5vw, 14px);
+  font-size: clamp(13px, 3.6vw, 15px);
+  letter-spacing: -0.012em;
+  line-height: 1.35;
+}
+.nsc-counts b {
+  font-weight: 700;
+  color: var(--ink);
+}
+/* The months a calendar covers, bold, with the year opposite. */
+.nsc-month {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 2px;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+.nsc-month > span {
+  font-size: 15px;
+  letter-spacing: -0.01em;
+}
+
+/* A screen's title: large and bold, up to two lines. */
+.nsc-title {
+  margin: 0;
+  padding: 10px 4px 18px;
+  font-size: clamp(28px, 8.6vw, 34px);
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+}
+/* The heading of a card. */
+.nsc-h {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.25;
+}
+
+/* The figures of a card as tiles, side by side: a mark or icon, the figure,
+   what it is. As a button it opens its lines below. */
+.nsc-tiles {
+  display: grid;
+  grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr));
+  gap: 6px;
+}
+.nsc-tile {
+  display: block;
+  min-width: 0;
+  margin: 0;
+  padding: 12px 11px 11px;
+  border: none;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.nsc-tile.is-cream {
+  background: var(--cream);
+  --ink-faint: var(--on-tone-faint);
+}
+.nsc-tile.is-rose {
+  background: var(--rose);
+  --ink-faint: var(--on-tone-faint);
+}
+button.nsc-tile {
+  cursor: pointer;
+  transition:
+    background-color 0.2s ease,
+    opacity 0.15s ease,
+    var(--press);
+}
+.nsc-tile[aria-expanded="true"] {
+  background: var(--on-tone-open);
+}
+.nsc-tile-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  height: 20px;
+}
+.nsc-tile-value {
+  display: block;
+  margin-top: 8px;
+  overflow: hidden;
+  font-size: clamp(12.5px, 4.05vw, 17px);
+  line-height: 1.25;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.nsc-tile-value .is-cents {
+  font-size: 0.68em;
+  color: var(--ink-faint);
+}
+.nsc-tile-label {
+  display: block;
+  margin-top: 2px;
+  overflow: hidden;
+  font-size: 13px;
+  color: var(--ink-dim);
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+/* Money is sized to its tile, so no figure is ever cut short: --n is the
+   length of the longest of them, and all of them take the size it needs.
+   Older phones without container units get a size that fits six figures. */
+.nsc-tiles.is-money .nsc-tile {
+  container-type: inline-size;
+}
+.nsc-tiles.is-money .nsc-tile-value {
+  font-size: 3.5vw;
+  line-height: 22px;
+}
+@supports (width: 1cqi) {
+  .nsc-tiles.is-money .nsc-tile-value {
+    font-size: min(18px, calc(100cqi / (var(--n, 11) * 0.55)));
+  }
+}
+/* Cents leave no room for the rest on a small phone. The exact amount is
+   in the lines the tile opens. */
+@media (max-width: 374px) {
+  .nsc-tiles .nsc-tile {
+    padding-inline: 9px 7px;
+  }
+  .nsc-tiles.is-money .nsc-tile-label {
+    font-size: 11.5px;
+    letter-spacing: -0.02em;
+  }
+  .nsc-tools svg {
+    display: none;
+  }
+  .nsc-tiles.is-money .is-cents {
+    display: none;
+  }
+  @supports (width: 1cqi) {
+    .nsc-tiles.is-money .nsc-tile-value {
+      font-size: min(16px, calc(100cqi / ((var(--n, 11) - 3) * 0.6)));
+    }
+  }
+}
+/* What a tile (or the row under the tiles) opens. */
+.nsc-panel {
+  margin-top: 6px;
+  padding: 14px 16px 10px;
+  border-radius: var(--r-tile);
+  background: var(--fill);
+}
+
+/* The icon that leads a row, on a small square tile. */
+.nsc-disc {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
+  background: var(--fill);
+  color: var(--ink);
+}
+.nsc-disc > svg {
+  width: 20px;
+  height: 20px;
+}
+/* Filled with a shift's colour (its color), with the icon cut out of it. */
+.nsc-disc.is-solid {
+  background: currentColor;
+}
+.nsc-disc.is-solid > svg {
+  width: 21px;
+  height: 21px;
+  color: var(--on-tile);
+  stroke-width: 2;
+}
+/* A person's initials, or the picture of an empty screen: round. */
+.nsc-disc.is-round {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.nsc-disc.is-big {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+.nsc-disc.is-big > svg {
+  width: 28px;
+  height: 28px;
+}
+.nsc-disc.is-lav {
+  background: var(--lav);
+}
+.nsc-disc.is-sky {
+  background: var(--sky);
+}
+/* Back and forward as one control (StepPair in components.jsx). */
+.nsc-pair {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--disc);
+}
+.nsc-pair > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 22px 0 0 22px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nsc-pair > button + button {
+  border-radius: 0 22px 22px 0;
+  box-shadow: -1px 0 0 var(--line-soft);
+}
+.nsc-pair > button:disabled {
+  color: color-mix(in srgb, var(--ink) 30%, transparent);
+  cursor: default;
+}
+.nsc-pair > button:not(:disabled):active {
+  scale: 1;
+  background: var(--fill);
+}
+/* The arrow at the end of a row, in a small disc of its own. */
+.nsc-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--fill);
+  color: var(--ink);
+}
+/* A short status in a round-ended label. */
+.nsc-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 11px;
+  border-radius: 999px;
+  background: var(--mint);
+  color: var(--ok);
+  font-size: 13px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.nsc-pill.is-down {
+  background: var(--rose);
+  color: var(--holiday);
+}
+.nsc-pill.is-flat {
+  background: var(--fill);
+  color: var(--ink-dim);
+}
+/* A dot before a label. */
+.nsc-dot::before {
+  content: "";
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 8px;
+  border-radius: 50%;
+  background: var(--am-mark);
+  vertical-align: 0.06em;
+}
+.nsc-card.is-sky .nsc-dot::before {
+  background: var(--sp1-mark);
+}
+.nsc-card.is-lav .nsc-dot::before {
+  background: var(--sp2-mark);
+}
+
+/* Text fields and pickers. */
+.nsc-field {
+  width: 100%;
+  min-height: 48px;
+  padding: 11px 15px;
+  border: 1.5px solid transparent;
+  border-radius: var(--r-field);
+  background: var(--fill);
+  color: var(--ink);
+  font-size: 16px;
+}
+.nsc-field::placeholder {
+  color: var(--ink-faint);
+  opacity: 1;
+}
+.nsc-field.is-bad {
+  border-color: var(--warn);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* Small section label: sentence case, sans, muted. Replaces the old
+   uppercase monospace eyebrows so text is calmer to scan. */
+.label {
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-dim);
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible,
+button:focus-visible {
+  outline: 2px solid color-mix(in oklab, var(--accent) 70%, transparent);
+  outline-offset: 2px;
+}
+
+/* ----- shared motion: modal enter/exit, backdrop fade, toast ----- */
+@keyframes nscFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+@keyframes nscFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+/* A sheet slides up from below the screen edge and settles with a small
+   bounce; its opacity has its own quick fade (the spring would overshoot it). */
+@keyframes nscCenterIn {
+  from {
+    transform: translateY(8px) scale(0.97);
+    opacity: 0;
+  }
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes nscCenterOut {
+  from {
+    transform: scale(1);
+    opacity: 1;
+  }
+  to {
+    transform: scale(0.96);
+    opacity: 0;
+  }
+}
+@keyframes nscToastIn {
+  from {
+    transform: translateY(12px);
+    opacity: 0;
+  }
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
+/* Modals: a dimmed backdrop (no blur: re-blurring the whole screen on
+   every frame of the fade made sheets stutter on mid-range phones) and one
+   card style. Centred dialogs scroll inside when tall. */
+.nsc-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  /* The backdrop runs under the status bar and home indicator
+     (viewport-fit=cover), so keep the dialog clear of both. */
+  padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
+  animation: nscFadeIn 0.18s ease-out;
+}
+/* A sheet stands clear of the screen's edges, except one that fills it. */
+.nsc-backdrop.is-bottom {
+  align-items: flex-end;
+  padding: 0 8px 8px;
+}
+.nsc-backdrop.is-bottom.is-full {
+  padding: 0;
+}
+/* A sheet moves itself (useSheet in components.jsx), and the dimmed page
+   behind it follows its height, on a layer of its own: fading the backdrop
+   would fade the sheet with it. */
+.nsc-backdrop.is-bottom,
+.nsc-backdrop.is-bottom.is-closing {
+  background: none;
+  animation: none;
+}
+.nsc-scrim {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+.nsc-modal {
+  --modal-pad: 20px;
+  width: 100%;
+  --disc: var(--fill);
+  background: var(--bg-1);
+  border-radius: var(--r-card);
+  padding: var(--modal-pad);
+  outline: none;
+  box-shadow: var(--shadow);
+}
+.nsc-center {
+  max-height: calc(100vh - 32px - var(--safe-top) - var(--safe-bottom));
+  max-height: calc(100dvh - 32px - var(--safe-top) - var(--safe-bottom));
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.nsc-backdrop.is-closing {
+  animation: nscFadeOut 0.18s ease-in forwards;
+}
+/* The handle, and the title under it, stay at the top while a sheet
+   scrolls, so closing it (or pulling it down by them) is always in reach. */
+.nsc-grabber {
+  /* A sticky offset counts from inside the sheet's own padding. */
+  position: sticky;
+  top: -12px;
+  z-index: 4;
+  display: block;
+  width: 36px;
+  height: 5px;
+  border-radius: 3px;
+  margin: -12px auto 7px;
+  background: rgba(120, 120, 128, 0.45);
+  pointer-events: none;
+}
+.nsc-modal-head {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+/* Close on the left, the name in the middle, and as much room opposite. */
+.nsc-sheet .nsc-modal-head {
+  position: sticky;
+  top: -20px;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: start;
+  margin: -20px calc(-1 * var(--modal-pad)) 8px;
+  padding: 24px var(--modal-pad) 8px;
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  background: var(--bg-1);
+  /* What scrolls under it fades out rather than being cut. */
+  box-shadow: 0 4px 6px -1px var(--bg-1);
+  text-align: center;
+}
+.nsc-sheet-title {
+  margin-top: 11px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 22px;
+}
+.nsc-sheet-title.has-more {
+  margin-top: 2px;
+}
+.nsc-sheet-title ~ div {
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Every sheet sits over the tab bar and scrolls inside when it's tall. Its
+   ground is grey, so the rows and fields on it read as groups. */
+.nsc-modal.nsc-sheet {
+  /* Above its scrim. */
+  position: relative;
+  --bg-1: var(--sheet);
+  --fill: var(--group);
+  --disc: var(--group);
+  --seg: rgba(118, 118, 128, 0.16);
+  --sheet-r: 36px;
+  --sheet-foot: max(var(--modal-pad), calc(var(--safe-bottom) - 12px));
+  border-radius: var(--sheet-r);
+  padding-top: 20px;
+  padding-bottom: var(--sheet-foot);
+  /* --keyboard: how much of the screen the on-screen keyboard covers
+     (useSheet). The sheet stands on it, and is shorter by as much. */
+  --sheet-max: calc(100vh - 32px - var(--safe-top) - var(--keyboard, 0px));
+  max-height: var(--sheet-max);
+  margin-bottom: var(--keyboard, 0px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+/* Asked for, not just written second: a browser without dvh (before Safari
+   15.4) would keep it in the variable and then drop the sheet's height limit. */
+@supports (height: 100dvh) {
+  .nsc-modal.nsc-sheet {
+    --sheet-max: calc(100dvh - 32px - var(--safe-top) - var(--keyboard, 0px));
+  }
+}
+/* Rows that belong together, on a card of their own. */
+.nsc-group {
+  --fill: var(--inset-fill);
+  --disc: var(--inset-fill);
+  padding: 0 16px;
+  border-radius: var(--r-card);
+  background: var(--group);
+}
+.nsc-group + .nsc-group {
+  margin-top: 12px;
+}
+.nsc-group > :last-child {
+  border-bottom: none !important;
+}
+/* One that fills the screen runs to its bottom edge, clear of the home
+   indicator. */
+.nsc-modal.nsc-sheet.is-tall {
+  --sheet-foot: calc(var(--modal-pad) + var(--safe-bottom));
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  /* The sheet's own colour carries on under it, so there's no gap at the
+     bottom of the screen while it gives a little on the way up. */
+  box-shadow:
+    0 60px 0 var(--bg-1),
+    var(--shadow);
+  height: min(var(--sheet-max), 780px);
+  display: flex;
+  flex-direction: column;
+}
+.is-tall > * {
+  flex-shrink: 0;
+}
+/* At the foot of the sheet even when there's little above them. */
+.is-tall > .nsc-sheet-actions {
+  margin-top: auto;
+}
+.nsc-modal.nsc-sheet.has-keyboard {
+  --sheet-foot: var(--modal-pad);
+}
+/* A dialog's buttons, pinned to its foot while the rows above scroll under
+   them (the day editor with every shift open, or the pay slip check, is
+   taller than a phone). It bleeds to the dialog's edges (its padding,
+   --modal-pad), and the rows fade out as they pass beneath. */
+.nsc-sheet-actions {
+  position: sticky;
+  bottom: calc(-1 * var(--sheet-foot, var(--modal-pad, 16px)));
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 14px calc(-1 * var(--modal-pad, 16px))
+    calc(-1 * var(--sheet-foot, var(--modal-pad, 16px)));
+  padding: 12px var(--modal-pad, 16px) var(--sheet-foot, var(--modal-pad, 16px));
+  border-radius: 0 0 var(--sheet-r, 0) var(--sheet-r, 0);
+  background: var(--bg-1);
+  box-shadow: 0 -4px 6px -1px var(--bg-1);
+}
+.is-tall > .nsc-sheet-actions {
+  border-radius: 0;
+}
+@media (max-width: 359px) {
+  .nsc-backdrop.is-bottom:not(.is-full) {
+    padding: 0 4px 4px;
+  }
+  .nsc-sheet-actions {
+    gap: 6px;
+  }
+}
+/* Stepping to another day in the editor: its rows slide in from the side
+   the day came from. */
+.nsc-day-swap.from-next {
+  animation: nscSwapNext var(--calm) backwards;
+}
+.nsc-day-swap.from-prev {
+  animation: nscSwapPrev var(--calm) backwards;
+}
+@keyframes nscSwapNext {
+  from {
+    transform: translateX(14px);
+    opacity: 0;
+  }
+}
+@keyframes nscSwapPrev {
+  from {
+    transform: translateX(-14px);
+    opacity: 0;
+  }
+}
+.nsc-modal.nsc-center {
+  animation: nscCenterIn var(--glide);
+}
+.nsc-modal.nsc-center.is-closing {
+  animation: nscCenterOut 0.16s ease-in forwards;
+}
+.nsc-toast {
+  animation: nscToastIn var(--touch);
+}
+.nsc-toast.is-leaving {
+  animation: nscToastOut 0.2s ease-in forwards;
+}
+@keyframes nscToastOut {
+  to {
+    transform: translateY(8px) scale(0.96);
+    opacity: 0;
+  }
+}
+/* The floating total: a strip of the same glass above the tabs. It fades by
+   itself and not with what holds it, or the glass would lose the page behind
+   it until the fade was over. */
+.total-chip-slot {
+  padding-bottom: 8px;
+  transition:
+    transform var(--calm),
+    padding var(--calm);
+}
+/* Down beside the circle the tabs are in, level with its middle. */
+.is-tucked > .total-chip-slot {
+  transform: translateY(62px);
+  padding-left: calc(var(--dock-h) + 8px);
+}
+.total-chip {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 46px;
+  padding: 6px 18px;
+  border: none;
+  border-radius: 999px;
+  color: var(--ink);
+  font-family: inherit;
+  white-space: nowrap;
+  cursor: pointer;
+  pointer-events: auto;
+  transition:
+    opacity 0.24s ease,
+    transform var(--calm);
+}
+.total-chip-name {
+  font-size: 13px;
+  color: var(--ink-dim);
+}
+.total-chip-sum {
+  margin-left: auto;
+  font-family: var(--round);
+  font-size: 17px;
+  font-weight: 700;
+}
+.total-chip-go {
+  display: inline-flex;
+  margin-left: -2px;
+  color: var(--ink-faint);
+}
+.is-hidden > .total-chip {
+  opacity: 0;
+  transform: translateY(12px) scale(0.96);
+  visibility: hidden;
+  transition:
+    opacity 0.18s ease,
+    transform 0.2s ease-in,
+    visibility 0s linear 0.2s;
+}
+@media (max-width: 359px) {
+  .total-chip {
+    gap: 7px;
+    padding-inline: 14px;
+  }
+}
+/* A dialog covers the page, so the floating total steps aside rather than
+   peeking out between a bottom sheet and the tab bar. */
+:root:has(.nsc-backdrop) .total-chip {
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.18s ease,
+    visibility 0s linear 0.18s;
+}
+/* Toasts sit above the tab bar, and above the floating total when it's up. */
+.nsc-toast-wrap {
+  bottom: calc(var(--dock-h) + var(--dock-gap) + 12px);
+  transition: bottom var(--calm);
+}
+:root:has(.total-chip-slot:not(.is-hidden)):not(:has(.nsc-backdrop))
+  .nsc-toast-wrap {
+  bottom: calc(var(--dock-h) + var(--dock-gap) + 68px);
+}
+
+/* With the tabs tucked away the total is down beside them. */
+:root:has(.nsc-tabbar.is-tucked > .total-chip-slot) .nsc-toast-wrap {
+  bottom: calc(var(--dock-h) + var(--dock-gap) + 12px);
+}
+
+/* ----- motion -----
+   Entrances use fill-mode "backwards" (never "both"): a transform left on a
+   screen after it lands would turn it into the containing block for the
+   fixed-position sheets opened inside it. */
+/* .nsc-intro turns it off (no distance, no fade) while the app opens. */
+@keyframes nscRise {
+  from {
+    transform: translateY(var(--rise-from, 8px));
+    opacity: var(--rise-o, 0);
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+@keyframes nscPopIn {
+  0% {
+    transform: scale(0.9);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+@keyframes nscCheckPop {
+  from {
+    transform: scale(0.7);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+@keyframes nscDraw {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+/* Screens: each card fades up into place, a beat after the one above it. */
+.nsc-view > :not(.nsc-backdrop) {
+  animation: nscRise var(--calm) backwards;
+}
+.nsc-view > :nth-child(2) {
+  animation-delay: var(--rise-step, 0.03s);
+}
+.nsc-view > :nth-child(3) {
+  animation-delay: calc(var(--rise-step, 0.03s) * 2);
+}
+.nsc-view > :nth-child(n + 4) {
+  animation-delay: calc(var(--rise-step, 0.03s) * 3);
+}
+/* Two-column screens: the cards (or columns) rise, not the wrapper around
+   them. */
+.nsc-view > .nsc-split {
+  animation: none;
+}
+.nsc-split > * {
+  animation: nscRise var(--calm) backwards;
+}
+.nsc-split > :nth-child(2) {
+  animation-delay: var(--rise-step, 0.03s);
+}
+.nsc-split > :nth-child(n + 3) {
+  animation-delay: calc(var(--rise-step, 0.03s) * 2);
+}
+
+/* App chrome. The header has no entrance of its own: it only appears at
+   launch, where the window opening out of the icon brings it in. The tab
+   bar slides up into place; the footer settles in after the cards. The
+   header is solid, not frosted glass: it runs up under the status bar and
+   Dynamic Island, and a backdrop blur there smeared whatever scrolled
+   beneath it (the status bar itself takes its colour from
+   .nsc-statusbar). Its hairline only shows once the page has scrolled. */
+.nsc-header {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  background: var(--bg);
+  transition:
+    background-color 0.18s ease,
+    margin-bottom var(--calm);
+}
+/* What scrolls under it fades out rather than meeting a line. */
+.nsc-header::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 18px;
+  background: linear-gradient(
+    var(--bg),
+    color-mix(in srgb, var(--bg) 0%, transparent)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.nsc-header.is-scrolled::after {
+  opacity: 1;
+}
+/* Scrolled, it draws in by 10px. The margin gives the page back what the
+   header gives up, so nothing under it moves. */
+.nsc-header.is-small {
+  margin-bottom: 10px;
+}
+.nsc-header-row {
+  --pad: 8px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: calc(max(var(--safe-top), 3px) + var(--pad)) 16px var(--pad);
+  transition: padding var(--calm);
+}
+.is-small > .nsc-header-row {
+  --pad: 3px;
+}
+/* The screen's name, and the small one that takes its place. */
+.nsc-header-title {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  min-width: 0;
+  margin: 0 0 0 4px;
+  letter-spacing: -0.022em;
+  white-space: nowrap;
+}
+.nsc-header-title > span {
+  grid-area: 1 / 1;
+  transform-origin: 0 50%;
+  transition:
+    transform var(--calm),
+    opacity 0.16s ease;
+}
+.nsc-header-title > :first-child {
+  font-size: clamp(27px, 8.65vw, 34px);
+  font-weight: 700;
+  line-height: 41px;
+}
+.nsc-header-title > :nth-child(2) {
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(60%);
+}
+.is-small .nsc-header-title > :first-child {
+  opacity: 0;
+  transform: scale(0.6) translateY(-20%);
+}
+.is-small .nsc-header-title > :nth-child(2) {
+  opacity: 1;
+  transform: none;
+}
+/* Its buttons: round, and side by side in one capsule. */
+.nsc-bar-group {
+  display: flex;
+  flex-shrink: 0;
+  border-radius: 22px;
+  background: var(--bg-1);
+  box-shadow: var(--shadow-bar);
+}
+.nsc-bar-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+/* Signed in, Home has a third button: the name gives it room. */
+.is-busy .nsc-header-title > :first-child {
+  font-size: clamp(20px, 7vw, 34px);
+}
+/* Home's parts as tabs (HomeTabs in app.jsx), on a phone: they take the place
+   of the screen's name and its calendar button, and the header keeps its
+   height, with a line along its foot for the open tab to sit on. */
+.nsc-parts {
+  display: none;
+}
+@media (max-width: 743px) {
+  .has-parts,
+  .has-parts.is-small {
+    margin-bottom: 8px;
+    border-bottom: 1px solid var(--line-soft);
+  }
+  .has-parts::after,
+  .has-parts .is-calendar {
+    display: none;
+  }
+  .has-parts > .nsc-header-row {
+    --pad: 0px;
+    justify-content: space-between;
+  }
+  .has-parts .nsc-bar-group {
+    margin-left: auto;
+  }
+  /* Still the page's heading to a screen reader. */
+  .has-parts .nsc-header-title {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .nsc-parts {
+    position: relative;
+    display: flex;
+    gap: clamp(9px, 4.2vw, 20px);
+    margin-left: 2px;
+  }
+  .nsc-parts > button {
+    position: relative;
+    height: 54px;
+    padding: 0;
+    border: none;
+    background: none;
+    color: var(--ink-faint);
+    font: inherit;
+    font-size: clamp(14.5px, 4.35vw, 18px);
+    font-weight: 600;
+    letter-spacing: -0.022em;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      color 0.18s ease,
+      var(--press);
+  }
+  /* A short name is as easy to hit as a long one. */
+  .nsc-parts > button::before {
+    content: "";
+    position: absolute;
+    inset: 0 -8px;
+  }
+  .nsc-parts > [aria-current] {
+    color: var(--ink);
+  }
+  .nsc-parts-line {
+    position: absolute;
+    left: 0;
+    bottom: -1px;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--accent);
+    transition:
+      transform var(--touch),
+      width var(--touch);
+  }
+}
+/* Signed in, and a narrow phone: the buttons give the tabs room. */
+@media (max-width: 374px) {
+  .has-parts.is-busy .nsc-bar-btn {
+    width: 40px;
+  }
+  .has-parts.is-busy .nsc-parts > button {
+    font-size: 14px;
+  }
+}
+/* A row that pulls left to delete (SwipeRow). */
+.nsc-swipe-row {
+  position: relative;
+  overflow: hidden;
+  touch-action: pan-y;
+}
+.nsc-swipe-face {
+  position: relative;
+  background: var(--bg-1);
+}
+.nsc-swipe-del {
+  position: absolute;
+  inset: 8px 0 8px auto;
+  width: 84px;
+  padding: 0;
+  border: none;
+  border-radius: 18px;
+  background: var(--danger);
+  color: var(--danger-ink);
+  font-size: 15px;
+  font-weight: 500;
+  cursor: pointer;
+  visibility: hidden;
+}
+/* Past half way: letting go deletes. */
+.nsc-swipe-del.is-far {
+  font-weight: 600;
+  box-shadow: inset 0 0 0 99px color-mix(in srgb, var(--ink) 12%, transparent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .nsc-touch-only {
+    display: none;
+  }
+}
+/* A button at work (Waiting). */
+.nsc-wait {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid color-mix(in srgb, currentColor 30%, transparent);
+  border-top-color: currentColor;
+  animation: nscTurn 0.8s linear infinite;
+}
+/* The tab bar is fixed to the bottom on its own compositing layer, so iOS
+   doesn't repaint it a frame behind the page (it judders or drifts during
+   momentum scrolling, worst on an iPad's large screen). */
+.nsc-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 40;
+  /* As wide as the screen allows, up to 400px. */
+  padding: 0 max(20px, calc(50% - 200px)) var(--dock-gap);
+  pointer-events: none;
+  transform: translateZ(0);
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  transition:
+    transform var(--calm),
+    opacity 0.2s ease,
+    visibility 0s;
+}
+.nsc-tabbar.is-away {
+  transform: translateY(110%);
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    transform 0.2s ease-in,
+    opacity 0.2s ease,
+    visibility 0s linear 0.2s;
+}
+/* The page shows through the bar, and fades out under it. */
+.nsc-tabbar::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--dock-h) + var(--dock-gap));
+  background: linear-gradient(
+    to top,
+    var(--bg) calc(var(--dock-gap) - 6px),
+    color-mix(in srgb, var(--bg) 0%, transparent)
+  );
+}
+/* The glass, on the tab bar and the floating total. Values written out, not
+   in a variable: older Safari ignores one in -webkit-backdrop-filter. */
+.nsc-dock,
+.total-chip {
+  background: var(--glass);
+  -webkit-backdrop-filter: blur(16px) saturate(190%);
+  backdrop-filter: blur(16px) saturate(190%);
+  box-shadow:
+    inset 0 0 0 0.5px var(--glass-rim),
+    inset 0 1px 1px -0.5px var(--glass-rim),
+    inset 0 -1px 1px -0.5px var(--glass-rim),
+    0 0 0 0.5px var(--glass-edge),
+    var(--glass-drop);
+}
+@supports not (
+  (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))
+) {
+  .nsc-dock,
+  .total-chip {
+    background: var(--float);
+  }
+}
+/* Solid instead: asked for in Settings, Theme, or by the phone. Safari can't
+   tell a page that Reduce Transparency is on, hence the setting. */
+:root[data-bars="solid"] :is(.nsc-dock, .total-chip) {
+  background: var(--float);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+@media (prefers-contrast: more), (prefers-reduced-transparency: reduce) {
+  .nsc-dock,
+  .total-chip {
+    background: var(--float);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+}
+/* A capsule floating clear of the edges. A soft highlight slides to the open
+   tab, whose icon is filled in. */
+.nsc-dock {
+  pointer-events: auto;
+  height: var(--dock-h);
+  margin-right: 0;
+  padding: 4px;
+  border-radius: 999px;
+  overflow: hidden;
+  /* From the right-hand side in, so what's left stays at the left. */
+  transition: margin-right var(--calm);
+  animation: nscDockIn var(--calm) var(--dock-delay, 0.18s) backwards;
+}
+.nsc-dock > [role="tablist"] {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  height: 100%;
+  transition: grid-template-columns var(--calm);
+}
+.nsc-dock-pill {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(100% / 3);
+  border-radius: 999px;
+  background: var(--pick);
+  transition: opacity 0.2s ease;
+}
+.nsc-tab {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  min-width: 0;
+  padding: 0 6px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 1.25;
+  cursor: pointer;
+  transition: var(--press);
+}
+.nsc-tab > svg {
+  flex-shrink: 0;
+  width: 25px;
+  height: 25px;
+  transition: transform var(--calm);
+}
+.nsc-tab > span {
+  transition: opacity 0.15s ease;
+}
+/* Tucked away (Taskbar in app.jsx): one circle, with the open tab's icon in
+   the middle of it. */
+.is-tucked > .nsc-dock {
+  margin-right: calc(100% - var(--dock-h));
+}
+.is-tucked [role="tablist"] {
+  grid-template-columns: 1fr 0fr 0fr;
+}
+.is-tucked .nsc-tab > svg {
+  transform: translateY(8px);
+}
+.is-tucked .nsc-tab > span {
+  opacity: 0;
+}
+.nsc-tab[aria-selected="false"] {
+  overflow: hidden;
+  transition:
+    opacity 0.15s ease,
+    var(--press);
+}
+.is-tucked .nsc-tab[aria-selected="false"] {
+  padding: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease,
+    visibility 0s linear 0.15s;
+}
+/* + beside the tabs, as tall as they are. The tabs, and the total once it's
+   down there too, give it room. */
+.nsc-add {
+  position: absolute;
+  right: max(20px, calc(50% - 200px));
+  bottom: var(--dock-gap);
+  display: grid;
+  place-items: center;
+  width: var(--dock-h);
+  height: var(--dock-h);
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: var(--accent);
+  color: var(--accent-ink);
+  box-shadow: var(--glass-drop);
+  cursor: pointer;
+  pointer-events: auto;
+  animation: nscDockIn var(--calm) var(--dock-delay, 0.18s) backwards;
+  transition:
+    opacity 0.18s ease,
+    transform var(--touch),
+    var(--press);
+}
+.nsc-add > svg {
+  stroke-width: 2;
+}
+.nsc-tabbar:not(.has-add) > .nsc-add {
+  opacity: 0;
+  transform: scale(0.5);
+  visibility: hidden;
+  transition:
+    opacity 0.16s ease,
+    transform 0.16s ease-in,
+    visibility 0s linear 0.16s;
+}
+.has-add:not(.is-tucked) > .nsc-dock {
+  margin-right: calc(var(--dock-h) + 8px);
+}
+.has-add.is-tucked > .total-chip-slot {
+  padding-right: calc(var(--dock-h) + 8px);
+}
+/* On a narrow phone the total goes without its arrow there, then its name. */
+@media (max-width: 392px) {
+  .has-add.is-tucked .total-chip-go {
+    display: none;
+  }
+}
+@media (max-width: 374px) {
+  .has-add.is-tucked .total-chip-name {
+    display: none;
+  }
+  .has-add.is-tucked .total-chip-sum {
+    margin-inline: auto;
+  }
+}
+.nsc-footer {
+  animation: nscFadeIn 0.5s ease-out 0.3s backwards;
+}
+@keyframes nscDockIn {
+  from {
+    transform: translateY(100px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+
+/* ----- setting up (onboarding.jsx) -----
+   A page of its own, as tall as the screen: the way back and how far along
+   at the top, one question, and the button that answers it at the foot, by
+   the thumb. */
+.nsc-ob {
+  display: flex;
+  flex-direction: column;
+  max-width: 520px;
+  min-height: 100vh;
+  margin: 0 auto;
+}
+@supports (height: 100dvh) {
+  .nsc-ob {
+    min-height: 100dvh;
+  }
+}
+.nsc-ob-bar {
+  position: sticky;
+  top: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 44px;
+  padding: calc(max(var(--safe-top), 11px) + 4px) 16px 4px;
+  background: var(--bg);
+}
+/* What scrolls under it fades out, as under the header. */
+.nsc-ob-bar::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 12px;
+  background: linear-gradient(
+    var(--bg),
+    color-mix(in srgb, var(--bg) 0%, transparent)
+  );
+  pointer-events: none;
+}
+.nsc-ob-back,
+.nsc-ob-leave {
+  flex-shrink: 0;
+  height: 44px;
+  border: none;
+  border-radius: 22px;
+  background: var(--bg-1);
+  box-shadow: var(--shadow-bar);
+  color: var(--ink);
+  cursor: pointer;
+}
+.nsc-ob-back {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  padding: 0;
+}
+.nsc-ob-leave {
+  margin-left: auto;
+  padding: 0 17px;
+  font-size: 15px;
+  font-weight: 500;
+}
+/* How far along: one line a question. */
+.nsc-ob-dots {
+  display: flex;
+  flex: 1;
+  gap: 5px;
+  max-width: 200px;
+  margin: 0 auto;
+}
+.nsc-ob-dots > i {
+  flex: 1;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--fill);
+  transition: background-color 0.25s ease;
+}
+.nsc-ob-dots > .is-done {
+  background: var(--accent);
+}
+.nsc-ob-main {
+  flex: 1;
+  padding: 8px 16px 28px;
+}
+.nsc-ob-main.from-next {
+  animation: nscSwapNext var(--calm) backwards;
+}
+.nsc-ob-main.from-prev {
+  animation: nscSwapPrev var(--calm) backwards;
+}
+.nsc-ob-head {
+  padding: 0 4px 20px;
+}
+.nsc-ob-head > .nsc-title {
+  padding: 8px 0 0;
+}
+.nsc-ob-head > p {
+  margin: 10px 0 0;
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--ink-dim);
+}
+/* The heading takes the focus so a screen reader starts there. */
+.nsc-ob .nsc-title:focus {
+  outline: none;
+}
+.nsc-ob .nsc-group {
+  background: var(--bg-1);
+}
+.nsc-ob-label {
+  margin: 22px 16px 8px;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-dim);
+}
+.nsc-ob-note {
+  margin: 16px 4px 0;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-faint);
+}
+/* A row in one of its lists: an answer, or something to read or change. */
+.nsc-ob-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 11px 0;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  background: none;
+  color: var(--ink);
+  text-align: left;
+}
+button.nsc-ob-row {
+  cursor: pointer;
+}
+/* It darkens from edge to edge under the finger; it doesn't shrink. */
+button.nsc-ob-row:not(:disabled):active {
+  scale: 1;
+  background: var(--fill);
+  box-shadow:
+    -16px 0 0 var(--fill),
+    16px 0 0 var(--fill);
+}
+.nsc-sheet .nsc-group,
+.nsc-ob .nsc-group {
+  overflow: hidden;
+}
+.nsc-ob-words {
+  flex: 1;
+  min-width: 0;
+}
+.nsc-ob-words > b {
+  display: block;
+  font-size: 16px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+}
+.nsc-ob-words > span {
+  display: block;
+  margin-top: 2px;
+  font-size: 14px;
+  line-height: 1.4;
+  color: var(--ink-dim);
+}
+.nsc-ob-tick {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border: 1.5px solid var(--ring);
+  border-radius: 50%;
+}
+.nsc-ob-tick.is-on {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-ink);
+  animation: nscCheckPop var(--lift);
+}
+.nsc-ob-tick > svg {
+  width: 13px;
+  height: 13px;
+}
+/* The welcome: the icon, what the app is for, and three things it does. */
+.nsc-ob-hello {
+  padding: clamp(20px, 7vh, 64px) 4px 0;
+}
+.nsc-ob-hello > img {
+  display: block;
+  border-radius: 18px;
+}
+.nsc-ob-hello > .nsc-title {
+  padding: 22px 0 0;
+  font-size: clamp(33px, 10.2vw, 42px);
+  line-height: 1.06;
+}
+.nsc-ob-points {
+  display: grid;
+  gap: 20px;
+  margin-top: 30px;
+  padding: 0 4px;
+}
+.nsc-ob-points > div {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.nsc-ob-points .nsc-disc {
+  width: 48px;
+  height: 48px;
+  border-radius: 14px;
+}
+.nsc-ob-points .nsc-disc > svg {
+  width: 26px;
+  height: 26px;
+}
+.nsc-ob-points b {
+  font-size: 17px;
+  font-weight: 600;
+}
+.nsc-ob-points .nsc-ob-words > span {
+  font-size: 15px;
+}
+/* The last look: what the answers come to, and the first shift ahead. */
+.nsc-ob-total {
+  margin-top: 8px;
+  font-size: clamp(36px, 12vw, 50px);
+  line-height: 1.05;
+}
+.nsc-ob-total .is-cents {
+  font-size: 0.5em;
+  color: var(--ink-faint);
+}
+.nsc-ob-next {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line-soft);
+}
+.nsc-ob-foot {
+  position: sticky;
+  bottom: 0;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 14px 16px max(16px, calc(var(--safe-bottom) + 4px));
+  background: linear-gradient(
+    to top,
+    var(--bg) calc(100% - 16px),
+    color-mix(in srgb, var(--bg) 0%, transparent)
+  );
+}
+.nsc-ob-go {
+  width: 100%;
+  min-height: 54px;
+  transition:
+    opacity 0.2s ease,
+    var(--press);
+}
+.nsc-ob-go:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.nsc-ob-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0 22px;
+}
+
+/* Shift chips pop onto the calendar when they're added. */
+.nsc-chip-in {
+  animation: nscPopIn var(--touch) backwards;
+}
+.nsc-pop {
+  display: inline-block;
+  animation: nscPopIn var(--touch) backwards;
+}
+.nsc-float-in {
+  animation: nscToastIn var(--calm) backwards;
+}
+/* Day editor tick boxes: the tick draws itself. */
+.nsc-check {
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease;
+}
+.nsc-check.is-on {
+  animation: nscCheckPop var(--lift);
+}
+.nsc-tick {
+  stroke-dasharray: 12;
+  stroke-dashoffset: 12;
+  animation: nscDraw 0.3s 0.1s ease-out forwards;
+}
+
+/* Sliding selection in segmented controls (moved by useSlide). */
+.nsc-seg-pill {
+  transition:
+    width var(--calm),
+    height var(--calm);
+}
+/* Fold-out arrows flip over. */
+.nsc-chev {
+  display: inline-block;
+  transition: transform var(--touch);
+}
+.nsc-chev.is-open {
+  transform: rotate(180deg);
+}
+
+/* Collapsing content fades as it folds, and slides down a touch as it
+   opens, so it reads as coming out from under the row above. The slide is
+   only there while closed: an open fold carries no transform, which would
+   otherwise trap fixed-position dialogs opened inside it. */
+.nsc-collapse {
+  transition: grid-template-rows var(--fold, 0.34s) var(--ease-snappy);
+}
+.nsc-collapse > div {
+  transition:
+    opacity 0.22s ease,
+    transform var(--fold, 0.34s) var(--ease-snappy);
+}
+.nsc-collapse:not(.is-open) > div {
+  opacity: 0;
+  transform: translateY(-6px);
+}
+
+/* The total on Home: the largest thing on the screen, and the lightest. */
+.nsc-hero {
+  padding: 24px 0 18px;
+}
+.nsc-total {
+  font-size: clamp(38px, 12.2vw, 50px);
+  line-height: 1;
+}
+/* Figures worth reading at a glance: bold and rounded. */
+.nsc-figure,
+.nsc-total,
+.nsc-tile-value {
+  font-family: var(--round);
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+/* A total that can run to seven figures (the year, a watch). */
+.nsc-total.is-wide {
+  font-size: clamp(35px, 11vw, 46px);
+}
+/* Its cents step back, as "out of 100" does beside a score. */
+.nsc-total .is-cents {
+  font-size: 0.5em;
+  letter-spacing: -0.03em;
+  color: var(--ink-faint);
+}
+
+/* A short note inside a card or sheet: a rule down its side, no box. */
+.nsc-note {
+  padding-left: 12px;
+  border-left: 3px solid var(--line);
+  border-radius: 2px;
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--ink-dim);
+}
+.nsc-note.is-warn {
+  border-left-color: var(--warn);
+  color: var(--ink);
+}
+
+/* Press feedback: everything tappable gives a little under the finger. Uses the scale property (not transform), so it
+   never fights an entrance animation or an inline transform. */
+button {
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: var(--press);
+}
+button:not(:disabled):active {
+  scale: 0.975;
+  transition-duration: 0.12s;
+}
+button[role="tab"]:active,
+.nsc-day:active,
+.nsc-pick:active {
+  scale: 0.95;
+}
+/* A row as wide as its card (a fold-out row, the calendar's header) would
+   lurch at the usual press, so it gives only slightly. */
+.nsc-fold-btn:not(:disabled):active {
+  scale: 0.995;
+}
+@media (hover: hover) {
+  .nsc-day:hover,
+  .nsc-pick:hover {
+    filter: brightness(1.08);
+  }
+}
+
+/* Page widths. A screen is a phone-width column until there's room for two
+   (744px: an iPad mini held upright), then the split screens below widen. */
+.nsc-page {
+  max-width: 720px;
+  margin: 0 auto;
+}
+
+/* Two columns from an iPad upright, side by side: Home (result and pay
+   settings | calendar), Watch (calendar | people and totals), a watch
+   member (calendar | details and pay) and History (year to date | saved
+   periods). Each column is as wide as a phone, so nothing inside changes.
+   A column can be pinned while the other scrolls, but only while all of it
+   fits between the header and the tab bar (App sets .is-fit); otherwise its
+   last rows would be stuck under the tab bar. The header plus the gap. */
+@media (min-width: 744px) {
+  .nsc-page.is-split {
+    max-width: 1180px;
+  }
+  .nsc-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 0 16px;
+    align-items: start;
+  }
+  /* A watch member: the calendar on the left, beside both cards. */
+  .nsc-split > .is-left {
+    grid-column: 1;
+    grid-row: 1 / span 2;
+  }
+  .nsc-split > .is-right {
+    grid-column: 2;
+  }
+  /* Home: on a phone the calendar sits between the result and the pay
+     settings; here it moves to the right, beside both. The first row is
+     the result's height, so the settings card follows straight under it. */
+  .nsc-split.has-side {
+    grid-template-rows: auto 1fr;
+  }
+  .nsc-split.has-side > * {
+    grid-column: 1;
+  }
+  .nsc-split.has-side > .is-side {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+  /* With what's coming up above the result. */
+  .nsc-split.is-home {
+    grid-template-rows: auto auto 1fr;
+  }
+  .nsc-split.is-home > .is-side {
+    grid-row: 1 / span 3;
+  }
+}
+@media (min-width: 744px) {
+  .nsc-split > .is-pinned.is-fit {
+    position: sticky;
+    top: calc(var(--safe-top) + 85px);
+  }
+}
+
+/* The floating total pulses when the period is saved. */
+.total-chip.flash {
+  animation: chipFlash 0.8s;
+}
+@keyframes chipFlash {
+  0% {
+    transform: scale(1);
+    animation-timing-function: ease-out;
+  }
+  20% {
+    transform: scale(1.04);
+    box-shadow:
+      0 0 0 8px color-mix(in oklab, var(--accent) 25%, transparent),
+      0 12px 32px -16px rgba(0, 0, 0, 0.7);
+    animation-timing-function: var(--ease-snappy);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* Calendar days flagged by the roster cross-check. */
+.pulse-day {
+  animation: pulseDay 1.4s ease-out 2;
+}
+@keyframes pulseDay {
+  0%,
+  100% {
+    box-shadow: 0 0 0 0 color-mix(in oklab, var(--warn) 0%, transparent);
+  }
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in oklab, var(--warn) 30%, transparent);
+  }
+}
+
+/* History charts. Lines draw left to right (a clip reveal, so the
+   stretched sparkline needs no path measuring), columns and bars grow from
+   their baseline one after another, and saved rows rise in, then fold
+   away when deleted. */
+@keyframes nscRevealX {
+  from {
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    clip-path: inset(0 0 0 0);
+  }
+}
+@keyframes nscGrowY {
+  from {
+    transform: scaleY(0);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes nscGrowX {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: none;
+  }
+}
+.nsc-reveal-x {
+  animation: nscRevealX 0.6s cubic-bezier(0.65, 0, 0.35, 1) 0.15s backwards;
+}
+.nsc-grow-y {
+  transform-origin: bottom;
+  animation: nscGrowY 0.5s var(--ease-snappy) backwards;
+}
+.nsc-grow-x {
+  transform-origin: left;
+  animation: nscGrowX 0.5s var(--ease-snappy) backwards;
+}
+.nsc-spark-dot {
+  animation: nscPopIn var(--touch) backwards;
+}
+.nsc-tip {
+  animation: nscFadeIn 0.12s ease-out;
+}
+.nsc-row {
+  display: grid;
+  grid-template-rows: 1fr;
+  transition:
+    grid-template-rows 0.22s cubic-bezier(0.4, 0, 0.2, 1),
+    opacity 0.18s ease-in;
+}
+.nsc-row.is-leaving {
+  grid-template-rows: 0fr;
+  opacity: 0;
+}
+.nsc-row > div {
+  min-height: 0;
+  /* Let a row narrower than its unwrapped text, so ellipses can do their job. */
+  min-width: 0;
+}
+/* Clip only while folding, so focus rings aren't cut off the rest of the time. */
+.nsc-row.is-leaving > div {
+  overflow: hidden;
+}
+.nsc-row-in {
+  animation: nscRise var(--calm) backwards;
+}
+/* Calendars: the days settle in left to right, row by row, when a period
+   opens. Cells set --i to their place in the grid. */
+.nsc-cascade > * {
+  animation: nscCellIn var(--calm) backwards;
+  animation-delay: calc(var(--i, 0) * 5ms + 40ms);
+}
+@keyframes nscCellIn {
+  from {
+    transform: translateY(4px);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
+}
+.nsc-col:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 6px;
+}
+
+/* Save online: the dot beside the cloud breathes while a save or check is
+   under way. */
+.nsc-cloud-busy {
+  animation: nscCloudBusy 1.2s ease-in-out infinite;
+}
+@keyframes nscCloudBusy {
+  0%,
+  100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.35;
+  }
+}
+
+/* Respect the OS "reduce motion" setting across the whole app. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-delay: 0s !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  button:not(:disabled):active {
+    scale: none;
+  }
+}
+
+/* A switch for on/off settings (Switch in components.jsx). On an iPhone it's
+   the phone's own; elsewhere a styled checkbox in the same shape. Either way
+   it stays a real, labelled form control. */
+input.nsc-switch {
+  -webkit-appearance: none;
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  width: 62px;
+  height: 28px;
+  margin: 0;
+  border-radius: 999px;
+  background: var(--switch-off);
+  cursor: pointer;
+  transition: background-color 0.25s ease;
+}
+input.nsc-switch::before {
+  content: "";
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 37px;
+  height: 24px;
+  border-radius: 12px;
+  background: #ffffff;
+  box-shadow:
+    0 3px 8px rgba(0, 0, 0, 0.15),
+    0 3px 1px rgba(0, 0, 0, 0.06);
+  transition: transform var(--lift);
+}
+input.nsc-switch.is-real {
+  -webkit-appearance: auto;
+  appearance: auto;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  accent-color: var(--switch-on);
+}
+input.nsc-switch.is-real::before {
+  content: none;
+}
+input.nsc-switch:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+input.nsc-switch[aria-busy] {
+  opacity: 0.7;
+}
+input.nsc-switch:checked:not(.is-real) {
+  background: var(--switch-on);
+}
+input.nsc-switch:checked::before {
+  transform: translateX(21px);
+}
+
+/* Reconcile rows: label · amount paid · variance. On a narrow phone there
+   isn't room for three columns, so the variance drops under the amount. */
+.recon-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 110px 110px;
+}
+@media (max-width: 420px) {
+  .recon-row {
+    grid-template-columns: minmax(0, 1fr) 118px;
+  }
+  .recon-var {
+    grid-column: 2;
+  }
+}
+
+/* Shift breakdown (breakdown.jsx): a table of the shift types, then every
+   shift on its own line. The number columns are sized in em, so they line
+   up at any text size; on a phone under 360px wide the allowances drop
+   under the time instead of squeezing the shift names. */
+.nsc-bd-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 3.4em 5.2em 6.4em;
+  gap: 2px 8px;
+  align-items: baseline;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+}
+.nsc-bd-head {
+  padding: 0 0 6px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 13px;
+  font-weight: 400;
+  color: var(--ink-faint);
+}
+.nsc-bd-num {
+  text-align: right;
+  white-space: nowrap;
+  color: var(--ink);
+}
+.nsc-bd-head .nsc-bd-num {
+  color: var(--ink-faint);
+}
+.nsc-bd-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-width: 0;
+  font-weight: 500;
+  color: var(--ink);
+}
+.nsc-bd-swatch {
+  flex-shrink: 0;
+  align-self: center;
+  width: 6px;
+  height: 16px;
+  border-radius: 3px;
+}
+/* Overtime after a Straight Day: the Straight Day's colour, hatched, so it
+   reads apart from the Straight Day itself without leaning on colour. */
+.nsc-bd-swatch.is-hatched,
+.nsc-bd-hatch {
+  background: repeating-linear-gradient(
+    135deg,
+    var(--c) 0 3px,
+    color-mix(in oklab, var(--c) 35%, transparent) 3px 5px
+  );
+}
+.nsc-bd-plus {
+  margin-left: 3px;
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--extra);
+}
+.nsc-bd-notes {
+  grid-column: 1 / -1;
+  padding-left: 13px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--ink-faint);
+}
+.nsc-bd-total {
+  border-bottom: none;
+  border-top: 1px solid var(--line);
+  margin-top: -1px;
+}
+.nsc-bd-total .nsc-bd-name,
+.nsc-bd-total .nsc-bd-num {
+  font-weight: 600;
+}
+/* The extra (overtime) shifts on their own, under the total. */
+.nsc-bd-extra {
+  border-bottom: none;
+  padding-top: 0;
+}
+.nsc-bd-extra .nsc-bd-name,
+.nsc-bd-extra .nsc-bd-num {
+  font-weight: 600;
+  color: var(--extra);
+}
+.nsc-bd-extra.is-zero .nsc-bd-name,
+.nsc-bd-extra.is-zero .nsc-bd-num {
+  font-weight: 500;
+  color: var(--ink-faint);
+}
+@media (max-width: 359px) {
+  .nsc-bd-row {
+    grid-template-columns: minmax(0, 1fr) 3.4em 5.2em;
+  }
+  .nsc-bd-money {
+    grid-column: 2 / -1;
+  }
+  /* A shift type that earns no allowance needs no second line. */
+  .nsc-bd-money.is-none {
+    display: none;
+  }
+}
+.nsc-bd-shift {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0;
+  padding: 10px 0;
+  border: none;
+  border-bottom: 1px solid var(--line-soft);
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+}
+.nsc-bd-shift.is-tappable {
+  cursor: pointer;
+  transition:
+    background-color 0.18s ease,
+    var(--press);
+}
+/* As wide as its card: it gives only slightly under the finger. */
+.nsc-bd-shift.is-tappable:active {
+  scale: 0.995;
+}
+@media (hover: hover) {
+  .nsc-bd-shift.is-tappable:hover {
+    background: var(--bg-2);
+  }
+}
+/* Given away on exchange leave: not worked, so it stands back. */
+.nsc-bd-shift.is-given {
+  opacity: 0.88;
+}
+.nsc-bd-date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex-shrink: 0;
+  width: 30px;
+}
+
+/* View transitions (withTransition in components.jsx): changing screen or
+   pay period. The browser keeps a picture of the old page and animates it
+   out as the new one comes in, on the GPU. The status strip, header and tab
+   bar are pictured on their own and stay put: only the new one shows, live
+   (the tab's pill slides across by itself), so nothing there doubles up.
+   Screens move a little in tab order; a period moves further, from the side
+   it's on. --vt-dx is how far the new page starts from its place. The old
+   page is gone (90ms) just as the new one starts to come in, so the two are
+   never seen through each other. */
+.nsc-statusbar {
+  view-transition-name: nsc-statusbar;
+}
+.nsc-header {
+  view-transition-name: nsc-header;
+}
+/* On the glass itself: a layer named for a transition cuts what's inside it
+   off from the page, and the glass would have nothing behind it. */
+.nsc-dock {
+  view-transition-name: nsc-tabbar;
+}
+.total-chip {
+  view-transition-name: nsc-total;
+}
+.nsc-add {
+  view-transition-name: nsc-add;
+}
+::view-transition-group(nsc-statusbar),
+::view-transition-group(nsc-header),
+::view-transition-group(nsc-tabbar),
+::view-transition-group(nsc-total),
+::view-transition-group(nsc-add),
+::view-transition-new(nsc-statusbar),
+::view-transition-new(nsc-header),
+::view-transition-new(nsc-tabbar),
+::view-transition-new(nsc-total),
+::view-transition-new(nsc-add) {
+  animation: none;
+}
+::view-transition-old(nsc-statusbar),
+::view-transition-old(nsc-header),
+::view-transition-old(nsc-tabbar),
+::view-transition-old(nsc-total),
+::view-transition-old(nsc-add) {
+  display: none;
+}
+:root[data-vt="tab-forward"] {
+  --vt-dx: 18px;
+}
+:root[data-vt="tab-back"] {
+  --vt-dx: -18px;
+}
+:root[data-vt="period-next"] {
+  --vt-dx: 56px;
+}
+:root[data-vt="period-prev"] {
+  --vt-dx: -56px;
+}
+::view-transition-old(root) {
+  animation: nscVtOut 0.09s ease-in both;
+}
+::view-transition-new(root) {
+  animation: nscVtIn var(--calm) 0.07s both;
+}
+@keyframes nscVtOut {
+  to {
+    opacity: 0;
+    transform: translateX(calc(var(--vt-dx, 0px) * -0.3));
+  }
+}
+@keyframes nscVtIn {
+  from {
+    opacity: 0;
+    transform: translateX(var(--vt-dx, 0px));
+  }
+}
+
+/* A person's page on Watch: it slides over the list from the right, which
+   gives way a little, and back out the way it came. */
+:root[data-vt="push"]::view-transition-new(root) {
+  animation: nscPageOver var(--calm) both;
+}
+:root[data-vt="push"]::view-transition-old(root) {
+  animation: nscPageUnder var(--calm) both;
+}
+:root[data-vt="pop"]::view-transition-new(root) {
+  animation: nscPageUnder var(--calm) reverse both;
+}
+:root[data-vt="pop"]::view-transition-old(root) {
+  z-index: 1;
+  animation: nscPageOver var(--calm) reverse both;
+}
+:root:is([data-vt="push"], [data-vt="pop"])::view-transition-new(root),
+:root:is([data-vt="push"], [data-vt="pop"])::view-transition-old(root) {
+  mix-blend-mode: normal;
+}
+@keyframes nscPageOver {
+  from {
+    transform: translateX(100%);
+  }
+}
+@keyframes nscPageUnder {
+  to {
+    transform: translateX(-24%);
+    opacity: 0.6;
+  }
+}
+
+/* Changing the theme: the whole page fades from one to the other, so nothing
+   changes a beat before the rest. The header and tab bar give up their own
+   layers for it (or they'd show over an open window while it runs). */
+:root[data-vt="theme"]
+  :is(.nsc-statusbar, .nsc-header, .nsc-dock, .total-chip, .nsc-add) {
+  view-transition-name: none;
+}
+:root[data-vt="theme"]::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+:root[data-vt="theme"]::view-transition-new(root) {
+  animation: nscFadeIn 0.32s ease both;
+  mix-blend-mode: normal;
+}
+
+/* A figure that changes (AnimatedNumber): only the digits that differ
+   move, the old one out and the new one in, up for more and down for less.
+   After transitions.dev's "Number subtle change" (MIT). */
+.nsc-digit {
+  position: relative;
+  display: inline-block;
+  --dy: calc(0.2em * var(--dir, 1));
+}
+.nsc-digit > * {
+  display: inline-block;
+  animation: nscDigitIn 0.455s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.nsc-digit > .was {
+  position: absolute;
+  inset: 0;
+  text-align: center;
+  pointer-events: none;
+  animation-name: nscDigitOut;
+}
+@keyframes nscDigitIn {
+  from {
+    transform: translateY(var(--dy));
+    opacity: 0;
+    filter: blur(0.042em);
+  }
+}
+@keyframes nscDigitOut {
+  to {
+    transform: translateY(calc(var(--dy) * -1));
+    opacity: 0;
+    filter: blur(0.042em);
+  }
+}
+
+/* Period swipe area (useSwipePeriod): sideways drags reach the app, up and
+   down stay the page's scroll. */
+.nsc-swipe {
+  touch-action: pan-y;
+}
+/* The pay period as a page you can drag (PeriodPager). While it moves, the
+   periods either side sit just past the card's edges, which cut them off. */
+.nsc-pager.is-on {
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+}
+.nsc-pager-track {
+  position: relative;
+}
+.nsc-pager.is-on > .nsc-pager-track {
+  will-change: transform;
+}
+.nsc-pager-near {
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+.nsc-pager-near.is-prev {
+  right: calc(100% + 2 * var(--pad));
+}
+.nsc-pager-near.is-next {
+  left: calc(100% + 2 * var(--pad));
+}
+/* It comes in as it will be, not putting itself together. */
+.nsc-pager-near * {
+  animation: none !important;
+  transition: none !important;
+}
+
+/* <Haptic />: an invisible label over its button that forwards the tap to
+   a hidden native switch, which is what makes an iPhone click. */
+.nsc-haptic {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  cursor: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.nsc-haptic > input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  visibility: hidden;
+}
