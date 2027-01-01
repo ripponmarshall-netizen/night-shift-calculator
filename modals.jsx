@@ -37,7 +37,7 @@ function DayModal({ dayKey, entry: liveEntry, mode, slot, defaultDist, onClose, 
     return () => el.removeEventListener("keydown", onKey);
   }, [onPrev, onNext]);
   return (
-    <ModalFrame dismiss={dismiss} sheet zIndex={60} maxWidth={540} label={`Edit ${fmtDate(fromYmd(dayKey), { weekday: "long", month: "long", day: "numeric" })}`} style={{ "--modal-pad": "16px" }}>
+    <ModalFrame dismiss={dismiss} sheet day={dayKey} zIndex={60} maxWidth={540} label={`Edit ${fmtDate(fromYmd(dayKey), { weekday: "long", month: "long", day: "numeric" })}`} style={{ "--modal-pad": "16px" }}>
       <div key={dayKey} className={"nsc-day-swap" + (dir.current > 0 ? " from-next" : dir.current < 0 ? " from-prev" : "")}>
         <DayEditor dayKey={dayKey} entry={entry} mode={mode} slot={slot} defaultDist={defaultDist} onChange={onChange} close={close} />
       </div>
@@ -85,7 +85,7 @@ function QuickAddSheet({ dayKey, entry, slot, defaultDist, onAdd, onUndo, onClos
     close();
   };
   return (
-    <ModalFrame dismiss={dismiss} sheet zIndex={60} maxWidth={540} label={`Add a shift on ${title}`} style={{ "--modal-pad": "16px" }}>
+    <ModalFrame dismiss={dismiss} sheet day={dayKey} zIndex={60} maxWidth={540} label={`Add a shift on ${title}`} style={{ "--modal-pad": "16px" }}>
       <ModalHead eyebrow="Add a shift" title={title} onClose={close}>
         {holName && <div style={{ fontSize: 14, color: "var(--holiday)", marginTop: 4 }}><HolidayDot />{holName}</div>}
         {slot && (

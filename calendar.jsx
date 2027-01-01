@@ -79,6 +79,7 @@ function Calendar({ page, onLandPeriod, totalsOf, period, entries, mode, onOpenD
           return (
             <DayButton
               key={key}
+              day={key}
               ariaLabel={ariaLabel}
               hasShifts={has}
               isClipboardActive={canCopy && !!clipboard}
@@ -308,7 +309,7 @@ function TodayDate({ date, today, size = 11 }) {
   );
 }
 
-function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive, children, style, className }) {
+function DayButton({ day, ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive, children, style, className }) {
   const timerRef = React.useRef(null);
   const movedRef = React.useRef(false);
   const longPressedRef = React.useRef(false);
@@ -378,6 +379,7 @@ function DayButton({ ariaLabel, onTap, onLongPress, hasShifts, isClipboardActive
   return (
     <button
       ref={elRef}
+      data-day={day}
       type="button"
       aria-label={ariaLabel}
       className={className}
