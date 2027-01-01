@@ -266,11 +266,11 @@ function useSwipePeriod(onShift) {
     let unclip = 0;
     const place = (dx, spring) => {
       clearTimeout(unclip);
-      el.style.transition = spring ? "transform var(--glide), opacity var(--glide)" : "none";
+      el.style.transition = spring ? "transform var(--calm), opacity var(--calm)" : "none";
       el.style.transform = dx ? `translate3d(${dx}px, 0, 0)` : "";
       el.style.opacity = dx ? String(1 - Math.min(Math.abs(dx) / 260, 0.3)) : "";
       if (dx) box.style.overflow = "hidden";
-      else if (spring) unclip = setTimeout(() => { box.style.overflow = ""; }, 480);
+      else if (spring) unclip = setTimeout(() => { box.style.overflow = ""; }, 360);
       else box.style.overflow = "";
     };
     const down = (e) => {
@@ -679,10 +679,10 @@ function ModalFrame({ dismiss, sheet, top, zIndex = 70, maxWidth = 520, role = "
   );
 }
 
-/* The app's three springs as [stiffness, damping], mass 1: the same ones
-   styles.css has as --glide, --touch and --lift. Change one here and there
+/* The app's springs as [stiffness, damping], mass 1: the same ones styles.css
+   has as --glide, --touch, --lift and --calm. Change one here and there
    together. */
-const SPRING = { glide: [320, 36], touch: [420, 36], lift: [600, 30] };
+const SPRING = { glide: [300, 25], touch: [420, 26], lift: [520, 20], calm: [420, 36] };
 
 /* springTo — move a value to `to` as a mass on a damped spring, starting at
    `from` with `velocity` (units per second), calling onUpdate each frame

@@ -3613,7 +3613,7 @@ swChecks.then(
   assert.strictEqual(html.match(/var VERSION = "([^"]+)"/)[1], H.APP_VERSION);
 
   // The springs in styles.css end where they should and stay in step with
-  // what each is for: only --lift goes past its mark.
+  // what each is for.
   const css = require("fs").readFileSync(
     require("path").join(__dirname, "styles.css"),
     "utf8",
@@ -3624,9 +3624,10 @@ swChecks.then(
     assert.strictEqual(pts[pts.length - 1], 1);
     return Math.max(...pts);
   };
-  assert.ok(peak("glide") <= 1, "windows and pages don't bounce");
-  assert.ok(peak("touch") < 1.005, "taps don't visibly bounce");
-  assert.ok(peak("lift") > 1.02, "ticks and switches do, a little");
+  assert.ok(peak("calm") < 1.005, "money, pages and folds don't bounce");
+  assert.ok(peak("glide") > 1.02, "windows do, softly");
+  assert.ok(peak("touch") > peak("glide"), "a picked day's marker, more");
+  assert.ok(peak("lift") > peak("touch"), "ticks and switches most");
   console.log("motion tests passed");
 }
 

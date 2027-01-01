@@ -106,7 +106,7 @@ The rules the design follows, so new screens match (`styles.css` holds the token
 - **Side-by-side figures are tiles** (`.nsc-tiles`, `.nsc-tile`), which open a panel below them (`.nsc-panel`). Longer lists are rows split by hairlines.
 - **A shift always has the same colour.** Green, blue, plum and teal are the 7AM, 3PM, 10PM and Straight Day: `--am` for text, `--am-bg` behind it and `--am-mark` for bars and dots, told apart by people with colour-blindness too. Red is a public holiday. Amber is extra (overtime) time and nothing else.
 - **Notes are a rule down the side** (`.nsc-note`), not a tinted box.
-- **Three springs move everything**, and each has a job: `--glide` for windows and pages, `--touch` for what answers a tap, `--lift` for ticks, switches and a held day. Only `--lift` bounces, and money never does. They're CSS `linear()` curves in `styles.css` and the same numbers in `SPRING` (`components.jsx`) for what follows a finger; change both together. Before Safari 17.2 a quick ease-out stands in.
+- **Four springs move everything**, and each has a job: `--glide` for windows, `--touch` for what slides to the thing picked, `--lift` for ticks, switches and a held day, and `--calm`, which never bounces, for money, pages, folds and lists. They're CSS `linear()` curves in `styles.css` and the same numbers in `SPRING` (`components.jsx`) for what follows a finger; change both together. Before Safari 17.2 a quick ease-out stands in.
 - **The theme changes in one fade** across the whole page (`withTransition("theme")`).
 
 Bottom sheets can be pulled down to close; a flick flies them off at the finger's speed and a short pull springs back (`useSheetDrag` / `springTo` in `components.jsx`).
