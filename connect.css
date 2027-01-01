@@ -1,0 +1,150 @@
+/* The two pages that connect Claude to your shifts (connect.html and
+   connect-allow.html), on the app's own colours and type (styles.css). */
+.connect {
+  box-sizing: border-box;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top, 0px) + 24px) 20px
+    calc(env(safe-area-inset-bottom, 0px) + 32px);
+  font-family: var(--type);
+  font-size: 17px;
+  line-height: 1.45;
+  color: var(--ink);
+}
+.connect [hidden] {
+  display: none;
+}
+.connect h1,
+.connect h2,
+.connect p,
+.connect dl,
+.connect dd,
+.connect ul {
+  margin: 0;
+}
+.connect .brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-weight: 500;
+}
+.connect .brand img {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+}
+.connect h1 {
+  margin: 28px 0 12px;
+  font-size: 32px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  line-height: 1.08;
+}
+.connect h2 {
+  margin: 20px 0 6px;
+  font-size: 17px;
+  font-weight: 600;
+}
+.connect .dim {
+  color: var(--ink-dim);
+}
+.connect .small {
+  margin-top: 16px;
+  font-size: 15px;
+}
+.connect form label {
+  display: block;
+  margin-top: 16px;
+  font-size: 15px;
+  font-weight: 500;
+}
+.connect form input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-height: 52px;
+  margin-top: 6px;
+  padding: 12px 16px;
+  border: 1px solid var(--ring);
+  border-radius: 14px;
+  background: var(--bg-1);
+  color: var(--ink);
+  font: inherit;
+  font-size: 17px;
+}
+.connect dl {
+  padding: 4px 16px;
+  border-radius: 20px;
+  background: var(--bg-1);
+}
+.connect dl div {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 0;
+}
+.connect dl div + div {
+  border-top: 1px solid var(--line-soft);
+}
+.connect dt {
+  flex: none;
+  color: var(--ink-dim);
+}
+.connect dd {
+  min-width: 0;
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.connect ul {
+  padding-left: 20px;
+  list-style: disc;
+}
+.connect ul + .dim {
+  margin-top: 12px;
+}
+.connect .care {
+  margin-top: 16px;
+  font-weight: 600;
+}
+.connect .btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 54px;
+  margin-top: 20px;
+  border: none;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-ink);
+  font: inherit;
+  font-weight: 500;
+  cursor: pointer;
+}
+.connect .btn.quiet {
+  margin-top: 10px;
+  background: var(--bg-3);
+  color: var(--ink);
+}
+.connect .btn:disabled {
+  opacity: 0.5;
+}
+.connect .link {
+  display: block;
+  min-height: 44px;
+  margin: 8px auto 0;
+  border: none;
+  background: none;
+  color: var(--ink-dim);
+  font: inherit;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+.connect .message {
+  margin-top: 20px;
+  padding: 14px 16px;
+  border-radius: 16px;
+  background: var(--rose);
+}

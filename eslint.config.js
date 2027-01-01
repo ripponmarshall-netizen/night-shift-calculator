@@ -19,6 +19,7 @@ module.exports = [
         Date: "readonly",
         Blob: "readonly",
         URL: "readonly",
+        URLSearchParams: "readonly",
         FileReader: "readonly",
         self: "readonly",
         caches: "readonly",
