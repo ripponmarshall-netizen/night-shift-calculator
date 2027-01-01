@@ -26,7 +26,7 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
   };
 
   return (
-    <ModalFrame dismiss={dismiss} zIndex={85} maxWidth={560} label="Pay slip check">
+    <ModalFrame dismiss={dismiss} sheet zIndex={85} maxWidth={560} label="Pay slip check">
         <ModalHead eyebrow="Pay slip check" title="What were you actually paid?" onClose={close}>
           <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 4 }}>{snapshot.period}</div>
         </ModalHead>

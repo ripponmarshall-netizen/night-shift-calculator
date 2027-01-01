@@ -504,7 +504,7 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
   const dismiss = useModalDismiss(() => { onClose(); next.current?.(); });
   const closeThen = (fn) => { next.current = fn; dismiss.close(); };
   return (
-    <ModalFrame dismiss={dismiss} top label="Settings">
+    <ModalFrame dismiss={dismiss} sheet tall label="Settings">
         <ModalHead title="Settings" onClose={dismiss.close} />
         <div style={{ marginBottom: 16 }}>
           <SegToggle fit options={[
@@ -513,7 +513,7 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
             { v: "history", l: "Past rates" },
             { v: "theme", l: "Theme" },
             { v: "data", l: "Backup" },
-          ]} value={tab} onChange={setTab} small />
+          ]} value={tab} onChange={(t) => { setTab(t); if (dismiss.ref.current) dismiss.ref.current.scrollTop = 0; }} small />
         </div>
         <div style={{ display: tab === "rates" ? "block" : "none" }}><RatesTab rates={rates} setRates={setRates} ratesEffective={ratesEffective} otUnit={otUnit} setOtUnit={setOtUnit} period={period} ratesHistory={ratesHistory} setRatesHistory={setRatesHistory} /></div>
         <div style={{ display: tab === "tax" ? "block" : "none" }}><TaxTab tax={tax} setTax={setTax} /></div>
@@ -922,7 +922,7 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
   const replacesAll = isRotation && !preserve && loggedDays > 0;
 
   return (
-    <ModalFrame dismiss={dismiss} top label="Auto-fill shifts">
+    <ModalFrame dismiss={dismiss} sheet tall label="Auto-fill shifts">
         <ModalHead title="Auto-fill shifts" onClose={close} />
 
         <FieldLabel>Pattern</FieldLabel>

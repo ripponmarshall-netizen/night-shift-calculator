@@ -567,7 +567,7 @@ function CrewFillModal({ period, anchor, onApply, onClose }) {
   const dismiss = useModalDismiss(onClose);
   const [key, setKey] = useStateW(() => am7InPeriod(period, anchor) || ymd(period.start));
   return (
-    <ModalFrame dismiss={dismiss} label="Fill the watch rotation">
+    <ModalFrame dismiss={dismiss} sheet label="Fill the watch rotation">
       <ModalHead title="Fill the watch rotation" onClose={dismiss.close} />
       <RotationPicker period={period} value={key} onChange={setKey} />
       <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 10, lineHeight: 1.45 }}>

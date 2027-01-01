@@ -35,7 +35,7 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
   };
 
   return (
-    <ModalFrame dismiss={dismiss} top label="Templates">
+    <ModalFrame dismiss={dismiss} sheet tall label="Templates">
         <ModalHead title="Weekly templates" onClose={close} />
 
         <div style={{ marginBottom: 14 }}>
