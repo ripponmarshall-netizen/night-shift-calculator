@@ -909,7 +909,7 @@ function SwipeRow({ onDelete, label, children }) {
       const a = trail[0], b = trail[trail.length - 1];
       const v = e.timeStamp - b.t > 80 ? 0 : (b.x - a.x) / Math.max(1, b.t - a.t);
       if (e.type === "pointerup" && x < -root.offsetWidth / 2 && v < 0.3) remove(v * 1000);
-      else go(x < 0 && (v < -0.3 || (v < 0.3 && x < -SWIPE_OPEN / 2)) ? -SWIPE_OPEN : 0, v * 1000);
+      else go(x < 0 && (v < -0.3 || (v < 0.3 && x < -SWIPE_OPEN / 3)) ? -SWIPE_OPEN : 0, v * 1000);
     };
     const click = (e) => {
       if (back.contains(e.target)) { remove(); return; }
