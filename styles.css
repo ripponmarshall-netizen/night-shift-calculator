@@ -2598,6 +2598,35 @@ input.nsc-switch:checked::before {
 .nsc-swipe {
   touch-action: pan-y;
 }
+/* The pay period as a page you can drag (PeriodPager). While it moves, the
+   periods either side sit just past the card's edges, which cut them off. */
+.nsc-pager.is-on {
+  overflow: hidden;
+  margin-inline: calc(-1 * var(--pad));
+  padding-inline: var(--pad);
+}
+.nsc-pager-track {
+  position: relative;
+}
+.nsc-pager.is-on > .nsc-pager-track {
+  will-change: transform;
+}
+.nsc-pager-near {
+  position: absolute;
+  top: 0;
+  width: 100%;
+}
+.nsc-pager-near.is-prev {
+  right: calc(100% + 2 * var(--pad));
+}
+.nsc-pager-near.is-next {
+  left: calc(100% + 2 * var(--pad));
+}
+/* It comes in as it will be, not putting itself together. */
+.nsc-pager-near * {
+  animation: none !important;
+  transition: none !important;
+}
 
 /* <Haptic />: an invisible label over its button that forwards the tap to
    a hidden native switch, which is what makes an iPhone click. */
