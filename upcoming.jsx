@@ -52,7 +52,7 @@ function UpcomingShifts({ entries, plan, onDay, onCalendar, onRotation }) {
   const lead = rows.find((r) => r.shift && r.shift.state === "on") || rows.find((r) => isSameShift(r.shift, next));
   const at = week.indexOf(day);
   const inkRef = React.useRef(null);
-  useSlide(inkRef, at, (el) => ({ x: at * (el.offsetWidth + STRIP_GAP), y: 0 }), 8);
+  useSlide(inkRef, at, (el) => ({ x: at * (el.offsetWidth + STRIP_GAP), y: 0 }), 14);
   const rowKey = (r) => r.day.key + (r.shift ? r.shift.k : "off");
   const listRef = React.useRef(null);
   useReorder(listRef, rows.map(rowKey).join());
