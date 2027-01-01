@@ -52,13 +52,13 @@ ol li::before { content:counter(n); position:absolute; left:0; top:12px; width:2
 <body>
 <main>
 <h1>Your night shift app, with X's new look added</h1>
-<p>Tap around in it below. It starts from version 6.5, the one you have now, and uses made-up shifts, pay and names. Nothing you do here is saved.</p>
+<p>Tap around in it below. “Now” is version 6.5. “My pick” is what you chose, and it's ready to merge. It uses made-up shifts, pay and names. Nothing you do here is saved.</p>
 
 <div class="controls">
   <div class="seg" role="group" aria-label="Look">
     <button type="button" data-look="now">Now</button>
     <button type="button" data-look="pick">My pick</button>
-    <button type="button" data-look="full">All of it</button>
+    <button type="button" data-look="flat">Flat lists</button>
   </div>
   <div class="row">
     <div class="seg" role="group" aria-label="Light or dark">
@@ -86,14 +86,15 @@ ol li::before { content:counter(n); position:absolute; left:0; top:12px; width:2
 <h2>Where Apple and X pull apart</h2>
 <ul>
   <li><b>Title or tabs on Home</b><span>Apple leads with one large title. X leads with tabs. I'd use tabs on Home, because they save you scrolling to your pay, and keep the large titles on Watch and History.</span></li>
-  <li><b>White boxes or a flat page</b><span>Apple groups rows in rounded boxes. X runs them edge to edge with thin lines. I'd go flat for lists, and keep the coloured cards for money and your watch.</span></li>
+  <li><b>White boxes or a flat page</b><span>Apple groups rows in rounded boxes. X runs them edge to edge with thin lines. You're keeping the boxes, so Home matches Watch, History and every window.</span></li>
   <li><b>Arrows on rows</b><span>X has none. I'd keep Apple's arrows, because they show that a shift opens.</span></li>
   <li><b>The + button</b><span>No conflict here. Apple also sets one main button apart from the tab bar.</span></li>
 </ul>
 
-<h2>What I'd leave out</h2>
-<p>“All of it” goes as far as X does. It looks bold, but it costs you things you use.</p>
+<h2>On hold: flat lists</h2>
+<p>X runs its lists edge to edge. Your white boxes went in this morning, so I'd use the app for a few shifts before taking them out.</p>
 <div class="pairs wide" id="skips"></div>
+<h2>What stays out</h2>
 <ul>
   <li><b>Blue buttons</b><span>Blue already means a 3PM shift in your app.</span></li>
   <li><b>Tabs with no names</b><span>Home, Watch and History are quicker to find with their words under them.</span></li>
@@ -102,19 +103,16 @@ ol li::before { content:counter(n); position:absolute; left:0; top:12px; width:2
   <li><b>X's logo, name, icons and lettering</b><span>Those belong to X. Every icon here is your app's own.</span></li>
 </ul>
 
-<h2>The order I'd build it in</h2>
-<p class="dim">These carry on from the 13 steps already in the app. Each can go live alone.</p>
+<h2>The order to merge them in</h2>
+<p class="dim">These are steps 14 to 16 of the plan. Each pull request brings in the ones before it, so merging the last one gives you all three.</p>
 <ol>
   <li><b>Tabs across the top of Home</b><span>Upcoming, Pay and Calendar, with a line under the one you're on. They replace the large title and the calendar button.</span></li>
   <li><b>The + beside the tab bar</b><span>It moves from the top corner to your thumb, and stays there when the tabs shrink.</span></li>
   <li><b>Counts in a row</b><span>Bold numbers with grey words, for your shifts, hours, extra and leave.</span></li>
-  <li><b>Flat lists</b><span>Edge to edge, with round icons and the time until each shift. This one is optional and the first to drop.</span></li>
 </ol>
-
 <div class="risk">
   <h3>The biggest risk</h3>
-  <p>Step 17, the flat lists. It takes out the white boxes you merged this morning, before you've lived with them, and the app could end up half Apple and half X.</p>
-  <p>The safer version is to build steps 14 to 16 and keep the boxes. You'd still get the tabs, the + button and the counts.</p>
+  <p>The + sits right beside History, so a quick tap could hit the wrong one. If that happens to you, it goes back to the top corner.</p>
 </div>
 <p class="dim" style="margin-top:18px">In the still pictures, two free fonts stand in for Apple's, because they were taken on a computer without it. The version you can tap uses your iPhone's real font. None of this has been tried on a real iPhone yet.</p>
 </main>
@@ -125,16 +123,14 @@ ol li::before { content:counter(n); position:absolute; left:0; top:12px; width:2
   const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
   const at = { look: "pick", tone: dark ? "dark" : "light" };
   const PAIRS = [
-    ["home", "Home", "Tabs take the title's place, the + moves to your thumb, and each shift says how soon it is beside its name."],
+    ["home", "Home", "Tabs take the title's place and the + moves to your thumb. Your shifts keep their box."],
     ["pay", "Pay", "The same green card, one tap from the top. The counts under it are bold numbers with grey words."],
-    ["calendar", "Calendar", "The days run nearly edge to edge, so each one is wider. Scrolled down, the bar is Home, your total and +."],
-    ["history", "History", "Saved periods lose their white box, so the change fits beside the total."],
-    ["watch", "Watch", "Names are bold and have more room, so fewer of them run to an extra line."],
+    ["calendar", "Calendar", "The days stay as they are. Scrolled down, the bar is Home, your total and +."],
   ];
   const img = (n, l) => `<img data-n="${n}" data-l="${l}" loading="lazy" width="393" height="852" alt="">`;
   $("#pairs").innerHTML = PAIRS.map(([n, t, d]) => `<section class="pair"><h3>${t}</h3><p>${d}</p><div class="two"><figure><figcaption>Now</figcaption>${img(n, "now")}</figure><figure><figcaption>My pick</figcaption>${img(n, "pick")}</figure></div><button type="button" class="pill try" data-go="${n}">Try this screen</button></section>`).join("");
-  $("#skips").innerHTML = [["home", "Home"], ["pay", "Pay"]].map(([n, t]) => `<section class="pair"><h3>${t}</h3><div class="two" style="margin-top:8px"><figure><figcaption>My pick</figcaption>${img(n, "pick")}</figure><figure><figcaption>All of it</figcaption>${img(n, "full")}</figure></div></section>`).join("");
-  const NAMES = { now: "as it is now", pick: "in my pick", full: "with every idea from X" };
+  $("#skips").innerHTML = [["home", "Home", "pick", "My pick"], ["history", "History", "now", "Now"]].map(([n, t, l, c]) => `<section class="pair"><h3>${t}</h3><div class="two" style="margin-top:8px"><figure><figcaption>${c}</figcaption>${img(n, l)}</figure><figure><figcaption>Flat lists</figcaption>${img(n, "flat")}</figure></div></section>`).join("");
+  const NAMES = { now: "in version 6.5", pick: "in my pick", flat: "with flat lists" };
   const tell = (m) => frame.contentWindow && frame.contentWindow.postMessage(m, "*");
   function draw() {
     $$("[data-look]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.look === at.look));
