@@ -47,6 +47,7 @@ html[data-look] .nsc-up-card > .nsc-disc > svg { width: 23px; height: 23px; stro
 html[data-look] .nsc-up-when { font-size: 16px; font-weight: 700; line-height: 21px; }
 .x-ago { margin-left: 6px; font-size: 15px; font-weight: 400; letter-spacing: -0.01em; color: var(--ink-faint); }
 html[data-look] .nsc-up-sub { font-size: 16px; line-height: 21px; color: var(--ink); }
+html[data-look] .is-lead .nsc-up-tags { gap: 6px; }
 html[data-look] .is-away .nsc-up-sub { color: var(--ink-faint); }
 html[data-look] .nsc-up-left { display: none; }
 html[data-look] .nsc-up-foot { padding-left: 52px; }
@@ -85,9 +86,10 @@ html[data-look="full"][data-theme="dark"], html[data-look="full"] body[data-them
 html[data-look="full"] .nsc-tab > span { display: none; }
 html[data-look="full"] .nsc-tab > svg, html[data-look="full"] .is-tucked .nsc-tab > svg { width: 28px; height: 28px; transform: none; }
 html[data-look="full"] .nsc-row-go, html[data-look="full"] .nsc-up-foot { display: none; }
+html[data-look="full"] .nsc-up-card > .nsc-up-tags { position: absolute; top: 10px; right: 16px; }
 html[data-look="full"] .nsc-up-card { align-items: flex-start; padding: 12px 16px 10px; }
 .x-acts { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; margin-top: 9px; font-size: 13px; color: var(--ink-faint); }
-.x-acts > span { display: inline-flex; align-items: center; gap: 5px; }
+.x-acts > span { white-space: nowrap; display: inline-flex; align-items: center; gap: 5px; }
 .x-acts > span:last-child { justify-self: end; }
 .x-acts svg { width: 18px; height: 18px; }
 html[data-look="full"] .nsc-card.is-tone { --bg-1: var(--bg); --fill: rgba(118, 118, 128, 0.14); --on-tone: var(--fill); --disc: var(--fill); --bg-2: var(--fill); --ink-faint: #68686d; --line-soft: rgba(60, 60, 67, 0.16); position: relative; margin-bottom: 0 !important; padding: 22px 0 24px !important; border-radius: 0; background: none; }
@@ -103,3 +105,5 @@ html.in-phone, html.in-phone body[data-theme] { --safe-top: 52px; --safe-bottom:
 html.is-framed { scrollbar-width: none; }
 html.is-framed::-webkit-scrollbar { display: none; }
 html.is-framed:not(.in-phone), html.is-framed:not(.in-phone) body[data-theme] { --safe-top: 9px; }
+html[data-look] .nsc-statusbar { background-color: var(--bg) !important; }
+html[data-look] .nsc-wash { display: none; }
