@@ -908,15 +908,15 @@ function HomeTabs({ onCalendar }) {
   const [at, setAt] = useState(0);
   // The tab tapped keeps the line while the page is on its way there. At the
   // foot of a short page a part can't reach the top, so the tap has the last
-  // word until the page is moved by hand.
-  const going = useRef(false);
+  // word until the page moves again.
+  const going = useRef(0);
   const line = useRef(null);
   const row = useRef(null);
   useEffect(() => {
     let frame = 0;
     const read = () => {
       frame = 0;
-      if (going.current) return;
+      if (performance.now() < going.current) return;
       // The part whose top has come into the upper part of the screen.
       const mark = window.innerHeight * 0.4;
       let n = 0;
@@ -927,7 +927,7 @@ function HomeTabs({ onCalendar }) {
       setAt(n);
     };
     const onScroll = () => { frame = frame || requestAnimationFrame(read); };
-    const byHand = () => { going.current = false; };
+    const byHand = () => { going.current = 0; };
     read();
     window.addEventListener("scroll", onScroll, { passive: true });
     for (const e of ["pointerdown", "wheel", "keydown"]) window.addEventListener(e, byHand, { passive: true });
@@ -957,7 +957,7 @@ function HomeTabs({ onCalendar }) {
     return () => ro.disconnect();
   }, [at]);
   const open = (i) => {
-    going.current = true;
+    going.current = performance.now() + 1200;
     setAt(i);
     if (i === 2) onCalendar();
     else if (i === 1) scrollToSection(() => document.getElementById("pay-section"));
