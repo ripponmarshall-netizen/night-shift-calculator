@@ -294,3 +294,4 @@ html[data-look] .total-chip > span { white-space: nowrap; }
 @media (max-width: 350px) { html[data-look] .total-chip { padding: 6px 12px !important; gap: 6px !important; } }
 html.is-framed { scrollbar-width: none; }
 html.is-framed::-webkit-scrollbar { display: none; }
+html.is-framed:not(.in-phone), html.is-framed:not(.in-phone) body[data-theme] { --safe-top: 9px; }
