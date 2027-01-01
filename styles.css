@@ -82,6 +82,9 @@
   /* The colour that washes the page behind the cards. */
   --wash-1: rgba(140, 116, 226, 0.16);
   --wash-2: rgba(201, 112, 150, 0.1);
+  /* A window, and a group of rows in it. */
+  --sheet: #1c1c1e;
+  --group: #2c2c2e;
   /* An icon on a tile filled with its own colour. */
   --on-tile: #000000;
   /* A day's outline on a calendar. */
@@ -291,6 +294,8 @@
   --extra-fill-ink: #2e1d00;
   --wash-1: rgba(168, 146, 240, 0.13);
   --wash-2: rgba(212, 143, 174, 0.1);
+  --sheet: #f2f2f7;
+  --group: #ffffff;
   --on-tile: #ffffff;
   --cell-line: #c7c7cc;
   --holiday: #ad3127;
@@ -1564,8 +1569,12 @@ button:focus-visible {
   padding: calc(16px + var(--safe-top)) 16px calc(16px + var(--safe-bottom));
   animation: nscFadeIn 0.18s ease-out;
 }
+/* A sheet stands clear of the screen's edges, except one that fills it. */
 .nsc-backdrop.is-bottom {
   align-items: flex-end;
+  padding: 0 8px 8px;
+}
+.nsc-backdrop.is-bottom.is-full {
   padding: 0;
 }
 /* A sheet moves itself (useSheet in components.jsx), and the dimmed page
@@ -1613,7 +1622,7 @@ button:focus-visible {
   height: 5px;
   border-radius: 3px;
   margin: -12px auto 7px;
-  background: var(--ring);
+  background: rgba(120, 120, 128, 0.45);
   pointer-events: none;
 }
 .nsc-modal-head {
@@ -1622,34 +1631,53 @@ button:focus-visible {
   gap: 12px;
   margin-bottom: 18px;
 }
+/* Close on the left, the name in the middle, and as much room opposite. */
 .nsc-sheet .nsc-modal-head {
   position: sticky;
   top: -20px;
   z-index: 3;
-  margin: -20px calc(-1 * var(--modal-pad)) 10px;
+  display: grid;
+  grid-template-columns: 44px minmax(0, 1fr) 44px;
+  align-items: start;
+  margin: -20px calc(-1 * var(--modal-pad)) 8px;
   padding: 24px var(--modal-pad) 8px;
-  border-radius: 32px 32px 0 0;
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
   background: var(--bg-1);
   /* What scrolls under it fades out rather than being cut. */
   box-shadow: 0 4px 6px -1px var(--bg-1);
+  text-align: center;
 }
-/* A bottom sheet runs to the screen's bottom edge (over the tab bar, clear
-   of the home indicator) and scrolls inside when it's tall. */
+.nsc-sheet-title {
+  margin-top: 11px;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 22px;
+}
+.nsc-sheet-title.has-more {
+  margin-top: 2px;
+}
+.nsc-sheet-title ~ div {
+  font-size: 13px;
+  line-height: 18px;
+}
+/* Every sheet sits over the tab bar and scrolls inside when it's tall. Its
+   ground is grey, so the rows and fields on it read as groups. */
 .nsc-modal.nsc-sheet {
   /* Above its scrim. */
   position: relative;
-  --sheet-foot: calc(var(--modal-pad) + var(--safe-bottom));
-  border-radius: 32px 32px 0 0;
-  /* The sheet's own colour carries on under it, so there's no gap at the
-     bottom of the screen while it gives a little on the way up. */
-  box-shadow:
-    0 60px 0 var(--bg-1),
-    var(--shadow);
+  --bg-1: var(--sheet);
+  --fill: var(--group);
+  --disc: var(--group);
+  --seg: rgba(118, 118, 128, 0.16);
+  --sheet-r: 36px;
+  --sheet-foot: max(var(--modal-pad), calc(var(--safe-bottom) - 12px));
+  border-radius: var(--sheet-r);
   padding-top: 20px;
   padding-bottom: var(--sheet-foot);
   /* --keyboard: how much of the screen the on-screen keyboard covers
      (useSheet). The sheet stands on it, and is shorter by as much. */
-  --sheet-max: calc(100vh - 24px - var(--safe-top) - var(--keyboard, 0px));
+  --sheet-max: calc(100vh - 32px - var(--safe-top) - var(--keyboard, 0px));
   max-height: var(--sheet-max);
   margin-bottom: var(--keyboard, 0px);
   overflow-y: auto;
@@ -1659,15 +1687,33 @@ button:focus-visible {
    15.4) would keep it in the variable and then drop the sheet's height limit. */
 @supports (height: 100dvh) {
   .nsc-modal.nsc-sheet {
-    --sheet-max: calc(100dvh - 24px - var(--safe-top) - var(--keyboard, 0px));
+    --sheet-max: calc(100dvh - 32px - var(--safe-top) - var(--keyboard, 0px));
   }
 }
-/* Growing out of a day on the calendar, or going back into it. */
-.nsc-modal.nsc-sheet.is-growing {
-  border-radius: 32px;
-  box-shadow: var(--shadow);
+/* Rows that belong together, on a card of their own. */
+.nsc-group {
+  --fill: var(--inset-fill);
+  --disc: var(--inset-fill);
+  padding: 0 16px;
+  border-radius: var(--r-card);
+  background: var(--group);
 }
+.nsc-group + .nsc-group {
+  margin-top: 12px;
+}
+.nsc-group > :last-child {
+  border-bottom: none !important;
+}
+/* One that fills the screen runs to its bottom edge, clear of the home
+   indicator. */
 .nsc-modal.nsc-sheet.is-tall {
+  --sheet-foot: calc(var(--modal-pad) + var(--safe-bottom));
+  border-radius: var(--sheet-r) var(--sheet-r) 0 0;
+  /* The sheet's own colour carries on under it, so there's no gap at the
+     bottom of the screen while it gives a little on the way up. */
+  box-shadow:
+    0 60px 0 var(--bg-1),
+    var(--shadow);
   height: min(var(--sheet-max), 780px);
   display: flex;
   flex-direction: column;
@@ -1685,7 +1731,7 @@ button:focus-visible {
 /* A dialog's buttons, pinned to its foot while the rows above scroll under
    them (the day editor with every shift open, or the pay slip check, is
    taller than a phone). It bleeds to the dialog's edges (its padding,
-   --modal-pad), with a hairline where the rows pass beneath. */
+   --modal-pad), and the rows fade out as they pass beneath. */
 .nsc-sheet-actions {
   position: sticky;
   bottom: calc(-1 * var(--sheet-foot, var(--modal-pad, 16px)));
@@ -1696,8 +1742,20 @@ button:focus-visible {
   margin: 14px calc(-1 * var(--modal-pad, 16px))
     calc(-1 * var(--sheet-foot, var(--modal-pad, 16px)));
   padding: 12px var(--modal-pad, 16px) var(--sheet-foot, var(--modal-pad, 16px));
-  border-top: 1px solid var(--line-soft);
+  border-radius: 0 0 var(--sheet-r, 0) var(--sheet-r, 0);
   background: var(--bg-1);
+  box-shadow: 0 -4px 6px -1px var(--bg-1);
+}
+.is-tall > .nsc-sheet-actions {
+  border-radius: 0;
+}
+@media (max-width: 359px) {
+  .nsc-backdrop.is-bottom:not(.is-full) {
+    padding: 0 4px 4px;
+  }
+  .nsc-sheet-actions {
+    gap: 6px;
+  }
 }
 /* Stepping to another day in the editor: its rows slide in from the side
    the day came from. */
@@ -2480,15 +2538,16 @@ button[role="tab"]:active,
   }
 }
 
-/* iOS switch for on/off settings (a styled checkbox, so it stays a real,
-   labelled form control). The knob slides on a spring. */
+/* A switch for on/off settings (Switch in components.jsx). On an iPhone it's
+   the phone's own; elsewhere a styled checkbox in the same shape. Either way
+   it stays a real, labelled form control. */
 input.nsc-switch {
   -webkit-appearance: none;
   appearance: none;
   position: relative;
   flex-shrink: 0;
-  width: 51px;
-  height: 31px;
+  width: 62px;
+  height: 28px;
   margin: 0;
   border-radius: 999px;
   background: var(--switch-off);
@@ -2500,14 +2559,26 @@ input.nsc-switch::before {
   position: absolute;
   top: 2px;
   left: 2px;
-  width: 27px;
-  height: 27px;
-  border-radius: 50%;
+  width: 37px;
+  height: 24px;
+  border-radius: 12px;
   background: #ffffff;
   box-shadow:
     0 3px 8px rgba(0, 0, 0, 0.15),
     0 3px 1px rgba(0, 0, 0, 0.06);
   transition: transform var(--lift);
+}
+input.nsc-switch.is-real {
+  -webkit-appearance: auto;
+  appearance: auto;
+  width: auto;
+  height: auto;
+  border-radius: 0;
+  background: none;
+  accent-color: var(--switch-on);
+}
+input.nsc-switch.is-real::before {
+  content: none;
 }
 input.nsc-switch:disabled {
   opacity: 0.45;
@@ -2516,11 +2587,11 @@ input.nsc-switch:disabled {
 input.nsc-switch[aria-busy] {
   opacity: 0.7;
 }
-input.nsc-switch:checked {
+input.nsc-switch:checked:not(.is-real) {
   background: var(--switch-on);
 }
 input.nsc-switch:checked::before {
-  transform: translateX(20px);
+  transform: translateX(21px);
 }
 
 /* Reconcile rows: label · amount paid · variance. On a narrow phone there
