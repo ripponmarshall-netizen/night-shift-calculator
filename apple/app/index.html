@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Night Shift Calculator</title>
+    <meta name="theme-color" content="#121214" id="theme-color-meta" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta
+      name="apple-mobile-web-app-status-bar-style"
+      content="black-translucent"
+    />
+    <meta name="apple-mobile-web-app-title" content="NS Calculator" />
+    <meta
+      name="description"
+      content="Work out your night shift allowances (SP1, SP2, meal, taxi), base pay, overtime and holiday pay from your shift calendar. Free, offline and private. Unofficial; for Jamaica Fire Brigade personnel."
+    />
+    <link rel="icon" type="image/svg+xml" href="icon-192.svg" />
+    <!-- The app's typeface, from here so it works offline too. -->
+    <link
+      rel="preload"
+      href="vendor/figtree.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="apple.css" />
+    <script src="sample.js"></script>
+    <script>
+      // Apply the saved theme before first paint, so the loading screen and
+      // app don't flash dark for light-theme users.
+      (function () {
+        try {
+          var t =
+            (JSON.parse(localStorage.getItem("nsc:v3") || "{}") || {}).theme ||
+            "auto";
+          if (t === "auto") {
+            t =
+              window.matchMedia &&
+              matchMedia("(prefers-color-scheme: light)").matches
+                ? "light"
+                : "dark";
+          }
+          document.documentElement.setAttribute("data-theme", t);
+          var m = document.getElementById("theme-color-meta");
+          if (m)
+            m.setAttribute("content", t === "light" ? "#e9e7e0" : "#121214");
+        } catch (e) {}
+      })();
+      // Loading screen. While the code loads, the app icon floats in depth:
+      // its layers (tile, ring, hands, dot) hang apart in 3D and the icon
+      // rocks slowly, so they slide against each other, while the ring runs
+      // round as the loading arc and faint rings drift up out of the
+      // distance. Once the app has mounted (app.jsx calls nscSplashDone),
+      // the icon turns to face you and clicks together, the arc closes into
+      // the ring and the hands wind to the hour. Then it opens the way iOS
+      // launches an app: the icon's tile becomes a window onto the app,
+      // already there behind it, and the window grows from the icon to the
+      // whole screen while the icon's face dissolves into the page and the
+      // loading screen falls back behind it. Screen entrances wait
+      // (nsc-booting) until the window starts to open; nsc-intro keeps the
+      // cards still inside it, so the page arrives whole.
+      (function () {
+        var start = Date.now();
+        var reduce =
+          window.matchMedia &&
+          matchMedia("(prefers-reduced-motion: reduce)").matches;
+        var root = document.documentElement;
+        root.classList.add("nsc-booting", "nsc-intro");
+        // The opening plays in full the first time, and the first time after
+        // an update; any other time the app opens straight away (nsc-quick,
+        // styles.css). The version is APP_VERSION in helpers.jsx, which
+        // isn't loaded yet; calc.test.js checks the two match.
+        var VERSION = "5.9";
+        var quick = false;
+        try {
+          quick = localStorage.getItem("nsc:opened") === VERSION;
+          localStorage.setItem("nsc:opened", VERSION);
+        } catch (e) {
+          /* storage is off: the full opening, every time */
+        }
+        if (quick) root.classList.add("nsc-quick");
+        var slow = setTimeout(function () {
+          var sub = document.getElementById("nsc-splash-sub");
+          if (sub) sub.textContent = "Still loading… check your connection";
+        }, 12000);
+        var finish = function (el) {
+          root.classList.remove("nsc-booting");
+          if (el) el.remove();
+          // The intro entrance has played; later screens rise as usual.
+          setTimeout(function () {
+            root.classList.remove("nsc-intro", "nsc-quick");
+          }, 1400);
+        };
+        // A damped spring released from rest, as a function of t in [0, 1]:
+        // it settles (to 0.2%) by t = 1 and is nudged to land exactly on 1.
+        // z is the damping ratio: lower overshoots more.
+        var springFn = function (z) {
+          var wn = Math.log(500) / z;
+          var wd = wn * Math.sqrt(1 - z * z);
+          var k = z / Math.sqrt(1 - z * z);
+          var raw = function (t) {
+            return (
+              1 -
+              Math.exp(-z * wn * t) * (Math.cos(wd * t) + k * Math.sin(wd * t))
+            );
+          };
+          var miss = 1 - raw(1);
+          return function (t) {
+            return t <= 0 ? 0 : t >= 1 ? 1 : raw(t) + miss * t * t * t;
+          };
+        };
+        var smooth = function (a, b, t) {
+          var u = Math.min(1, Math.max(0, (t - a) / (b - a)));
+          return u * u * (3 - 2 * u);
+        };
+        // A new animation normally waits for the next frame to start, and
+        // holds its first keyframe until then: a moving part taken over
+        // mid-swing would stand still for a frame or two. Starting it at
+        // this frame's time (the time its current position was read at)
+        // carries the motion straight on.
+        var startNow = function (a) {
+          var now = document.timeline && document.timeline.currentTime;
+          if (a && now != null) a.startTime = now;
+          return a;
+        };
+        // Take a CSS-animated part over from wherever it is right now and
+        // ease it to `to`, so changing what it's doing never makes it jump.
+        var takeOver = function (node, to, ms, easing) {
+          if (!node || !node.animate) return;
+          var from = getComputedStyle(node).transform;
+          node.style.animation = "none";
+          node.style.transform = to;
+          var frames = [
+            { transform: from && from !== "none" ? from : "none" },
+            { transform: to },
+          ];
+          try {
+            startNow(node.animate(frames, { duration: ms, easing: easing }));
+          } catch (e) {
+            startNow(
+              node.animate(frames, { duration: ms, easing: "ease-out" }),
+            );
+          }
+        };
+
+        // The icon stops rocking and turns to face you on a spring, from
+        // wherever the rock has it; the CSS for .is-ready does the rest
+        // (layers down onto the tile, the arc closing, the hands winding).
+        var assemble = function (el) {
+          el.classList.add("is-ready");
+          el.setAttribute("aria-busy", "false");
+          var spring =
+            getComputedStyle(root).getPropertyValue("--ease-snappy").trim() ||
+            "ease-out";
+          takeOver(el.querySelector(".nsc-obj"), "none", 700, spring);
+          takeOver(el.querySelector(".nsc-float"), "none", 500, "ease-out");
+        };
+
+        // The plain way out: an ordinary open, reduced motion, or nothing to
+        // open a window with.
+        var fadeOut = function (el) {
+          el.classList.add("is-leaving");
+          el.setAttribute("aria-hidden", "true");
+          root.classList.remove("nsc-booting");
+          setTimeout(function () {
+            finish(el);
+          }, 400);
+        };
+
+        // Open the icon into the app. The app (#nsc-app) is drawn inside a
+        // rounded window (clip-path) that starts as the icon's tile and
+        // grows to the screen, with the page scaled to the window's width
+        // and centred in it, as iOS draws an app opening from its icon.
+        // In the same frame the 3D icon is swapped for a flat copy inside
+        // the window (.nsc-cover), so nothing visibly changes, and the
+        // loading screen drops behind the app. The window's size follows a
+        // damped spring, worked out frame by frame because the page's scale,
+        // the window's place and its corners all derive from it.
+        // Nothing is ever seen through anything else for more than a frame
+        // or two: the clock is gone before the window is half grown (it
+        // grows only a little, so it never sweeps across the page), the
+        // tile clears just after it, and the screen behind dims, as the
+        // Home Screen does, so the window's edge reads in light mode too.
+        var reveal = function (el) {
+          var app = document.getElementById("nsc-app");
+          var face = el.querySelector(".nsc-face");
+          var a = face && face.getBoundingClientRect();
+          if (!app || !app.animate || !a || !a.width) return fadeOut(el);
+          var vw = document.documentElement.clientWidth || window.innerWidth;
+          var vh = window.innerHeight;
+          var R = app.getBoundingClientRect();
+          var H = app.offsetHeight;
+          var right = app.offsetWidth - vw + R.left;
+          var r0 = parseFloat(getComputedStyle(face).borderTopLeftRadius) || 0;
+          var MS = 640;
+          var STEPS = 48;
+          var spring = springFn(0.86);
+          var cover = document.createElement("div");
+          cover.className = "nsc-cover";
+          cover.style.cssText =
+            "left:" +
+            -R.left +
+            "px;top:" +
+            -R.top +
+            "px;width:" +
+            vw +
+            "px;height:" +
+            vh +
+            "px";
+          // The icon's glyph, at the size that shows as the icon's size
+          // once the page is scaled down to the icon's width.
+          cover.innerHTML =
+            '<svg viewBox="0 0 192 192" width="' +
+            vw +
+            '" height="' +
+            vw +
+            '" fill="none" stroke="#f4f4f5" stroke-width="6"' +
+            ' stroke-linecap="round" stroke-linejoin="round">' +
+            '<circle cx="96" cy="96" r="60"/><path d="M96 56 v40 l28 18"/>' +
+            '<circle cx="138" cy="58" r="14" fill="#e0a43c" stroke="none"/>' +
+            "</svg>";
+          var glyph = cover.firstChild;
+          var dim = document.createElement("div");
+          dim.className = "nsc-dim";
+          var frames = [];
+          var fade = [];
+          var mark = [];
+          for (var i = 0; i <= STEPS; i++) {
+            var p = spring(i / STEPS);
+            var q = Math.min(1, p);
+            // The window, on screen.
+            var wx = a.left * (1 - p);
+            var wy = a.top * (1 - p);
+            var ww = a.width + (vw - a.width) * p;
+            var wh = a.height + (vh - a.height) * p;
+            var k = ww / vw;
+            // The page: as wide as the window, its middle on the window's.
+            var tx = wx - R.left * (1 - k);
+            var ty = wy + wh / 2 - (k * vh) / 2 - R.top * (1 - k);
+            var frame = {
+              transform:
+                "translate(" +
+                tx.toFixed(2) +
+                "px, " +
+                ty.toFixed(2) +
+                "px) scale(" +
+                k.toFixed(5) +
+                ")",
+            };
+            // The window, in the page's own (unscaled) units. Its corners
+            // round out a little as it grows, then square off as it meets
+            // the edges of the screen.
+            var kq = (a.width + (vw - a.width) * q) / vw;
+            var hq = (a.height + (vh - a.height) * q) / kq;
+            var top = vh / 2 - hq / 2 - R.top;
+            var bottom = H - (vh / 2 + hq / 2 - R.top);
+            var rad = (r0 + (44 - r0) * q) * (1 - smooth(0.8, 1, q));
+            frame.clipPath =
+              "inset(" +
+              top.toFixed(2) +
+              "px " +
+              right.toFixed(2) +
+              "px " +
+              bottom.toFixed(2) +
+              "px " +
+              -R.left +
+              "px round " +
+              (rad / kq).toFixed(2) +
+              "px)";
+            frames.push(frame);
+            fade.push({ opacity: 1 - smooth(0.05, 0.3, p) });
+            // The clock: from the icon's size it grows by a third at most
+            // (rather than with the window), and fades out early.
+            mark.push({
+              opacity: 1 - smooth(0, 0.16, p),
+              transform:
+                "scale(" + ((a.width * (1 + 0.33 * q)) / ww).toFixed(5) + ")",
+            });
+          }
+          app.appendChild(cover);
+          el.appendChild(dim);
+          app.classList.add("is-revealing");
+          el.classList.add("is-opening");
+          el.setAttribute("aria-hidden", "true");
+          root.classList.remove("nsc-booting");
+          var timing = { duration: MS, easing: "linear" };
+          // One animation for both, so they always step together: the
+          // scale alone could run off the main thread while the corners
+          // can't, and any hitch would split the window from the page.
+          var opened = startNow(app.animate(frames, timing));
+          startNow(cover.animate(fade, timing));
+          if (glyph && glyph.animate) startNow(glyph.animate(mark, timing));
+          // The loading screen behind falls away: it grows a little, as if
+          // passed, its name and glow fade, and it dims.
+          var away = {
+            duration: MS * 0.8,
+            easing: "cubic-bezier(0.2, 0.7, 0.3, 1)",
+            fill: "forwards",
+          };
+          startNow(
+            el.animate(
+              [{ transform: "none" }, { transform: "scale(1.06)" }],
+              away,
+            ),
+          );
+          startNow(dim.animate([{ opacity: 0 }, { opacity: 1 }], away));
+          [".nsc-splash-text", ".nsc-glow"].forEach(function (s) {
+            var n = el.querySelector(s);
+            // From wherever it is: the rings have already faded.
+            var o = n ? parseFloat(getComputedStyle(n).opacity) : 0;
+            if (o > 0 && n.animate) {
+              startNow(
+                n.animate([{ opacity: o }, { opacity: 0 }], {
+                  duration: MS * 0.35,
+                  easing: "ease-out",
+                  fill: "forwards",
+                }),
+              );
+            }
+          });
+          var done = false;
+          var end = function () {
+            if (done) return;
+            done = true;
+            app.classList.remove("is-revealing");
+            cover.remove();
+            finish(el);
+          };
+          opened.onfinish = end;
+          setTimeout(end, MS + 300);
+        };
+
+        window.nscSplashDone = function () {
+          window.nscSplashDone = function () {};
+          clearTimeout(slow);
+          var el = document.getElementById("nsc-splash");
+          if (!el) return finish(null);
+          if (quick || reduce || !el.animate) return fadeOut(el);
+          // On a fast load, let the icon float a moment before it settles.
+          var wait = Math.max(0, 300 - (Date.now() - start));
+          setTimeout(function () {
+            assemble(el);
+            // By now the assembly's springs are within half a percent of
+            // rest, so swapping the icon for its flat copy can't be seen.
+            setTimeout(function () {
+              reveal(el);
+            }, 620);
+          }, wait);
+        };
+      })();
+    </script>
+  </head>
+  <body>
+    <!-- iOS colours the status bar from this strip; see .nsc-statusbar. -->
+    <div class="nsc-statusbar" aria-hidden="true"></div>
+    <!-- Loading screen: an overlay above the app (outside #nsc-app), so it
+         can open into the app after React mounts. See nscSplashDone. -->
+    <div id="nsc-splash" class="nsc-splash" role="status" aria-busy="true">
+      <div class="nsc-glow" aria-hidden="true"><i></i></div>
+      <!-- The app icon (icon-192.svg) taken apart into layers: a tile with
+           a little thickness to it, then the ring, the hands and the dot,
+           each hanging further in front. Every layer is its own element,
+           so the GPU keeps it all moving while the app's code loads;
+           styles.css places them in depth. -->
+      <div class="nsc-scene" aria-hidden="true">
+        <span class="nsc-floor"></span>
+        <div class="nsc-float">
+          <div class="nsc-obj">
+            <i class="nsc-side" style="--i: 5"></i>
+            <i class="nsc-side" style="--i: 4"></i>
+            <i class="nsc-side" style="--i: 3"></i>
+            <i class="nsc-side" style="--i: 2"></i>
+            <i class="nsc-side" style="--i: 1"></i>
+            <div class="nsc-face"></div>
+            <div class="nsc-layer" style="--z: 20px; --zr: 0.4px">
+              <div class="nsc-spin">
+                <svg viewBox="0 0 192 192">
+                  <circle
+                    class="nsc-arc"
+                    cx="96"
+                    cy="96"
+                    r="60"
+                    fill="none"
+                    stroke="#f4f4f5"
+                    stroke-width="6"
+                    stroke-linecap="round"
+                    transform="rotate(-90 96 96)"
+                  />
+                </svg>
+              </div>
+            </div>
+            <div class="nsc-layer" style="--z: 32px; --zr: 0.8px">
+              <svg viewBox="0 0 192 192">
+                <path
+                  class="nsc-hands"
+                  d="M96 56 v40 l28 18"
+                  stroke="#f4f4f5"
+                  stroke-width="6"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                  fill="none"
+                />
+              </svg>
+            </div>
+            <div class="nsc-layer" style="--z: 46px; --zr: 1.2px">
+              <svg viewBox="0 0 192 192">
+                <circle cx="138" cy="58" r="14" fill="#e0a43c" />
+              </svg>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="nsc-splash-text">
+        <div class="nsc-splash-title">Night Shift Calculator</div>
+        <div class="nsc-splash-sub" id="nsc-splash-sub">Loading</div>
+      </div>
+    </div>
+    <!-- The app. The wrapper is what the loading screen opens: it's drawn
+         in a window growing from the icon (see reveal in the <head>). -->
+    <div id="nsc-app"><div id="root"></div></div>
+
+    <!-- React 18.3.1, served from here (vendor/, copied unchanged from npm)
+         rather than a CDN: a first install doesn't depend on unpkg being up,
+         and doesn't wait on a connection to another site. -->
+    <script
+      src="vendor/react.production.min.js"
+    ></script>
+    <script
+      src="vendor/react-dom.production.min.js"
+    ></script>
+    <script>
+      fetch("app.compiled.json").then((r) => r.json()).then((j) => {
+        for (const c of j.codes) { const s = document.createElement("script"); s.text = c; document.head.appendChild(s); }
+      });
+    </script>
+    <script src="apple.js"></script>
+  </body>
+</html>
