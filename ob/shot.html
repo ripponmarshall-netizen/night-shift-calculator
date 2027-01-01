@@ -1,0 +1,170 @@
+<!doctype html><meta charset="utf-8"><title>Pictures (made-up data)</title>
+<style>html{scrollbar-width:none}body{margin:0;background:#888}#out{position:fixed;left:-9999px}</style>
+<pre id="out">starting</pre><div id="row" aria-hidden="true" inert></div>
+<script>
+function seedData(theme) {
+  /* global periodFor, shiftPeriod, rotationEntries, rotationSlot, ymd, blankDay,
+     periodDays, aggregate, periodLabel, periodKey, DEFAULT_RATES, DEFAULT_TAX,
+     newMember, crewDayFrom */
+  const today = periodFor(new Date());
+  const anchor = ymd(today.start);
+  const rotations = [{ from: "", anchor }];
+  const basePay = { monthly: "185000", compulsory: "12000" };
+  const entries = {};
+  const periods = [-3, -2, -1, 0].map((d) => shiftPeriod(today, d));
+  for (const p of periods)
+    Object.assign(entries, rotationEntries(p, anchor, "S"));
+  const set = (key, fn) => {
+    const e = entries[key] || blankDay();
+    entries[key] = fn({ ...e, dist: { ...e.dist } });
+  };
+  // Days of a period that the rotation puts on a given slot.
+  const slotDays = (p, slot) =>
+    periodDays(p)
+      .map(ymd)
+      .filter((k) => rotationSlot(k, anchor) === slot);
+  // Extra shifts: a different number each period, so History has a trend.
+  const extras = [1, 2, 1, 3];
+  periods.forEach((p, i) => {
+    const off = slotDays(p, "off");
+    for (let j = 0; j < extras[i]; j++) {
+      const key = off[1 + j * 2];
+      if (key) set(key, (e) => ({ ...e, [j % 2 ? "pm10" : "pm3"]: true }));
+    }
+  });
+  // This period: a Straight Day with overtime after it (on an off day the
+  // extras above left free: it can't share a day with a 3PM), a 10PM after
+  // a 3PM and a day of vacation leave.
+  const cur = periods[3];
+  const sdDay = slotDays(cur, "off")[4];
+  if (sdDay) set(sdDay, (e) => ({ ...e, sd: true, sdOt: "2.5" }));
+  const pm3Day = slotDays(cur, "pm3")[1];
+  if (pm3Day) set(pm3Day, (e) => ({ ...e, pm10: true }));
+  const leaveDay = slotDays(cur, "am7")[3];
+  if (leaveDay) set(leaveDay, (e) => ({ ...e, duty: { am7: "vacation" } }));
+
+  // Three earlier periods already saved, one checked against its pay slip.
+  const rates = { ...DEFAULT_RATES, otUnit: "hours" };
+  const counts = { pm3: "", pm10: "", am7: "" };
+  const snapshots = periods.slice(0, 3).map((p, i) => {
+    const t = aggregate(
+      entries,
+      p,
+      "basic",
+      "S",
+      counts,
+      basePay,
+      rates,
+      rotations,
+    );
+    const { dayHours, dayHolidayHours, ...kept } = t;
+    void dayHours;
+    void dayHolidayHours;
+    const at = new Date(p.end.getTime() + 2 * 86400000).toISOString();
+    const snap = {
+      at,
+      period: periodLabel(p),
+      periodKey: periodKey(p),
+      mode: "basic",
+      basicDistance: "S",
+      totals: { ...kept, rates: { ...t.rates } },
+      counts,
+      basePay,
+      tax: { ...DEFAULT_TAX },
+    };
+    if (i === 2) {
+      snap.reconcile = {
+        sp1: String(t.sp1),
+        sp2: String(t.sp2),
+        meal: String(t.meal),
+        taxi: String(t.taxi),
+        at,
+      };
+    }
+    return snap;
+  });
+
+  // A watch of four, on the same rotation, each with their own pay.
+  const crewEntries = {};
+  const watchFill = rotationEntries(cur, anchor, "S");
+  for (const d of periodDays(cur)) {
+    const day = crewDayFrom(watchFill[ymd(d)]);
+    if (day) crewEntries[ymd(d)] = day;
+  }
+  const people = [
+    ["A. Brown", "5512", "L/Cpl", "178000", "S"],
+    ["C. Davis", "5530", "Cpl", "192500", "L"],
+    ["K. Morgan", "5547", "Sgt", "214000", "S"],
+    ["T. Campbell", "5561", "Fm", "165000", "S"],
+  ];
+  const members = people.map(([name, empNo, rank, monthly, dist], i) => {
+    const m = { ...newMember(name, empNo), id: "m" + i, rank, dist };
+    m.basePay = { monthly, compulsory: "12000" };
+    return m;
+  });
+  const extraDay = slotDays(cur, "off")[2];
+  if (extraDay) {
+    members[1].days[extraDay] = { ...blankDay(), pm3: true };
+  }
+  const vlDay = slotDays(cur, "pm10")[2];
+  if (vlDay && crewEntries[vlDay]) {
+    members[2].days[vlDay] = {
+      ...crewEntries[vlDay],
+      duty: { pm10: "vacation" },
+    };
+  }
+
+  const s = JSON.parse(localStorage.getItem("nsc:v3") || "{}");
+  Object.assign(s, {
+    theme,
+    onboarded: true,
+    entries,
+    rotations,
+    basePay,
+    snapshots,
+    crew: {
+      entries: crewEntries,
+      members,
+      rotations,
+      sortBy: "name",
+      watch: "A Watch",
+      station: "Port Antonio",
+    },
+    crewHistory: [],
+  });
+  localStorage.setItem("nsc:v3", JSON.stringify(s));
+  // Home's calendar open, whatever the last run left.
+  localStorage.setItem(
+    "nsc:ui",
+    JSON.stringify({ calendarOpen: true, welcomed: true }),
+  );
+  return { sdDay };
+}
+
+
+const P=new URLSearchParams(location.hash.slice(1)),list=P.get("s").split(",").map(x=>x.split(":"));
+const W=+(P.get("w")||393),H=+(P.get("h")||852),OUTW=+(P.get("o")||600),K=OUTW/W;
+const host=document.getElementById("row"),sh=host.attachShadow({mode:"closed"}),row=document.createElement("div");row.style.cssText="position:relative;height:"+Math.round(H*K)+"px";sh.append(row);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function boot(x){const f=document.createElement("iframe");f.style.cssText=`position:absolute;border:0;left:${x}px;top:0;width:${W}px;height:${H}px;transform-origin:0 0;transform:scale(${K})`;f.src="app/index.html";row.append(f);
+ for(let i=0;i<300;i++){await wait(100);try{const d=f.contentDocument;if(d.querySelector("main")&&!d.documentElement.classList.contains("nsc-booting")&&!d.getElementById("nsc-splash"))break}catch(e){}}
+ const st=f.contentDocument.createElement("style");st.textContent="*{scrollbar-width:none!important}::-webkit-scrollbar{display:none}";f.contentDocument.head.append(st);return f}
+const btn=(d,re,tag="button,[role=tab]")=>[...d.querySelectorAll(tag)].find(e=>re.test((e.getAttribute("aria-label")||"")+"|"+e.textContent));
+const to=(w,d,sel,n=0)=>{const e=d.querySelectorAll(sel)[n],h=d.querySelector(".nsc-header");w.scrollTo(0,e.getBoundingClientRect().top+w.scrollY-(h?h.offsetHeight:0)-12)};
+(async()=>{localStorage.clear();localStorage.setItem("nsc:opened","6.9");const f0=await boot(0);const w0=f0.contentWindow;
+ const seeds={};let sd;for(const t of ["light","dark"]){const r=new w0.Function("localStorage","theme","return ("+seedData.toString()+")(theme)")(w0.localStorage,t);sd=r.sdDay;seeds[t]=localStorage.getItem("nsc:v3")}
+ f0.remove();let x=0;const log=[];
+ for(const [name,theme] of list){localStorage.setItem("nsc:v3",seeds[theme]);localStorage.setItem("nsc:ui",JSON.stringify({calendarOpen:true,welcomed:true}));
+  const f=await boot(x);x+=OUTW+(P.has("gap")?20:0);const w=f.contentWindow,d=f.contentDocument;await wait(2200);
+  try{
+  if(name=="calendar"){to(w,d,"#calendar-section");await wait(900)}
+  if(name=="day"){to(w,d,"#calendar-section");await wait(500);const c=[...d.querySelectorAll(".nsc-day")].find(e=>new RegExp("^"+Number(sd.slice(8))+"(\\D|$)").test(e.textContent)&&/SD|Straight/.test(e.textContent+e.getAttribute("aria-label")));c.scrollIntoView({block:"center"});await wait(300);c.click();await wait(1400)}
+  if(name=="breakdown"){to(w,d,"section:has(.nsc-bd-row)");await wait(900)}
+  if(name=="setup"){btn(d,/^\|\s*Setup$/).click();await wait(1500)}
+  if(name=="history"){btn(d,/History/,"[role=tab]").click();await wait(2400)}
+  if(name=="payslip"){btn(d,/History/,"[role=tab]").click();await wait(1500);btn(d,/^Open /).click();await wait(1300);btn(d,/pay slip/).click();await wait(1300);d.activeElement?.blur()}
+  if(name=="watch"){btn(d,/Watch/,"[role=tab]").click();await wait(2000);to(w,d,"main section",1);await wait(900)}
+  }catch(e){log.push(name+" "+e)}
+  await wait(500)}
+ document.getElementById("out").textContent=log.join("; ")+" ALLFINISHED"})();
+</script>

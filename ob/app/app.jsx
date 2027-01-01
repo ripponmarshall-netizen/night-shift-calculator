@@ -1061,9 +1061,9 @@ function AboutView({ onBack, rates, onSetup }) {
         </div>
       </Card>
 
-      <Card style={{ padding: "0 20px" }}>
-        <SettingsLink icon="undo" title="Set up again" detail="Not happy with your setup? Go back to the welcome questions. You see what changes first." onClick={onSetup} />
-      </Card>
+      <div className="nsc-group" style={{ background: "var(--bg-1)", padding: "0 20px", marginBottom: 12 }}>
+        <SettingsLink icon="undo" title="Set up again" detail="Not happy with your setup? Go back to the first questions." onClick={onSetup} />
+      </div>
 
       <Card style={{ paddingTop: 6, paddingBottom: 6 }}>
         <GuideSection {...fold("round")} icon="day" title="Finding your way round">
@@ -1105,7 +1105,7 @@ function AboutView({ onBack, rates, onSetup }) {
         </GuideSection>
 
         <GuideSection {...fold("again")} icon="undo" title="If your setup is wrong">
-          <GuideRule label="Set up again" value={<>The button above, or in Settings. It fills in this pay period again and changes your rotation, taxi and monthly pay. Days you added or changed yourself can stay. History, your watch, your rates and every other period's shifts aren't touched, and you can undo it.</>} />
+          <GuideRule label="Set up again" value={"Above, or in Settings. It fills in this pay period again from new answers. Days you changed yourself can stay, and so do History, your watch and your rates. You can undo it."} />
           <GuideRule label="New rotation" value={<>If it changed partway through the period, use {b("Auto-fill")} on the calendar, then {b("Partway through")}.</>} />
           <GuideRule label="One period" value={<>{b(<>Settings<To />Backup<To />Reset this period</>)} empties it and keeps your pay and rotation.</>} />
         </GuideSection>

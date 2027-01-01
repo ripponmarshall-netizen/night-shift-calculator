@@ -238,16 +238,16 @@ function ObWelcome({ headRef }) {
         <img src="icon-192.svg" alt="" width="76" height="76" />
         <h1 ref={headRef} tabIndex={-1} className="nsc-title">Know your pay before the slip comes</h1>
       </div>
+      {IN_IOS_BROWSER && (
+        <div className="nsc-note is-warn" style={{ margin: "22px 4px 0", fontSize: 15 }}>
+          <strong style={{ color: "var(--ink)", fontWeight: 600 }}>Add it to your Home Screen first.</strong> In Safari, tap Share, then Add to Home Screen, and set it up from there. The app on your Home Screen doesn't see what you enter here.
+        </div>
+      )}
       <div className="nsc-ob-points">
         <ObPoint icon="calendar" tone="sky" title="Fill in your rotation" text="Tap one day you work a 7AM and the whole pay period fills in." />
         <ObPoint icon="wallet" tone="sage" title="See what every shift adds" text="Allowances, overtime and holiday pay, worked out line by line." />
         <ObPoint icon="check" tone="lav" title="Check your pay slip" text="Save the period, then compare it when the slip comes." />
       </div>
-      {IN_IOS_BROWSER && (
-        <div className="nsc-note is-warn" style={{ marginTop: 26 }}>
-          <strong style={{ color: "var(--ink)", fontWeight: 600 }}>Add it to your Home Screen first.</strong> In Safari, tap Share, then Add to Home Screen, and set it up from there. The app on your Home Screen doesn't see what you enter here.
-        </div>
-      )}
       <p className="nsc-ob-note">Free, and works offline. What you enter stays on this phone unless you choose to save it online. Made by a member. Not an official Jamaica Fire Brigade app.</p>
     </>
   );

@@ -1007,8 +1007,9 @@ function mergePeriodFill(entries, period, fill, replace, fromKey) {
    Doing it over has to undo what the last setup put on the calendar without
    touching what the person logged themselves, so a day counts as setup's own
    only while it's exactly as setup would have made it: the same shifts, with
-   no hours, leave, swap, overtime mark or holiday changed by hand, and (when
-   the distance is set shift by shift: dist) the same taxi distance. */
+   no hours, leave, swap or overtime mark set by hand, and (when the distance
+   is set shift by shift: dist) the same taxi distance. A holiday changed by
+   hand belongs to the date, not its shifts, so it doesn't count here. */
 function setupMadeDays(entries, period, plan, counts, dist) {
   const n = (v) => Number(v) > 0;
   let made = {}, by = null;
@@ -1026,7 +1027,7 @@ function setupMadeDays(entries, period, plan, counts, dist) {
   const days = Object.keys(made).filter((k) => {
     const e = entries[k];
     return !!e && SHIFT_KEYS.every((s) => !!e[s] === !!made[k][s])
-      && e.holiday == null && !holds(e.hours) && !holds(e.duty) && !holds({ v: e.sdOt })
+      && !holds(e.hours) && !holds(e.duty) && !holds({ v: e.sdOt })
       && !SHIFT_KEYS.some((s) => otSet(e, s) != null)
       && (!dist || SHIFT_KEYS.every((s) => !e[s] || !e.dist || (e.dist[s] || "S") === dist));
   });
@@ -1057,11 +1058,11 @@ function setupPlan(now, answers) {
   for (const d of periodDays(period)) {
     const k = ymd(d), cur = out[k];
     if (!cur) continue;
-    if (mine.has(k)) { delete out[k]; continue; }
-    // A holiday changed by hand belongs to the date, not its shifts.
     if (!hasShifts(cur)) continue;
-    changed.push(k);
-    if (kept) continue;
+    if (!mine.has(k)) {
+      changed.push(k);
+      if (kept) continue;
+    }
     if (cur.holiday != null) out[k] = { ...blankDay(), holiday: cur.holiday };
     else delete out[k];
   }

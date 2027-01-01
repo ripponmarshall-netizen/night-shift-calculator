@@ -528,7 +528,7 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
         {/* On every tab. Not while setup itself has Settings open (Check rates). */}
         {(onSetup || onAbout) && (
           <div className="nsc-group" style={{ marginTop: 20 }}>
-            {onSetup && <SettingsLink icon="undo" title="Set up again" detail="Back to the welcome questions. You see what changes first." onClick={() => closeThen(onSetup)} />}
+            {onSetup && <SettingsLink icon="undo" title="Set up again" detail="Back to the first questions. You see what changes first." onClick={() => closeThen(onSetup)} />}
             {onAbout && <SettingsLink icon="doc" title="How to use the app" detail="Steps, shortcuts and about" onClick={() => closeThen(onAbout)} />}
           </div>
         )}
