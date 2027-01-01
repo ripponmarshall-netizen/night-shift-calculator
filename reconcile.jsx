@@ -27,16 +27,15 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
 
   return (
     <ModalFrame dismiss={dismiss} sheet zIndex={85} maxWidth={560} label="Pay slip check">
-        <ModalHead eyebrow="Pay slip check" title="What were you actually paid?" onClose={close}>
-          <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 4 }}>{snapshot.period}</div>
+        <ModalHead title="What were you actually paid?" onClose={close}>
+          <div className="mono" style={{ color: "var(--ink-faint)" }}>{snapshot.period}</div>
         </ModalHead>
 
         <div style={{ fontSize: 14, color: "var(--ink-dim)", marginBottom: 14, lineHeight: 1.5 }}>
           Copy the amounts from your pay slip, before tax and deductions. Leave out any line you don't have. With no total, only the lines you enter are compared.
         </div>
 
-        <div style={{ borderTop: "1px solid var(--line-soft)" }} />
-
+        <div className="nsc-group">
         {lines.map((l) => {
           const a = Number(actual[l.k]);
           const hasActual = actual[l.k] !== "" && Number.isFinite(a);
@@ -73,10 +72,8 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
             </div>
           );
         })}
-
-        <div>
           <div className="recon-row" style={{
-            padding: "14px 0", marginBottom: 6,
+            padding: "14px 0",
             gap: 8, alignItems: "center",
           }}>
             <div>
@@ -106,7 +103,10 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
             </div>
           </div>
 
-          <div className="label" style={{ marginBottom: 6 }}>Notes</div>
+        </div>
+
+        <div>
+          <div className="label" style={{ margin: "18px 0 6px" }}>Notes</div>
           <textarea
             value={actual.notes}
             onChange={(e) => set("notes", e.target.value)}
@@ -120,7 +120,7 @@ function ReconcileModal({ snapshot, onSave, onClose }) {
         {/* Pinned to the foot of the dialog, so Save is in reach from any line. */}
         <div className="nsc-sheet-actions">
           <button onClick={close} style={ghostBtn()}>Cancel</button>
-          <button onClick={save} style={{ ...accentBtn(), flex: 1 }}>Save pay slip check</button>
+          <button onClick={save} style={{ ...accentBtn(), flex: 1 }}>Save check</button>
         </div>
     </ModalFrame>
   );

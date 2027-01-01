@@ -1031,7 +1031,7 @@ function ModalFrame({ dismiss, sheet, day, tall, zIndex = 70, maxWidth = 520, ro
     <div
       onPointerDown={(e) => { downOnBackdrop.current = e.target === e.currentTarget; }}
       onClick={(e) => { if (e.target === e.currentTarget && downOnBackdrop.current) close(); }}
-      className={"nsc-backdrop" + (sheet ? " is-bottom" : "") + c} style={{ zIndex }}>
+      className={"nsc-backdrop" + (sheet ? " is-bottom" : "") + (sheet && tall ? " is-full" : "") + c} style={{ zIndex }}>
       {sheet && <span ref={scrimRef} className="nsc-scrim" aria-hidden />}
       <div ref={ref} tabIndex={-1} onClick={(e) => e.stopPropagation()} role={role} aria-modal="true" aria-label={label}
         className={"nsc-modal " + (sheet ? "nsc-sheet" : "nsc-center") + (tall ? " is-tall" : "") + c} style={{ maxWidth, ...style }}>
@@ -1201,7 +1201,7 @@ function useSheet(sheetRef, scrimRef, dismiss, day) {
     // Out of a day on the calendar, and back into it: the whole sheet, scaled
     // to the day's box (nearly its shape), so nothing inside is laid out
     // again on the way. at: 0 open, 1 the day's box.
-    let grown = false, growing = null, squaring = 0;
+    let grown = false, growing = null;
     const grow = (from, to, cell, opts, done) => {
       el.style.transform = "";
       el.style.transformOrigin = "0 0";
@@ -1222,11 +1222,6 @@ function useSheet(sheetRef, scrimRef, dismiss, day) {
         scrim.animate(path.map((at) => ({ opacity: Math.max(0, Math.min(1, 1 - at)) })), timing),
       ];
       growing = small;
-      // Round at the foot too while it's clear of the screen's edge.
-      el.classList.add("is-growing");
-      clearTimeout(squaring);
-      const near = path.findIndex((at) => at < 0.05);
-      if (to === 0) squaring = setTimeout(() => el.classList.remove("is-growing"), Math.max(0, near) * 1000 / 60);
       running[0].onfinish = () => { done?.(); };
       return timing.duration;
     };
@@ -1249,8 +1244,6 @@ function useSheet(sheetRef, scrimRef, dismiss, day) {
         return grow(at, 1, cell, { spring: SPRING.calm, until: 975 });
       }
       if (growing) landed();
-      clearTimeout(squaring);
-      el.classList.remove("is-growing");
       hold();
       const h = height();
       return play({ to: h * 1.12, velocity: Math.max(fling, 0), spring: SPRING.leave, until: h });
@@ -1349,7 +1342,6 @@ function useSheet(sheetRef, scrimRef, dismiss, day) {
     vv?.addEventListener("scroll", onKeyboard);
     return () => {
       dismiss.exit.current = null;
-      clearTimeout(squaring);
       running?.forEach((an) => { an.onfinish = null; an.cancel(); });
       el.removeEventListener("touchstart", onStart);
       el.removeEventListener("touchmove", onMove);
@@ -1361,19 +1353,27 @@ function useSheet(sheetRef, scrimRef, dismiss, day) {
   }, []);
 }
 
-/* ModalHead — small label, title, optional lines under it, and a close
-   button, as every modal opens. */
-function ModalHead({ eyebrow, title, onClose, children }) {
+/* ModalHead — how every sheet opens: close on the left, its name in the
+   middle, and optional lines under that. */
+function ModalHead({ title, onClose, children }) {
+  const more = React.Children.toArray(children).length > 0;
   return (
-    <div className="nsc-modal-head" style={{ alignItems: eyebrow || children ? "flex-start" : "center" }}>
+    <div className="nsc-modal-head">
+      <button onClick={onClose} style={iconBtn()} aria-label="Close"><XIcon /></button>
       <div style={{ minWidth: 0 }}>
-        {eyebrow && <div className="label">{eyebrow}</div>}
-        <div className="nsc-h" style={{ fontSize: 24, letterSpacing: "-0.025em", lineHeight: 1.2, marginTop: eyebrow ? 3 : 0 }}>{title}</div>
+        <div className={"nsc-sheet-title" + (more ? " has-more" : "")}>{title}</div>
         {children}
       </div>
-      <button onClick={onClose} style={iconBtn()} aria-label="Close"><XIcon /></button>
     </div>
   );
+}
+
+/* Switch — an on/off setting. Safari draws the iPhone's own switch for a
+   checkbox that asks for it (17.4 on), which also ticks the phone; anywhere
+   else styles.css draws one. Takes what a checkbox takes. */
+const REAL_SWITCH = "switch" in HTMLInputElement.prototype;
+function Switch(props) {
+  return <input type="checkbox" {...(REAL_SWITCH ? { switch: "" } : null)} className={"nsc-switch" + (REAL_SWITCH ? " is-real" : "")} {...props} />;
 }
 
 /* The close mark (SF Symbols' xmark), drawn so it's crisp at any size. */
@@ -1891,7 +1891,7 @@ function useModalDismiss(onClose) {
 Object.assign(window, {
   Card, ScreenTitle, screenHead, useScreenHead, Cents, SectionHead, Row, Sub, SegToggle,
   StepPair, iconBtn, bareBtn, primaryBtn, ghostBtn, accentBtn, linkBtn, TickMark, TrendMark, To, HolidayDot,
-  ModalFrame, ModalHead, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
+  ModalFrame, ModalHead, Switch, PeriodNav, ChoiceCard, XIcon, ChevronIcon, FoldChevron, LineIcon, DownloadIcon, ImageIcon, CopyIcon,
   AnimatedNumber, SPRING, springPath, useSlide, useReorder, ChartTip, useChartCursor, PAY_PARTS, SplitBar, useFoldAway, AnimatedRow, sanitizeDecimal, useModalDismiss,
   openBackLayer, closeBackLayer, stepDay,
   prefersReducedMotion, Collapse, showToast, ToastHost, SwipeRow, Waiting,

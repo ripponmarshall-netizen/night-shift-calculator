@@ -291,16 +291,17 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile, onDelete }) {
   const { total: reconTotal, hasGrand: reconHasGrand, hasTotal: reconHasTotal, variance: reconVar } = reconTotals(recon, t);
   return (
     <ModalFrame dismiss={dismiss} sheet zIndex={80} maxWidth={540} label={`Saved result, ${snap.period}`}>
-        <ModalHead eyebrow="Saved result" title={snap.period} onClose={close}>
-          <div className="mono" style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 3 }}>Saved {fmtDate(new Date(snap.at), { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</div>
+        <ModalHead title={snap.period} onClose={close}>
+          <div className="mono" style={{ color: "var(--ink-faint)" }}>Saved {fmtDate(new Date(snap.at), { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" })}</div>
         </ModalHead>
 
-        <div className="nsc-card is-tone is-sage" style={{ marginBottom: 20 }}>
+        <div className="nsc-card is-tone is-sage" style={{ marginBottom: 12 }}>
           <div className="label nsc-dot">{totalLabel(t)}</div>
           <div className="nsc-total is-wide" style={{ margin: "14px 0 20px" }}><AnimatedNumber value={Number(t.grand) || 0} format={fmt} cents /></div>
           <SplitBar totals={t} delay={0.2} />
         </div>
 
+        <div className="nsc-group" style={{ paddingBlock: "8px 6px" }}>
         <Row label="Allowance" muted />
         <Row label="SP1" value={fmt(t.sp1)} />
         <Row label="SP2" value={fmt(t.sp2)} />
@@ -308,12 +309,16 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile, onDelete }) {
         <Row label="Taxi" value={fmt(t.taxi)} />
         <Sub label="Allowance subtotal" value={fmt(t.allowanceSubtotal)} />
 
-        <Row label="Base Pay" muted top />
+        </div>
+        <div className="nsc-group" style={{ paddingBlock: "8px 6px" }}>
+        <Row label="Base Pay" muted />
         <Row label="Monthly Basic" value={fmt(t.monthlyBasic)} />
         <Row label="Compulsory assignment" value={fmt(t.compulsory)} />
         <Sub label="Base Pay subtotal" value={fmt(t.baseSubtotal)} />
 
-        <Row label="Extra Hours" muted top />
+        </div>
+        <div className="nsc-group" style={{ paddingBlock: "8px 6px" }}>
+        <Row label="Extra Hours" muted />
         <Row label="Total hours" value={fmtDur(t.totalHours, t.rates)} />
         <Row label="Holiday hours" value={fmtDur(t.holidayHours, t.rates)} />
         <Row label="Overtime hours" value={fmtDur(t.otHours, t.rates)} />
@@ -327,6 +332,7 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile, onDelete }) {
         {Number(t.sdOtHours) > 0 && (
           <Row label="Overtime after Straight Day" value={fmtHM(t.sdOtHours)} faint />
         )}
+        </div>
 
         <DutySummary totals={t} style={{ marginTop: 14 }} />
 

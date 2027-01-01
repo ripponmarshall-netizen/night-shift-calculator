@@ -74,7 +74,7 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
                   <>
                     <label style={{ display: "flex", alignItems: "center", gap: 12, cursor: "pointer", padding: "4px 0", marginTop: 6 }}>
                       <span style={{ fontSize: 15, flex: 1 }}>Keep days that already have shifts</span>
-                      <input type="checkbox" className="nsc-switch" checked={preserve} onChange={(e) => setPreserve(e.target.checked)} />
+                      <Switch checked={preserve} onChange={(e) => setPreserve(e.target.checked)} />
                     </label>
                     <div className="nsc-sheet-actions">
                       <button onClick={close} style={ghostBtn()}>Cancel</button>

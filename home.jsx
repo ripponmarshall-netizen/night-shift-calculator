@@ -504,7 +504,7 @@ function SetupWizard({ period, entries, mode, basePay, basicDistance, counts, to
                     {!draft.keep ? "Switched off: this period's calendar will be replaced."
                       : plan.preview.extraShifts > 0 && <span style={{ color: "var(--extra)", fontWeight: 600 }}>{plan.preview.extraShifts} kept shift{plan.preview.extraShifts === 1 ? " falls" : "s fall"} outside this rotation and will show as extra.</span>}
                   </span>
-                  <input type="checkbox" className="nsc-switch" checked={draft.keep} onChange={(e) => set({ keep: e.target.checked })} />
+                  <Switch checked={draft.keep} onChange={(e) => set({ keep: e.target.checked })} />
                 </label>
               ) : (
                 <>This replaces the {shiftDays} day{shiftDays === 1 ? "" : "s"} already logged for this period.</>

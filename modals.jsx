@@ -83,10 +83,10 @@ function QuickAddSheet({ dayKey, entry, slot, defaultDist, onAdd, onUndo, onClos
   };
   return (
     <ModalFrame dismiss={dismiss} sheet day={dayKey} zIndex={60} maxWidth={540} label={`Add a shift on ${title}`} style={{ "--modal-pad": "16px" }}>
-      <ModalHead eyebrow="Add a shift" title={title} onClose={close}>
-        {holName && <div style={{ fontSize: 14, color: "var(--holiday)", marginTop: 4 }}><HolidayDot />{holName}</div>}
+      <ModalHead title={title} onClose={close}>
+        {holName && <div style={{ color: "var(--holiday)" }}><HolidayDot />{holName}</div>}
         {slot && (
-          <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 4 }}>
+          <div style={{ color: "var(--ink-dim)" }}>
             {slot === "off" ? "Off day, so a shift here is extra" : `${SHIFT_LABEL[slot]} day on your rotation`}
           </div>
         )}
@@ -175,16 +175,16 @@ function DayEditor({ dayKey, entry, mode, slot, defaultDist, onChange, close }) 
 
   return (
     <>
-        <ModalHead eyebrow="Edit day" title={title} onClose={close}>
-          {autoHolName && <div style={{ fontSize: 14, color: "var(--holiday)", marginTop: 4 }}><HolidayDot />{autoHolName}</div>}
+        <ModalHead title={title} onClose={close}>
+          {autoHolName && <div style={{ color: "var(--holiday)" }}><HolidayDot />{autoHolName}</div>}
           {slot && (
-            <div style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 4 }}>
+            <div style={{ color: "var(--ink-dim)" }}>
               {slot === "off" ? "Off day on your rotation" : `${SHIFT_LABEL[slot]} day on your rotation`}
             </div>
           )}
         </ModalHead>
 
-        <div style={{ borderTop: "1px solid var(--line-soft)" }}>
+        <div className="nsc-group">
         {DAY_SHIFTS.map((sh) => (
           <ShiftBlock key={sh.k} sh={sh} entry={entry} mode={mode} slot={slot}
             onToggle={() => toggle(sh.k)} onHours={setHours}
@@ -195,7 +195,7 @@ function DayEditor({ dayKey, entry, mode, slot, defaultDist, onChange, close }) 
 
         {/* Holidays are set automatically; the override stays folded away
             unless it's in use. */}
-        <div style={{ padding: "14px 0 6px" }}>
+        <div className="nsc-group" style={{ paddingBlock: 12 }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8 }}>
             <div>
               <div style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>Public holiday</div>
@@ -294,7 +294,7 @@ function OvertimeRow({ k, entry, slot, onChange }) {
         <span style={{ display: "block", fontSize: 14 }}>Extra shift</span>
         <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 1 }}>{why}</span>
       </span>
-      <input type="checkbox" className="nsc-switch" checked={on}
+      <Switch checked={on}
         onChange={(e) => onChange(e.target.checked === auto ? null : e.target.checked)}
         aria-label={`${SHIFT_LABEL[k]} is an extra (overtime) shift`} />
     </label>
@@ -517,11 +517,15 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
         <div style={{ display: tab === "history" ? "block" : "none" }}><RateHistoryTab ratesHistory={ratesHistory} setRatesHistory={setRatesHistory} currentRates={rates} /></div>
         <div style={{ display: tab === "theme" ? "block" : "none" }}><ThemeTab theme={theme} setTheme={setTheme} /></div>
         <div style={{ display: tab === "data" ? "block" : "none" }}>
-          {cloud && <CloudCard cloud={cloud} onOpen={() => closeThen(onCloud)} />}
-          {reminders && <RemindersCard reminders={reminders} onCloud={() => closeThen(onCloud)} />}
+          {(cloud || reminders) && (
+            <div className="nsc-group" style={{ marginBottom: 12 }}>
+              {cloud && <CloudCard cloud={cloud} onOpen={() => closeThen(onCloud)} />}
+              {reminders && <RemindersCard reminders={reminders} onCloud={() => closeThen(onCloud)} />}
+            </div>
+          )}
           <DataTab onExport={onExport} onImport={onImport} onExportICS={onExportICS} onReset={onReset} onClearHistory={onClearHistory} online={!!cloud?.meta.user} />
         </div>
-        <div style={{ borderTop: "1px solid var(--line-soft)", marginTop: 16, paddingTop: 12, textAlign: "center" }}>
+        <div style={{ marginTop: 16, paddingTop: 4, textAlign: "center" }}>
           <button onClick={() => closeThen(onAbout)} style={linkBtn(13)}>How to use and about</button>
         </div>
     </ModalFrame>
@@ -545,11 +549,15 @@ function DataTab({ onExport, onImport, onExportICS, onReset, onClearHistory, onl
   );
   return (
     <div>
-      {item("save", "Save a backup", "Download everything as a JSON file", onExport)}
-      {item("restore", "Restore a backup", "Load a JSON file you saved before", onImport)}
-      {item("calendarAdd", "Add shifts to my calendar", "Download this period as an .ics file", onExportICS)}
-      {item("undo", "Reset this period", "Clears this period's shifts and roster counts. Pay, rates and History are kept.", onReset, true)}
-      {onClearHistory && item("trash", "Clear History", "Deletes every saved period. Your shifts and pay stay as they are.", onClearHistory, true)}
+      <div className="nsc-group">
+        {item("save", "Save a backup", "Download everything as a JSON file", onExport)}
+        {item("restore", "Restore a backup", "Load a JSON file you saved before", onImport)}
+        {item("calendarAdd", "Add shifts to my calendar", "Download this period as an .ics file", onExportICS)}
+      </div>
+      <div className="nsc-group">
+        {item("undo", "Reset this period", "Clears this period's shifts and roster counts. Pay, rates and History are kept.", onReset, true)}
+        {onClearHistory && item("trash", "Clear History", "Deletes every saved period. Your shifts and pay stay as they are.", onClearHistory, true)}
+      </div>
       <div style={{ fontSize: 13, color: "var(--ink-faint)", lineHeight: 1.5, marginTop: 14 }}>
         {online
           ? "Your data is on this device and saved online. A backup file is still a good idea now and then."
@@ -716,7 +724,7 @@ function TaxTab({ tax, setTax }) {
     <div>
       <label style={{ display: "flex", alignItems: "center", gap: 12, padding: "8px 0", cursor: "pointer" }}>
         <span style={{ fontSize: 15, flex: 1, lineHeight: 1.4 }}>Calculate Jamaica payroll deductions (NIS, NHT, Education Tax, PAYE)</span>
-        <input type="checkbox" className="nsc-switch" checked={draft.enabled} onChange={(e) => set("enabled", e.target.checked)} />
+        <Switch checked={draft.enabled} onChange={(e) => set("enabled", e.target.checked)} />
       </label>
       {draft.enabled && (
         <>
@@ -986,7 +994,7 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
 
         <label style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 14, cursor: "pointer", padding: "8px 0" }}>
           <span style={{ fontSize: 15, flex: 1 }}>Keep days that already have shifts</span>
-          <input type="checkbox" className="nsc-switch" checked={preserve} onChange={(e) => setPreserve(e.target.checked)} />
+          <Switch checked={preserve} onChange={(e) => setPreserve(e.target.checked)} />
         </label>
 
         <div className="nsc-note" style={{ marginTop: 10 }}>

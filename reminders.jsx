@@ -267,11 +267,11 @@ function RemindersCard({ reminders: r, onCloud }) {
           <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>Shift reminders</span>
           <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>{detail}</span>
         </span>
-        <input type="checkbox" role="switch" className="nsc-switch" aria-label="Shift reminders" checked={r.on} aria-busy={r.busy || undefined}
+        <Switch role="switch" aria-label="Shift reminders" checked={r.on} aria-busy={r.busy || undefined}
           disabled={!ready && !r.on} onChange={() => (r.on ? r.disable() : r.enable())} />
       </div>
       {((r.on && ready) || (!r.signedIn && r.support === "ok")) && (
-        <div style={{ marginTop: 10, paddingLeft: 56, display: "flex", gap: 16, flexWrap: "wrap" }}>
+        <div style={{ marginTop: 10, paddingLeft: 44, display: "flex", gap: 16, flexWrap: "wrap" }}>
           {r.on && ready && (
             <button onClick={r.test} disabled={r.testing} style={{ ...linkBtn(13), opacity: r.testing ? 0.6 : 1 }}>
               {r.testing ? "Sending a test…" : "Send a test notification"}
@@ -280,7 +280,7 @@ function RemindersCard({ reminders: r, onCloud }) {
           {!r.signedIn && onCloud && <button onClick={onCloud} style={linkBtn(13)}>Sign in</button>}
         </div>
       )}
-      {r.error && <div role="alert" style={{ marginTop: 10, paddingLeft: 56, fontSize: 13, lineHeight: 1.5, color: "var(--warn)" }}>{r.error}</div>}
+      {r.error && <div role="alert" style={{ marginTop: 10, paddingLeft: 44, fontSize: 13, lineHeight: 1.5, color: "var(--warn)" }}>{r.error}</div>}
     </div>
   );
 }
