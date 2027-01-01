@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<title>Night shift app with X's new look</title>
+<meta name="claude:search" content="Night shift app: tappable version and before and after pictures with X's new look added to version 6.5, in light and dark, using made-up data">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root { --bg:#f2f2f7; --card:#fff; --ink:#000; --dim:#545458; --line:rgba(60,60,67,.18); --fill:rgba(118,118,128,.14); --pill:#fff; --go:#2f6b3c; --no:#a33a2c; color-scheme:light; }
+@media (prefers-color-scheme:dark) { :root:not([data-theme="light"]) { --bg:#000; --card:#1c1c1e; --ink:#fff; --dim:#b4b4ba; --line:rgba(84,84,88,.65); --fill:rgba(118,118,128,.28); --pill:#636366; --go:#9ccf8a; --no:#ff9d8f; color-scheme:dark; } }
+:root[data-theme="dark"] { --bg:#000; --card:#1c1c1e; --ink:#fff; --dim:#b4b4ba; --line:rgba(84,84,88,.65); --fill:rgba(118,118,128,.28); --pill:#636366; --go:#9ccf8a; --no:#ff9d8f; color-scheme:dark; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--ink); font:400 17px/1.45 -apple-system,system-ui,"Segoe UI",Roboto,sans-serif; letter-spacing:-.01em; -webkit-text-size-adjust:100%; }
+main { max-width:860px; margin:0 auto; padding:28px 16px 64px; }
+h1 { margin:0 0 8px; font-size:34px; line-height:1.12; letter-spacing:-.025em; text-wrap:balance; }
+h2 { margin:52px 0 6px; font-size:26px; line-height:1.2; letter-spacing:-.022em; text-wrap:balance; }
+h3 { margin:0 0 2px; font-size:19px; line-height:1.25; letter-spacing:-.02em; }
+p { margin:0 0 12px; max-width:62ch; }
+.dim { color:var(--dim); font-size:15px; }
+button { font:inherit; color:inherit; cursor:pointer; }
+button:focus-visible { outline:3px solid #0088ff; outline-offset:2px; }
+.seg { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; padding:3px; border-radius:22px; background:var(--fill); }
+.seg button { min-height:40px; padding:4px 6px; border:0; border-radius:19px; background:none; font-size:15px; font-weight:500; line-height:1.15; }
+.seg button[aria-pressed="true"] { background:var(--pill); box-shadow:0 1px 5px rgba(0,0,0,.14); font-weight:600; }
+.controls { display:grid; gap:8px; margin:18px 0 12px; max-width:430px; }
+.row { display:flex; gap:8px; } .row .seg { flex:1; }
+.pill { min-height:46px; padding:0 18px; border:0; border-radius:23px; background:var(--fill); font-size:15px; font-weight:600; white-space:nowrap; }
+.stage { position:relative; width:100%; max-width:430px; height:min(780px,82vh); height:min(780px,82svh); border-radius:40px; overflow:hidden; background:var(--card); box-shadow:0 0 0 1px var(--line),0 24px 60px -30px rgba(0,0,0,.45); }
+.stage iframe { display:block; width:100%; height:100%; border:0; }
+.stage.is-full { position:fixed; inset:0; z-index:50; max-width:none; height:auto; border-radius:0; }
+.shut { position:fixed; z-index:60; left:50%; top:calc(6px + env(safe-area-inset-top,0px)); translate:-50% 0; min-height:36px; padding:0 16px; border:0; border-radius:18px; background:rgba(40,40,44,.86); color:#fff; font-size:14px; font-weight:600; }
+[hidden] { display:none !important; }
+.pairs { display:grid; gap:34px; margin-top:22px; }
+.pair { min-width:0; }
+.pair p { font-size:15px; line-height:1.42; color:var(--dim); margin-bottom:12px; }
+.two { display:grid; grid-template-columns:1fr 1fr; gap:10px; max-width:640px; }
+figure { margin:0; min-width:0; }
+figcaption { margin:0 0 6px 4px; font-size:13px; font-weight:600; }
+figure img { display:block; width:100%; height:auto; aspect-ratio:393/852; border-radius:12.4%/5.7%; box-shadow:0 0 0 1px var(--line); background:var(--card); }
+.try { margin-top:10px; min-height:44px; }
+ul,ol { margin:10px 0 0; padding:4px 16px; list-style:none; background:var(--card); border-radius:22px; }
+li { padding:12px 0; border-bottom:.5px solid var(--line); font-size:16px; line-height:1.4; }
+li:last-child { border:0; } li b { display:block; font-weight:600; } li span { color:var(--dim); font-size:15px; }
+ol { counter-reset:n 13; } ol li { counter-increment:n; position:relative; padding-left:38px; }
+ol li::before { content:counter(n); position:absolute; left:0; top:12px; width:25px; height:25px; border-radius:50%; background:var(--fill); font-size:13px; font-weight:700; line-height:25px; text-align:center; }
+.risk { margin-top:14px; padding:14px 16px; border-radius:22px; background:var(--card); }
+.risk p:last-child { margin:0; }
+@media (min-width:760px) { .pairs.wide { grid-template-columns:1fr 1fr; gap:44px 32px; } h1 { font-size:42px; } }
+@media (prefers-reduced-motion:no-preference) { .seg button { transition:background-color .2s; } html { scroll-behavior:smooth; } }
+</style>
+</head>
+<body>
+<main>
+<h1>Your night shift app, with X's new look added</h1>
+<p>Tap around in it below. It starts from version 6.5, the one you have now, and uses made-up shifts, pay and names. Nothing you do here is saved.</p>
+
+<div class="controls">
+  <div class="seg" role="group" aria-label="Look">
+    <button type="button" data-look="now">Now</button>
+    <button type="button" data-look="pick">My pick</button>
+    <button type="button" data-look="full">All of it</button>
+  </div>
+  <div class="row">
+    <div class="seg" role="group" aria-label="Light or dark">
+      <button type="button" data-tone="light">Light</button>
+      <button type="button" data-tone="dark">Dark</button>
+    </div>
+    <button type="button" class="pill" id="full">Full screen</button>
+  </div>
+</div>
+<div class="stage" id="stage"><iframe id="app" title="The night shift app with sample data"></iframe></div>
+<button type="button" class="shut" id="shut" hidden>Close full screen</button>
+<p class="dim" style="margin-top:12px">Tap Upcoming, Pay and Calendar at the top, then scroll down to see the tab bar shrink to Home, your total and the + button.</p>
+
+<h2>What X's look is now</h2>
+<p>I went by the glass redesign that X opened to all iPhones on 21 December 2026. Its biggest change is a floating glass tab bar that shrinks as you scroll. Your app already has that, since version 6.5. What's left to borrow is how X lays out its feed and its tabs.</p>
+
+<h2>Before and after</h2>
+<p class="dim">Each pair follows the Light and Dark switch.</p>
+<div class="seg" role="group" aria-label="Light or dark pictures" style="max-width:240px">
+  <button type="button" data-tone="light">Light</button>
+  <button type="button" data-tone="dark">Dark</button>
+</div>
+<div class="pairs wide" id="pairs"></div>
+
+<h2>Where Apple and X pull apart</h2>
+<ul>
+  <li><b>Title or tabs on Home</b><span>Apple leads with one large title. X leads with tabs. I'd use tabs on Home, because they save you scrolling to your pay, and keep the large titles on Watch and History.</span></li>
+  <li><b>White boxes or a flat page</b><span>Apple groups rows in rounded boxes. X runs them edge to edge with thin lines. I'd go flat for lists, and keep the coloured cards for money and your watch.</span></li>
+  <li><b>Arrows on rows</b><span>X has none. I'd keep Apple's arrows, because they show that a shift opens.</span></li>
+  <li><b>The + button</b><span>No conflict here. Apple also sets one main button apart from the tab bar.</span></li>
+</ul>
+
+<h2>What I'd leave out</h2>
+<p>“All of it” goes as far as X does. It looks bold, but it costs you things you use.</p>
+<div class="pairs wide" id="skips"></div>
+<ul>
+  <li><b>Blue buttons</b><span>Blue already means a 3PM shift in your app.</span></li>
+  <li><b>Tabs with no names</b><span>Home, Watch and History are quicker to find with their words under them.</span></li>
+  <li><b>The row of small grey icons</b><span>On X they're buttons. Under a shift they'd repeat what's above and push your pay down.</span></li>
+  <li><b>Pay with no green card</b><span>The colour is how your total stands out from everything around it.</span></li>
+  <li><b>X's logo, name, icons and lettering</b><span>Those belong to X. Every icon here is your app's own.</span></li>
+</ul>
+
+<h2>The order I'd build it in</h2>
+<p class="dim">These carry on from the 13 steps already in the app. Each can go live alone.</p>
+<ol>
+  <li><b>Tabs across the top of Home</b><span>Upcoming, Pay and Calendar, with a line under the one you're on. They replace the large title and the calendar button.</span></li>
+  <li><b>The + beside the tab bar</b><span>It moves from the top corner to your thumb, and stays there when the tabs shrink.</span></li>
+  <li><b>Counts in a row</b><span>Bold numbers with grey words, for your shifts, hours, extra and leave.</span></li>
+  <li><b>Flat lists</b><span>Edge to edge, with round icons and the time until each shift. This one is optional and the first to drop.</span></li>
+</ol>
+
+<div class="risk">
+  <h3>The biggest risk</h3>
+  <p>Step 17, the flat lists. It takes out the white boxes you merged this morning, before you've lived with them, and the app could end up half Apple and half X.</p>
+  <p>The safer version is to build steps 14 to 16 and keep the boxes. You'd still get the tabs, the + button and the counts.</p>
+</div>
+<p class="dim" style="margin-top:18px">In the still pictures, two free fonts stand in for Apple's, because they were taken on a computer without it. The version you can tap uses your iPhone's real font. None of this has been tried on a real iPhone yet.</p>
+</main>
+<script>
+(function () {
+  const $ = (s) => document.querySelector(s), $$ = (s) => [...document.querySelectorAll(s)];
+  const root = document.documentElement, frame = $("#app"), stage = $("#stage");
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  const at = { look: "pick", tone: dark ? "dark" : "light" };
+  const PAIRS = [
+    ["home", "Home", "Tabs take the title's place, the + moves to your thumb, and each shift says how soon it is beside its name."],
+    ["pay", "Pay", "The same green card, one tap from the top. The counts under it are bold numbers with grey words."],
+    ["calendar", "Calendar", "The days run nearly edge to edge, so each one is wider. Scrolled down, the bar is Home, your total and +."],
+    ["history", "History", "Saved periods lose their white box, so the change fits beside the total."],
+    ["watch", "Watch", "Names are bold and have more room, so fewer of them run to an extra line."],
+  ];
+  const img = (n, l) => `<img data-n="${n}" data-l="${l}" loading="lazy" width="393" height="852" alt="">`;
+  $("#pairs").innerHTML = PAIRS.map(([n, t, d]) => `<section class="pair"><h3>${t}</h3><p>${d}</p><div class="two"><figure><figcaption>Now</figcaption>${img(n, "now")}</figure><figure><figcaption>My pick</figcaption>${img(n, "pick")}</figure></div><button type="button" class="pill try" data-go="${n}">Try this screen</button></section>`).join("");
+  $("#skips").innerHTML = [["home", "Home"], ["pay", "Pay"]].map(([n, t]) => `<section class="pair"><h3>${t}</h3><div class="two" style="margin-top:8px"><figure><figcaption>My pick</figcaption>${img(n, "pick")}</figure><figure><figcaption>All of it</figcaption>${img(n, "full")}</figure></div></section>`).join("");
+  const NAMES = { now: "as it is now", pick: "in my pick", full: "with every idea from X" };
+  const tell = (m) => frame.contentWindow && frame.contentWindow.postMessage(m, "*");
+  function draw() {
+    $$("[data-look]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.look === at.look));
+    $$("[data-tone]").forEach((b) => b.setAttribute("aria-pressed", b.dataset.tone === at.tone));
+    $$("img[data-n]").forEach((i) => { i.src = `shots/${i.dataset.n}-${i.dataset.l}-${at.tone}.webp`; i.alt = `${i.dataset.n} screen ${NAMES[i.dataset.l]}, ${at.tone}`; });
+    tell({ look: at.look, theme: at.tone });
+  }
+  addEventListener("message", (e) => { if (e.source === frame.contentWindow && e.data && e.data.nsc === "ready") tell({ look: at.look, theme: at.tone }); });
+  frame.src = `app/index.html#look=${at.look}&theme=${at.tone}`;
+  function full(on) { stage.classList.toggle("is-full", on); $("#shut").hidden = !on; document.body.style.overflow = on ? "hidden" : ""; (on ? $("#shut") : $("#full")).focus({ preventScroll: true }); }
+  document.addEventListener("click", (e) => {
+    const b = e.target.closest("button"); if (!b) return;
+    if (b.dataset.look) { at.look = b.dataset.look; draw(); }
+    else if (b.dataset.tone) { const y = b.getBoundingClientRect().top; at.tone = b.dataset.tone; draw(); scrollBy(0, b.getBoundingClientRect().top - y); }
+    else if (b.dataset.go) { at.look = "pick"; draw(); tell({ go: b.dataset.go }); stage.scrollIntoView({ block: "center" }); }
+    else if (b.id === "full") full(true);
+    else if (b.id === "shut") full(false);
+  });
+  addEventListener("keydown", (e) => { if (e.key === "Escape") full(false); });
+  draw();
+})();
+</script>
+</body>
+</html>
