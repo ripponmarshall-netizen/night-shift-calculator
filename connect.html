@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-JM">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://ep-long-dust-be2qqxtg.neonauth.c-9.us-east-2.aws.neon.tech; form-action 'none'; base-uri 'none'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Connect to Claude · Night Shift Calculator</title>
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#000000" id="theme-color-meta" />
+    <link rel="icon" type="image/svg+xml" href="icon-192.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="connect.css" />
+    <script src="connect.js" defer></script>
+  </head>
+  <body data-page="signin">
+    <div class="nsc-statusbar" aria-hidden="true"></div>
+    <main class="connect">
+      <p class="brand">
+        <img src="logo.svg" alt="" width="32" height="32" />
+        Night Shift Calculator
+      </p>
+      <h1>Connect your shifts to Claude</h1>
+      <p id="loading" class="dim">Checking your sign-in…</p>
+      <form id="signin" hidden>
+        <p class="dim">
+          Sign in with your Save online account, the one you use in the app.
+        </p>
+        <label>
+          Email
+          <input
+            id="email"
+            type="email"
+            autocomplete="username"
+            autocapitalize="none"
+            spellcheck="false"
+            required
+          />
+        </label>
+        <label>
+          Password
+          <input
+            id="password"
+            type="password"
+            autocomplete="current-password"
+            required
+          />
+        </label>
+        <button id="go" class="btn" type="submit">Sign in</button>
+        <p class="dim small">
+          Forgot it? Reset it in the app: Settings, Backup, Save online.
+        </p>
+      </form>
+      <p id="message" class="message" role="alert" hidden></p>
+      <noscript>
+        <p class="message">This page needs JavaScript turned on.</p>
+      </noscript>
+    </main>
+  </body>
+</html>

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en-JM">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://ep-long-dust-be2qqxtg.neonauth.c-9.us-east-2.aws.neon.tech; form-action 'none'; base-uri 'none'"
+    />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Allow Claude · Night Shift Calculator</title>
+    <meta name="robots" content="noindex" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#000000" id="theme-color-meta" />
+    <link rel="icon" type="image/svg+xml" href="icon-192.svg" />
+    <link rel="stylesheet" href="styles.css" />
+    <link rel="stylesheet" href="connect.css" />
+    <script src="connect.js" defer></script>
+  </head>
+  <body data-page="allow">
+    <div class="nsc-statusbar" aria-hidden="true"></div>
+    <main class="connect">
+      <p class="brand">
+        <img src="logo.svg" alt="" width="32" height="32" />
+        Night Shift Calculator
+      </p>
+      <h1>Let Claude read your shifts?</h1>
+      <p id="loading" class="dim">Checking the request…</p>
+      <section id="request" hidden>
+        <dl>
+          <div>
+            <dt>Who's asking</dt>
+            <dd><span id="client"></span></dd>
+          </div>
+          <div>
+            <dt>Goes back to</dt>
+            <dd><span id="host"></span></dd>
+          </div>
+          <div>
+            <dt>Your account</dt>
+            <dd><span id="account"></span></dd>
+          </div>
+        </dl>
+        <h2>It can read</h2>
+        <ul>
+          <li>Your rotation</li>
+          <li>
+            The shifts, leave and holidays on your calendar, from this month to
+            about 11 weeks ahead
+          </li>
+          <li id="identity" hidden>The name and email on your account</li>
+        </ul>
+        <p class="dim">
+          It can't change anything, and it can't see your pay, hours totals,
+          History or watch. Claude can use your shifts in your chats as well as
+          in the widget, until you disconnect it in Claude's settings.
+        </p>
+        <p class="care">
+          Only allow this if you started it yourself, in Claude, just now.
+        </p>
+        <button id="allow" class="btn" type="button">Allow</button>
+        <button id="deny" class="btn quiet" type="button">Don't allow</button>
+        <button id="signout" class="link" type="button">
+          Not your account? Sign out
+        </button>
+      </section>
+      <p id="message" class="message" role="alert" hidden></p>
+      <noscript>
+        <p class="message">This page needs JavaScript turned on.</p>
+      </noscript>
+    </main>
+  </body>
+</html>

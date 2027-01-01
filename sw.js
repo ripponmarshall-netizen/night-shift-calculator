@@ -1,7 +1,7 @@
 "use strict";
 
 // Bump this on each deploy to bust the cache
-const CACHE = "ns-calculator-v80";
+const CACHE = "ns-calculator-v81";
 // The app's compiled code, kept by index.html (its loader). It names its
 // own entries by a hash of the sources, so it outlives cache bumps here.
 const COMPILED_CACHE = "nsc-compiled";
@@ -119,11 +119,15 @@ self.addEventListener("activate", (e) => {
 // Sign-in and the online copy (Neon): straight to the network, never cached,
 // and left to the browser so its sign-in cookie goes with each request.
 const API_HOST = /\.neon\.tech$/;
+// The pages that connect Claude (connect.html): left to the browser too.
+// They only work online, and their address holds a one-time request.
+const CONNECT = /\/connect(-allow)?\.(html|js|css)$/;
 
 self.addEventListener("fetch", (e) => {
   if (e.request.method !== "GET") return;
   const url = new URL(e.request.url);
   if (API_HOST.test(url.hostname)) return;
+  if (url.origin === self.location.origin && CONNECT.test(url.pathname)) return;
 
   // Pages (the app shell and the welcome guide): network-first, so a fix to
   // either reaches phones on the next visit rather than after a cache bump.
