@@ -1814,8 +1814,15 @@ button:focus-visible {
    itself and not with what holds it, or the glass would lose the page behind
    it until the fade was over. */
 .total-chip-slot {
-  max-width: 400px;
-  margin: 0 auto 8px;
+  padding-bottom: 8px;
+  transition:
+    transform var(--calm),
+    padding-left var(--calm);
+}
+/* Down beside the circle the tabs are in, level with its middle. */
+.is-tucked > .total-chip-slot {
+  transform: translateY(62px);
+  padding-left: calc(var(--dock-h) + 8px);
 }
 .total-chip {
   display: flex;
@@ -1854,6 +1861,12 @@ button:focus-visible {
     transform 0.2s ease-in,
     visibility 0s linear 0.2s;
 }
+@media (max-width: 359px) {
+  .total-chip {
+    gap: 7px;
+    padding-inline: 14px;
+  }
+}
 /* A dialog covers the page, so the floating total steps aside rather than
    peeking out between a bottom sheet and the tab bar. */
 :root:has(.nsc-backdrop) .total-chip {
@@ -1871,6 +1884,11 @@ button:focus-visible {
 :root:has(.total-chip-slot:not(.is-hidden)):not(:has(.nsc-backdrop))
   .nsc-toast-wrap {
   bottom: calc(var(--dock-h) + var(--dock-gap) + 68px);
+}
+
+/* With the tabs tucked away the total is down beside them. */
+:root:has(.nsc-tabbar.is-tucked > .total-chip-slot) .nsc-toast-wrap {
+  bottom: calc(var(--dock-h) + var(--dock-gap) + 12px);
 }
 
 /* ----- motion -----
@@ -2120,7 +2138,8 @@ button:focus-visible {
   right: 0;
   bottom: 0;
   z-index: 40;
-  padding: 0 20px var(--dock-gap);
+  /* As wide as the screen allows, up to 400px. */
+  padding: 0 max(20px, calc(50% - 200px)) var(--dock-gap);
   pointer-events: none;
   transform: translateZ(0);
   -webkit-backface-visibility: hidden;
@@ -2195,18 +2214,21 @@ button:focus-visible {
    tab, whose icon is filled in. */
 .nsc-dock {
   pointer-events: auto;
-  max-width: 400px;
   height: var(--dock-h);
-  margin: 0 auto;
+  margin-right: 0;
   padding: 4px;
   border-radius: 999px;
+  overflow: hidden;
+  /* From the right-hand side in, so what's left stays at the left. */
+  transition: margin-right var(--calm);
   animation: nscDockIn var(--calm) var(--dock-delay, 0.18s) backwards;
 }
 .nsc-dock > [role="tablist"] {
   position: relative;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
+  grid-template-columns: 1fr 1fr 1fr;
   height: 100%;
+  transition: grid-template-columns var(--calm);
 }
 .nsc-dock-pill {
   position: absolute;
@@ -2240,6 +2262,38 @@ button:focus-visible {
   flex-shrink: 0;
   width: 25px;
   height: 25px;
+  transition: transform var(--calm);
+}
+.nsc-tab > span {
+  transition: opacity 0.15s ease;
+}
+/* Tucked away (Taskbar in app.jsx): one circle, with the open tab's icon in
+   the middle of it. */
+.is-tucked > .nsc-dock {
+  margin-right: calc(100% - var(--dock-h));
+}
+.is-tucked [role="tablist"] {
+  grid-template-columns: 1fr 0fr 0fr;
+}
+.is-tucked .nsc-tab > svg {
+  transform: translateY(8px);
+}
+.is-tucked .nsc-tab > span {
+  opacity: 0;
+}
+.nsc-tab[aria-selected="false"] {
+  overflow: hidden;
+  transition:
+    opacity 0.15s ease,
+    var(--press);
+}
+.is-tucked .nsc-tab[aria-selected="false"] {
+  padding: 0;
+  opacity: 0;
+  visibility: hidden;
+  transition:
+    opacity 0.15s ease,
+    visibility 0s linear 0.15s;
 }
 .nsc-footer {
   animation: nscFadeIn 0.5s ease-out 0.3s backwards;

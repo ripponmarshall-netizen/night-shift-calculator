@@ -1086,34 +1086,33 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
     return () => vv.removeEventListener("resize", onResize);
   }, []);
 
-  // The floating total steps aside while you scroll down through the page,
-  // and comes back when you stop or turn round, so it's never over a line
-  // you're on the way to.
-  const [reading, setReading] = useState(false);
+  // With the floating total up, scrolling down tucks the tabs into a circle
+  // at the left and brings the total down beside it, so more of the page
+  // shows. Scrolling back up, or a tap on the circle, brings them back.
+  const [tucked, setTucked] = useState(false);
   useEffect(() => {
-    if (!showTotal) { setReading(false); return; }
-    let last = window.scrollY, timer = 0;
+    if (!showTotal) { setTucked(false); return; }
+    // Kept to the page's own ends, so its bounce there isn't a change of mind.
+    const at = () => Math.max(0, Math.min(window.scrollY, document.documentElement.scrollHeight - window.innerHeight));
+    let last = at();
     const onScroll = () => {
-      const by = window.scrollY - last;
-      if (Math.abs(by) < 4) return;
-      last = window.scrollY;
-      clearTimeout(timer);
-      setReading(by > 0);
-      if (by > 0) timer = setTimeout(() => setReading(false), 320);
+      const y = at(), by = y - last;
+      if (Math.abs(by) < 8) return;
+      last = y;
+      setTucked(by > 0);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { clearTimeout(timer); window.removeEventListener("scroll", onScroll); };
+    return () => window.removeEventListener("scroll", onScroll);
   }, [showTotal]);
-  const totalUp = showTotal && !reading;
 
   return (
-    <nav aria-label="Main" className={"nsc-tabbar" + (keyboard ? " is-away" : "")} aria-hidden={keyboard || undefined}>
+    <nav aria-label="Main" className={"nsc-tabbar" + (keyboard ? " is-away" : "") + (tucked ? " is-tucked" : "")} aria-hidden={keyboard || undefined}>
       {/* Live total: floats above the tabs once Home's own total has
           is off screen (reading what's coming up, or logging shifts on the
           calendar). Tap it to go to the full result. */}
       {totalSlot && (
-        <div className={"total-chip-slot" + (totalUp ? "" : " is-hidden")} aria-hidden={totalUp ? undefined : "true"}>
-          <button ref={totalChipRef} type="button" className="total-chip" onClick={onTotal} tabIndex={totalUp ? undefined : -1}
+        <div className={"total-chip-slot" + (showTotal ? "" : " is-hidden")} aria-hidden={showTotal ? undefined : "true"}>
+          <button ref={totalChipRef} type="button" className="total-chip" onClick={onTotal} tabIndex={showTotal ? undefined : -1}
             aria-label={`${totalShort} ${fmt(total)}. Show your pay`}>
             <span className="total-chip-name">{totalShort}</span>
             <span className="total-chip-sum"><AnimatedNumber value={total} format={fmt} /></span>
@@ -1126,12 +1125,13 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
         <div role="tablist">
           {/* The highlight behind the open tab. None on About, which isn't
               a tab. */}
-          <span ref={pillRef} aria-hidden className="nsc-dock-pill" style={{ transform: `translateX(${pillAt.current * 100}%)`, opacity: at < 0 ? 0 : 1 }} />
+          <span ref={pillRef} aria-hidden className="nsc-dock-pill" style={{ transform: `translateX(${pillAt.current * 100}%)`, opacity: at < 0 || tucked ? 0 : 1 }} />
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
             return (
-              <button key={t.id} role="tab" aria-selected={active} onClick={() => onTab(t.id)} className="nsc-tab">
+              <button key={t.id} role="tab" aria-selected={active} className="nsc-tab"
+                aria-label={tucked && active ? "Show the tabs" : undefined} onClick={() => (tucked ? setTucked(false) : onTab(t.id))}>
                 <Icon filled={active} />
                 <span>{t.label}</span>
               </button>
