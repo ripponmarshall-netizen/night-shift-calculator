@@ -1624,11 +1624,17 @@ button:focus-visible {
   /* --keyboard: how much of the screen the on-screen keyboard covers
      (useSheet). The sheet stands on it, and is shorter by as much. */
   --sheet-max: calc(100vh - 24px - var(--safe-top) - var(--keyboard, 0px));
-  --sheet-max: calc(100dvh - 24px - var(--safe-top) - var(--keyboard, 0px));
   max-height: var(--sheet-max);
   margin-bottom: var(--keyboard, 0px);
   overflow-y: auto;
   overscroll-behavior: contain;
+}
+/* Asked for, not just written second: a browser without dvh (before Safari
+   15.4) would keep it in the variable and then drop the sheet's height limit. */
+@supports (height: 100dvh) {
+  .nsc-modal.nsc-sheet {
+    --sheet-max: calc(100dvh - 24px - var(--safe-top) - var(--keyboard, 0px));
+  }
 }
 /* Growing out of a day on the calendar, or going back into it. */
 .nsc-modal.nsc-sheet.is-growing {
