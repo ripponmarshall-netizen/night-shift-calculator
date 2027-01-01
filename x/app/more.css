@@ -94,7 +94,6 @@ html[data-look="full"] .nsc-up-card { align-items: flex-start; padding: 12px 16p
 .x-acts svg { width: 18px; height: 18px; }
 html[data-look="full"] .nsc-card.is-tone { --bg-1: var(--bg); --fill: rgba(118, 118, 128, 0.14); --on-tone: var(--fill); --disc: var(--fill); --bg-2: var(--fill); --ink-faint: #68686d; --line-soft: rgba(60, 60, 67, 0.16); position: relative; margin-bottom: 0 !important; padding: 22px 0 24px !important; border-radius: 0; background: none; }
 html[data-look="full"][data-theme="dark"] .nsc-card.is-tone { --ink-faint: #a1a1a8; --line-soft: rgba(118, 118, 124, 0.42); }
-html[data-look="full"] .nsc-day { box-shadow: none; }
 
 /* ----- pictures of a phone, and the page it's shown on ----- */
 html.stand, html.stand body[data-theme] { --type: "Inter", system-ui, sans-serif; --round: "Nunito", system-ui, sans-serif; }
@@ -107,3 +106,7 @@ html.is-framed::-webkit-scrollbar { display: none; }
 html.is-framed:not(.in-phone), html.is-framed:not(.in-phone) body[data-theme] { --safe-top: 9px; }
 html[data-look] .nsc-statusbar { background-color: var(--bg) !important; }
 html[data-look] .nsc-wash { display: none; }
+/* The calendar's notes line up with the page. */
+html[data-look] #calendar-section [style*="4px 20px 18px"] { padding: 6px 0 18px !important; }
+html[data-look] #calendar-section [style*="margin: 0px 20px"] { margin-inline: 0 !important; }
+html[data-look] .nsc-page .nsc-card:not(.is-tone) :is(span, div)[style*="font-size: 16px; font-weight: 500"]:not(.mono, .nsc-disc) { font-weight: 700 !important; }
