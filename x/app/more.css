@@ -112,10 +112,10 @@ html[data-look] #calendar-section [style*="margin: 0px 20px"] { margin-inline: 0
 html[data-look] .nsc-page .nsc-card:not(.is-tone) :is(span, div)[style*="font-size: 16px; font-weight: 500"]:not(.mono, .nsc-disc) { font-weight: 700 !important; }
 html[data-look] #calendar-section { scroll-margin-top: calc(max(var(--safe-top), 3px) + 54px) !important; }
 @media (max-width: 743px) { html[data-look] #calendar-section .nsc-cal-week { margin-inline: -18px; } }
-@media (max-width: 392px) { html[data-look].x-has-add .is-tucked .total-chip > [aria-hidden] { display: none; } html[data-look].x-has-add .is-tucked .total-chip { padding-inline: 16px; } }
+@media (max-width: 392px) { html[data-look].x-has-add .is-tucked .total-chip > [aria-hidden] { display: none !important; } html[data-look].x-has-add .is-tucked .total-chip { padding-inline: 16px; } }
 /* A narrow phone: the total drops its name to sit between two circles. */
 @media (max-width: 374px) {
-  html[data-look].x-has-add .is-tucked .total-chip > :is(.total-chip-name, [aria-hidden]) { display: none; }
+  html[data-look].x-has-add .is-tucked .total-chip > :is(.total-chip-name, [aria-hidden]) { display: none !important; }
   html[data-look].x-has-add .is-tucked .total-chip-sum { margin-inline: auto; }
   html[data-look] .nsc-up-card > .nsc-up-tags { padding-left: 52px; }
 }
