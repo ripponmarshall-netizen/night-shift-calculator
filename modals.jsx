@@ -49,10 +49,7 @@ function DayModal({ dayKey, entry: liveEntry, mode, slot, defaultDist, onClose, 
           : <span />}
         <div style={{ flex: 1 }} />
         {(onPrev || onNext) && (
-          <div style={{ display: "flex", gap: 6 }}>
-            <button onClick={onPrev || undefined} disabled={!onPrev} aria-label="Previous day" title="Previous day" style={{ ...iconBtn(), opacity: onPrev ? 1 : 0.35 }}><ChevronIcon dir="left" /></button>
-            <button onClick={onNext || undefined} disabled={!onNext} aria-label="Next day" title="Next day" style={{ ...iconBtn(), opacity: onNext ? 1 : 0.35 }}><ChevronIcon /></button>
-          </div>
+          <StepPair back="Previous day" onBack={onPrev} next="Next day" onNext={onNext} />
         )}
         <button onClick={close} style={{ ...primaryBtn(), paddingInline: "min(22px, 5vw)", minWidth: "min(92px, 22vw)", minHeight: 48 }}>Done</button>
       </div>
@@ -533,13 +530,13 @@ function SettingsModal({ rates, setRates, tax, setTax, ratesHistory, setRatesHis
 
 /* Backup and housekeeping, kept out of the everyday screens. */
 function DataTab({ onExport, onImport, onExportICS, onReset, onClearHistory, online }) {
-  const item = (icon, tone, title, detail, onClick, danger) => (
+  const item = (icon, title, detail, onClick, danger) => (
     <button onClick={onClick} style={{
       display: "flex", alignItems: "center", gap: 12, width: "100%", textAlign: "left", padding: "13px 0",
       background: "transparent", border: "none", borderBottom: "1px solid var(--line-soft)",
       color: danger ? "var(--holiday)" : "var(--ink)", cursor: "pointer", fontFamily: "inherit",
     }}>
-      <span className={`nsc-disc is-${tone}`}><LineIcon name={icon} /></span>
+      <span className="nsc-disc"><LineIcon name={icon} /></span>
       <span style={{ minWidth: 0, flex: 1 }}>
         <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</span>
         <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>{detail}</span>
@@ -548,11 +545,11 @@ function DataTab({ onExport, onImport, onExportICS, onReset, onClearHistory, onl
   );
   return (
     <div>
-      {item("save", "mint", "Save a backup", "Download everything as a JSON file", onExport)}
-      {item("restore", "lav", "Restore a backup", "Load a JSON file you saved before", onImport)}
-      {item("calendarAdd", "sky", "Add shifts to my calendar", "Download this period as an .ics file", onExportICS)}
-      {item("undo", "rose", "Reset this period", "Clears this period's shifts and roster counts. Pay, rates and History are kept.", onReset, true)}
-      {onClearHistory && item("trash", "rose", "Clear History", "Deletes every saved period. Your shifts and pay stay as they are.", onClearHistory, true)}
+      {item("save", "Save a backup", "Download everything as a JSON file", onExport)}
+      {item("restore", "Restore a backup", "Load a JSON file you saved before", onImport)}
+      {item("calendarAdd", "Add shifts to my calendar", "Download this period as an .ics file", onExportICS)}
+      {item("undo", "Reset this period", "Clears this period's shifts and roster counts. Pay, rates and History are kept.", onReset, true)}
+      {onClearHistory && item("trash", "Clear History", "Deletes every saved period. Your shifts and pay stay as they are.", onClearHistory, true)}
       <div style={{ fontSize: 13, color: "var(--ink-faint)", lineHeight: 1.5, marginTop: 14 }}>
         {online
           ? "Your data is on this device and saved online. A backup file is still a good idea now and then."

@@ -264,7 +264,7 @@ function HomeWelcome({ period, onShiftPeriod, onLandPeriod, onStart, onLogByDay,
 /* ============ Pay settings (taxi, monthly pay, roster check) ============ */
 /* A row that folds open: an icon, a title, one line saying what it's set to, and the
    controls underneath. */
-function FoldRow({ icon, tint, title, detail, open, onToggle, warn, last, children }) {
+function FoldRow({ icon, title, detail, open, onToggle, warn, last, children }) {
   return (
     <div style={{ borderBottom: last ? "none" : "1px solid var(--line-soft)" }}>
       <button onClick={onToggle} aria-expanded={open} className="nsc-fold-btn" style={{
@@ -272,7 +272,7 @@ function FoldRow({ icon, tint, title, detail, open, onToggle, warn, last, childr
         background: "transparent", border: "none", color: "var(--ink)", cursor: "pointer",
         textAlign: "left", fontFamily: "inherit",
       }}>
-        <span className={"nsc-disc is-" + tint}><LineIcon name={icon} /></span>
+        <span className="nsc-disc"><LineIcon name={icon} /></span>
         <span style={{ flex: 1, minWidth: 0 }}>
           <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</span>
           <span style={{ display: "block", fontSize: 13, lineHeight: 1.35, color: warn ? "var(--warn)" : "var(--ink-faint)", marginTop: 2 }}>{detail}</span>
@@ -294,7 +294,7 @@ function TaxiFold({ mode, basicDistance, onChange, totals, open, onToggle }) {
     ? `Varies · Short ${c.shortPm3 + c.shortPm10} · Long ${c.longPm3 + c.longPm10}`
     : `${value === "L" ? "Long" : "Short"} · ${fmt(rate)} per 3PM or 10PM shift`;
   return (
-    <FoldRow icon="car" tint="cream" title="Taxi distance" detail={detail} open={open} onToggle={onToggle}>
+    <FoldRow icon="car" title="Taxi distance" detail={detail} open={open} onToggle={onToggle}>
       <SegToggle
         full
         options={[
@@ -331,7 +331,7 @@ function BasePayFold({ basePay, setBasePay, open, onToggle }) {
     ? `${fmt(monthly)} basic · ${fmt(Number(basePay.compulsory) || 0)} compulsory`
     : "Not set · needed for base pay, overtime and tax";
   return (
-    <FoldRow icon="wallet" tint="mint" title="Your monthly pay" detail={detail} warn={!(monthly > 0)} open={open} onToggle={onToggle}>
+    <FoldRow icon="wallet" title="Your monthly pay" detail={detail} warn={!(monthly > 0)} open={open} onToggle={onToggle}>
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, alignItems: "end" }}>
         <RateInput label="Monthly basic" unit="$" value={draft.monthly} onChange={(v) => setP("monthly", v)} />
         <RateInput label="Compulsory assignment" unit="$" value={draft.compulsory} onChange={(v) => setP("compulsory", v)} />
@@ -349,7 +349,7 @@ function CrossCheckFold({ counts, setCounts, totals, onShowCalendar, open, onTog
     ? "Your roster counts don't match the calendar"
     : entered ? "Matches the calendar" : "Optional: compare with your roster";
   return (
-    <FoldRow icon="check" tint="lav" title="Check against roster" detail={detail} warn={totals.hasMismatch} open={open} onToggle={onToggle} last={last}>
+    <FoldRow icon="check" title="Check against roster" detail={detail} warn={totals.hasMismatch} open={open} onToggle={onToggle} last={last}>
       <div style={{ display: "grid", gridTemplateColumns: "repeat(3, 1fr)", gap: 10 }}>
         <CountInput label="3PM" color="var(--sp1-mark)" value={counts.pm3} onChange={(v) => setC("pm3", v)} expected={totals.roster.pm3} flag={totals.mismatch.pm3} />
         <CountInput label="10PM" color="var(--sp2-mark)" value={counts.pm10} onChange={(v) => setC("pm10", v)} expected={totals.roster.pm10} flag={totals.mismatch.pm10} />

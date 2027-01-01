@@ -1011,7 +1011,7 @@ function GuideSteps({ steps }) {
     <ol style={{ margin: 0, padding: 0, listStyle: "none", display: "grid", gap: 18 }}>
       {steps.map(([title, text], i) => (
         <li key={i} style={{ display: "flex", gap: 14 }}>
-          <span aria-hidden className="nsc-disc mono" style={{ background: "var(--disc)", width: 38, height: 38, fontSize: 16, fontWeight: 500 }}>{i + 1}</span>
+          <span aria-hidden className="nsc-disc is-round mono" style={{ background: "var(--disc)", width: 38, height: 38, fontSize: 16, fontWeight: 500 }}>{i + 1}</span>
           <div style={{ minWidth: 0 }}>
             <div style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{title}</div>
             <div style={{ fontSize: 14, lineHeight: 1.5, color: "var(--ink-dim)", marginTop: 2 }}>{text}</div>

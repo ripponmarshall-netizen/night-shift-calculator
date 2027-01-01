@@ -314,7 +314,7 @@ function CloudCard({ cloud, onOpen }) {
       background: "transparent", border: "none", borderBottom: "1px solid var(--line-soft)",
       color: "var(--ink)", cursor: "pointer", fontFamily: "inherit",
     }}>
-      <span className="nsc-disc is-sky"><CloudGlyph size={20} /></span>
+      <span className="nsc-disc"><CloudGlyph size={20} /></span>
       <span style={{ minWidth: 0, flex: 1 }}>
         <span style={{ display: "block", fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em" }}>{user ? "Saved online" : "Save online"}</span>
         <span style={{ display: "block", fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4, overflowWrap: "anywhere" }}>
@@ -322,7 +322,7 @@ function CloudCard({ cloud, onOpen }) {
             : "Optional. Sign in to keep a copy of your data online and on your other phones."}
         </span>
       </span>
-      <span className="nsc-go"><ChevronIcon size={13} /></span>
+      <span aria-hidden style={{ display: "inline-flex", color: "var(--ink-faint)" }}><ChevronIcon size={13} /></span>
     </button>
   );
 }

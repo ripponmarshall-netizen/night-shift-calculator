@@ -287,7 +287,7 @@ function CrewPeople({ crew, rows, period, onSort, onAdd, onOpen }) {
               color: "var(--ink)", cursor: "pointer", textAlign: "left", fontFamily: "inherit",
               transition: "background 0.18s, var(--press)",
             }}>
-              <span aria-hidden className="nsc-disc is-sky" style={{ fontSize: 15, fontWeight: 500 }}>{initials(m.name)}</span>
+              <span aria-hidden className="nsc-disc is-round is-sky" style={{ fontSize: 15, fontWeight: 500 }}>{initials(m.name)}</span>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontSize: 16, fontWeight: 500, letterSpacing: "-0.01em", whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" }}>{m.name || "Unnamed"}</div>
                 <div style={{ fontSize: 13, color: "var(--ink-faint)", marginTop: 2, lineHeight: 1.4 }}>

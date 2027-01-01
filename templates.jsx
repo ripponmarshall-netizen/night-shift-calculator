@@ -53,7 +53,7 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
                 padding: "20px 8px 8px", textAlign: "center",
                 color: "var(--ink-dim)",
               }}>
-                <span className="nsc-disc is-lav" style={{ width: 64, height: 64, marginBottom: 14 }}><LineIcon name="doc" size={28} /></span>
+                <span className="nsc-disc is-big is-lav" style={{ marginBottom: 14 }}><LineIcon name="doc" size={28} /></span>
                 <div className="nsc-h" style={{ color: "var(--ink)", marginBottom: 6 }}>No templates saved yet</div>
                 <div style={{ fontSize: 14, color: "var(--ink-dim)", lineHeight: 1.5, maxWidth: 320, margin: "0 auto 18px" }}>
                   Fill in a typical week on the calendar, then save it here to reuse in any period.

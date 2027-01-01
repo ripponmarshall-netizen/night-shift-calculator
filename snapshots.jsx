@@ -222,7 +222,7 @@ function SnapRow({ snap, delta, onOpen, onDelete }) {
       <SwipeRow onDelete={onDelete} label={`Delete ${snap.period}`}>
       <button onClick={onOpen} aria-label={`Open ${snap.period}`} style={{
         width: "100%", minWidth: 0, display: "flex", alignItems: "center", gap: "8px 12px", flexWrap: "wrap",
-        padding: "15px 0", background: "transparent", border: "none", borderRadius: "var(--r-field)",
+        position: "relative", padding: "15px 22px 15px 0", background: "transparent", border: "none", borderRadius: "var(--r-field)",
         color: "var(--ink)", cursor: "pointer", textAlign: "left", fontFamily: "inherit",
       }}>
         {/* On a narrow phone the amount wraps under the period instead of
@@ -245,6 +245,7 @@ function SnapRow({ snap, delta, onOpen, onDelete }) {
             </div>
           )}
         </div>
+        <span aria-hidden className="nsc-row-go" style={{ top: "calc(50% - 7px)", right: 2 }}><ChevronIcon size={13} /></span>
       </button>
       </SwipeRow>
     </div>
@@ -256,7 +257,7 @@ function EmptyState({ onBack }) {
     <div style={{
       padding: "20px 8px 12px", textAlign: "center", color: "var(--ink-dim)",
     }}>
-      <span className="nsc-disc is-lav" style={{ width: 64, height: 64, marginBottom: 14 }}><LineIcon name="clock" size={28} /></span>
+      <span className="nsc-disc is-big is-lav" style={{ marginBottom: 14 }}><LineIcon name="clock" size={28} /></span>
       <div className="nsc-h" style={{ marginBottom: 6, color: "var(--ink)" }}>Nothing saved yet</div>
       <div style={{ fontSize: 14, color: "var(--ink-dim)", maxWidth: 320, margin: "0 auto 20px", lineHeight: 1.5 }}>
         Tap <strong>Save to History</strong> on Home to keep this period's result. Then you can compare periods and check it against your pay slip.

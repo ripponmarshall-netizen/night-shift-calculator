@@ -45,7 +45,6 @@ function YTDDashboard({ snapshots }) {
   const count = (v, format) => <AnimatedNumber value={v} format={format} />;
 
   const periods = `${thisYear.length} pay period${thisYear.length === 1 ? "" : "s"}`;
-  const yearBtn = (off) => ({ ...iconBtn(), opacity: off ? 0.4 : 1, cursor: off ? "default" : "pointer" });
 
   return (
     <Card tone="lav">
@@ -55,10 +54,8 @@ function YTDDashboard({ snapshots }) {
           {years.length > 1 && <div className="label" style={{ marginTop: 3 }}>{periods}</div>}
         </div>
         {years.length > 1 ? (
-          <div style={{ display: "flex", gap: 6 }}>
-            <button onClick={() => setPicked(years[at + 1])} disabled={at >= years.length - 1} style={yearBtn(at >= years.length - 1)} aria-label="Earlier year"><ChevronIcon dir="left" /></button>
-            <button onClick={() => setPicked(years[at - 1])} disabled={at <= 0} style={yearBtn(at <= 0)} aria-label="Later year"><ChevronIcon /></button>
-          </div>
+          <StepPair back="Earlier year" onBack={at < years.length - 1 ? () => setPicked(years[at + 1]) : null}
+            next="Later year" onNext={at > 0 ? () => setPicked(years[at - 1]) : null} />
         ) : <span className="label">{periods}</span>}
       </div>
 

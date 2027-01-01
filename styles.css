@@ -79,17 +79,11 @@
   /* The solid chip an extra shift gets, and its text. */
   --extra-fill: #f3c061;
   --extra-fill-ink: #241700;
-  /* The same colours on an ink pill (the day picked in Upcoming), and the
-     quieter text beside them. */
-  --am-on: #33601f;
-  --sp1-on: #1f559c;
-  --sp2-on: #753087;
-  --sd-on: #0b5f59;
-  --extra-on: #7a4a00;
-  --accent-faint: #5f5e64;
   /* The colour that washes the page behind the cards. */
   --wash-1: rgba(140, 116, 226, 0.16);
   --wash-2: rgba(201, 112, 150, 0.1);
+  /* An icon on a tile filled with its own colour. */
+  --on-tile: #000000;
   /* A day's outline on a calendar. */
   --cell-line: #46464c;
   --holiday: #ff9d92;
@@ -121,9 +115,9 @@
   --float: #2f2f34;
   /* Corners: a card, a tile inside one, a field, a small mark. Buttons and
      chips are round-ended. */
-  --r-card: 28px;
-  --r-tile: 20px;
-  --r-field: 16px;
+  --r-card: 26px;
+  --r-tile: 18px;
+  --r-field: 14px;
   /* The plain card's values, by names a pastel card doesn't change. */
   --inset: #1c1c1e;
   --inset-fill: rgba(118, 118, 128, 0.26);
@@ -295,14 +289,9 @@
   --extra: #855000;
   --extra-fill: #f3c668;
   --extra-fill-ink: #2e1d00;
-  --am-on: #b9dc98;
-  --sp1-on: #a9c8f8;
-  --sp2-on: #dcb8f0;
-  --sd-on: #8fdacf;
-  --extra-on: #f3c061;
-  --accent-faint: #b9b7bd;
   --wash-1: rgba(168, 146, 240, 0.13);
   --wash-2: rgba(212, 143, 174, 0.1);
+  --on-tile: #ffffff;
   --cell-line: #c7c7cc;
   --holiday: #ad3127;
   --danger: #ad3127;
@@ -851,83 +840,101 @@ pre.mono {
   border-radius: 22px;
 }
 
-/* ----- upcoming (upcoming.jsx) -----
-   The top of Home. It sits straight on the page: white day pills, then a
-   white card a shift beside its start time, and a dashed line for a day
-   off. */
-.nsc-up {
-  margin-bottom: 20px;
+/* Corners that ease into the edge, as Apple draws them, where the browser can
+   (iOS 27.3 on). That shape looks tighter than a plain corner of the same
+   size, so the sizes go up with it. */
+@supports (corner-shape: squircle) {
+  :root {
+    --r-card: 36px;
+    --r-tile: 25px;
+    --r-field: 20px;
+  }
+  .nsc-card,
+  .nsc-tile,
+  .nsc-panel,
+  .nsc-inset,
+  .nsc-field,
+  .nsc-up-week,
+  .nsc-up-list,
+  .nsc-disc:not(.is-round, .is-big),
+  .nsc-day,
+  [style*="--r-tile"] {
+    corner-shape: squircle;
+  }
 }
-.nsc-up-week,
-.nsc-up-tiles {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 5px;
+
+/* ----- upcoming (upcoming.jsx) -----
+   The top of Home: the next seven days in one strip, then the next shifts as
+   one list. */
+.nsc-up {
+  margin-bottom: 14px;
 }
 .nsc-up-week {
   position: relative;
   isolation: isolate;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  padding: 10px 6px 9px;
+  border-radius: var(--r-card);
+  background: var(--bg-1);
 }
-.nsc-up-tiles,
+/* As wide as a day, so it slides a day at a time; the circle is what shows. */
 .nsc-up-ink {
   position: absolute;
   z-index: -1;
-  inset: 0;
+  top: 10px;
+  left: 6px;
+  width: calc((100% - 42px) / 7);
+  height: 76px;
 }
-.nsc-up-tiles > i {
-  border-radius: 22px;
-  background: var(--bg-1);
-}
-.nsc-up-ink {
-  right: auto;
-  width: calc((100% - 30px) / 7);
-  border-radius: 22px;
+.nsc-up-ink::after {
+  content: "";
+  position: absolute;
+  top: 19px;
+  left: calc(50% - 18px);
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
   background: var(--accent);
 }
 .nsc-up-day {
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
-  gap: 4px;
   min-width: 0;
-  height: 84px;
+  height: 76px;
   margin: 0;
   padding: 0;
   border: none;
-  border-radius: 22px;
   background: transparent;
   color: var(--ink);
   cursor: pointer;
-  transition:
-    color 0.2s ease,
-    var(--press);
-}
-.nsc-up-day.is-today {
-  box-shadow: inset 0 0 0 1.5px var(--accent);
-}
-.nsc-up-day.is-on {
-  color: var(--accent-ink);
+  transition: var(--press);
 }
 .nsc-up-dow {
-  font-size: 13px;
-  line-height: 1.2;
+  font-size: 12px;
+  line-height: 19px;
   color: var(--ink-faint);
-}
-.is-on > .nsc-up-dow {
-  color: var(--accent-faint);
 }
 .nsc-up-num {
   position: relative;
   font-size: 20px;
-  font-weight: 500;
-  line-height: 1.15;
+  line-height: 36px;
+  transition: color 0.15s ease;
+}
+.is-today > .nsc-up-num {
+  font-weight: 700;
+}
+.is-on > .nsc-up-num {
+  font-weight: 600;
+  color: var(--accent-ink);
 }
 /* A public holiday, as on the calendar. */
 .nsc-up-num > i {
   position: absolute;
-  top: 1px;
-  right: -8px;
+  top: 8px;
+  right: -7px;
   width: 6px;
   height: 6px;
   border-radius: 50%;
@@ -937,6 +944,7 @@ pre.mono {
   background: #e5695c;
 }
 .nsc-up-mark {
+  margin-top: 3px;
   font-size: clamp(10px, 3.05vw, 12px);
   font-weight: 600;
   line-height: 1.2;
@@ -949,16 +957,29 @@ pre.mono {
 }
 .nsc-up-list {
   display: grid;
-  gap: 8px;
-  margin: 14px 0 0;
-  padding: 0;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  margin: 12px 0 0;
+  padding: 4px 0;
+  border-radius: var(--r-card);
+  background: var(--bg-1);
+  overflow: hidden;
   list-style: none;
 }
 .nsc-up-row {
-  display: grid;
-  grid-template-columns: 53px minmax(0, 1fr);
-  align-items: start;
+  position: relative;
   animation: nscRise var(--calm) backwards;
+}
+/* The line between two rows starts where their words do. */
+.nsc-up-row + .nsc-up-row::before {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  top: 0;
+  left: 62px;
+  right: 16px;
+  height: 1px;
+  background: var(--line-soft);
 }
 .nsc-up-row:nth-child(2) {
   animation-delay: 0.03s;
@@ -969,41 +990,29 @@ pre.mono {
 .nsc-up-row:nth-child(4) {
   animation-delay: 0.09s;
 }
-.nsc-up-time {
-  padding: 13px 0 0 3px;
-  font-size: 13px;
-  line-height: 1.25;
-  color: var(--ink-dim);
-}
-.nsc-up-time > b {
-  display: block;
-  font-size: 15px;
-  font-weight: 500;
-  color: var(--ink);
-}
-.nsc-up-row.is-open .nsc-up-time > b {
-  font-weight: 400;
-  color: var(--ink-dim);
-}
 .nsc-up-card {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 10px 11px;
+  gap: 8px 14px;
   width: 100%;
   min-width: 0;
   margin: 0;
-  padding: 11px 14px 11px 11px;
+  padding: 10px 34px 10px 16px;
   border: none;
-  border-radius: 24px;
-  background: var(--bg-1);
+  background: transparent;
   color: var(--ink);
   text-align: left;
   cursor: pointer;
 }
-.nsc-up-card > .nsc-disc {
-  width: 42px;
-  height: 42px;
+/* A row's arrow, level with its first two lines. */
+.nsc-row-go {
+  position: absolute;
+  top: 24px;
+  right: 14px;
+  display: inline-flex;
+  color: var(--ink-faint);
+  opacity: 0.7;
 }
 .nsc-up-what {
   flex: 1;
@@ -1011,16 +1020,16 @@ pre.mono {
 }
 .nsc-up-when {
   display: block;
-  font-size: 16px;
-  font-weight: 500;
-  letter-spacing: -0.015em;
-  line-height: 1.3;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 22px;
 }
 .nsc-up-sub {
   display: block;
-  margin-top: 1px;
-  font-size: 13px;
-  line-height: 1.3;
+  font-size: 15px;
+  letter-spacing: -0.012em;
+  line-height: 20px;
   color: var(--ink-faint);
 }
 .nsc-up-row.is-away .nsc-up-when {
@@ -1039,6 +1048,7 @@ pre.mono {
   justify-content: space-between;
   gap: 8px;
   flex-basis: 100%;
+  padding-left: 46px;
 }
 .nsc-up-foot > .nsc-up-tags {
   justify-content: flex-start;
@@ -1084,26 +1094,27 @@ pre.mono {
   border-radius: 50%;
   background: var(--ink-faint);
 }
-/* A day off: nothing on it, so it's an outline. Tap it to add a shift. */
+/* A day off: nothing on it. Tap it to add a shift. */
 .nsc-up-open {
   display: flex;
   align-items: center;
-  gap: 9px;
+  gap: 20px;
   width: 100%;
-  min-height: 50px;
+  min-height: 52px;
   margin: 0;
-  padding: 8px 12px 8px 16px;
-  border: 1.5px dashed color-mix(in srgb, var(--ink) 30%, transparent);
-  border-radius: 24px;
+  padding: 8px 16px 8px 23px;
+  border: none;
   background: transparent;
   color: var(--ink-dim);
-  font-size: 14px;
+  font-size: 15px;
   line-height: 1.35;
   text-align: left;
   cursor: pointer;
 }
 .nsc-up-week + .nsc-up-open {
-  margin-top: 14px;
+  margin-top: 12px;
+  border-radius: var(--r-card);
+  background: var(--bg-1);
 }
 .nsc-up-open > span:nth-of-type(1) {
   flex: 1;
@@ -1112,19 +1123,25 @@ pre.mono {
 .nsc-up-open em {
   font-style: normal;
 }
+/* A row in a list darkens under the finger; it doesn't shrink. */
 .nsc-up-card:not(:disabled):active,
 .nsc-up-open:not(:disabled):active {
-  scale: 0.985;
+  scale: 1;
+  background: var(--fill);
 }
 
 /* A small phone (320px): a shift's tags get a row of their own. */
 @media (max-width: 359px) {
+  .nsc-up-foot {
+    padding-left: 0;
+  }
   .nsc-up-foot > .nsc-up-tags {
     flex-wrap: nowrap;
   }
   .nsc-up-card > .nsc-up-tags {
     flex-basis: 100%;
     max-width: none;
+    padding-left: 46px;
     justify-content: flex-start;
   }
   .nsc-up-tag {
@@ -1303,20 +1320,46 @@ button.nsc-tile {
   background: var(--fill);
 }
 
-/* An icon in a soft disc, leading a row. */
+/* The icon that leads a row, on a small square tile. */
 .nsc-disc {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
+  width: 32px;
+  height: 32px;
+  border-radius: 9px;
   background: var(--fill);
   color: var(--ink);
 }
-.nsc-disc.is-mint {
-  background: var(--mint);
+.nsc-disc > svg {
+  width: 20px;
+  height: 20px;
+}
+/* Filled with a shift's colour (its color), with the icon cut out of it. */
+.nsc-disc.is-solid {
+  background: currentColor;
+}
+.nsc-disc.is-solid > svg {
+  width: 21px;
+  height: 21px;
+  color: var(--on-tile);
+  stroke-width: 2;
+}
+/* A person's initials, or the picture of an empty screen: round. */
+.nsc-disc.is-round {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+}
+.nsc-disc.is-big {
+  width: 64px;
+  height: 64px;
+  border-radius: 50%;
+}
+.nsc-disc.is-big > svg {
+  width: 28px;
+  height: 28px;
 }
 .nsc-disc.is-lav {
   background: var(--lav);
@@ -1324,11 +1367,37 @@ button.nsc-tile {
 .nsc-disc.is-sky {
   background: var(--sky);
 }
-.nsc-disc.is-rose {
-  background: var(--rose);
+/* Back and forward as one control (StepPair in components.jsx). */
+.nsc-pair {
+  display: inline-flex;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--disc);
 }
-.nsc-disc.is-cream {
-  background: var(--cream);
+.nsc-pair > button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 46px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 22px 0 0 22px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nsc-pair > button + button {
+  border-radius: 0 22px 22px 0;
+  box-shadow: -1px 0 0 var(--line-soft);
+}
+.nsc-pair > button:disabled {
+  color: color-mix(in srgb, var(--ink) 30%, transparent);
+  cursor: default;
+}
+.nsc-pair > button:not(:disabled):active {
+  scale: 1;
+  background: var(--fill);
 }
 /* The arrow at the end of a row, in a small disc of its own. */
 .nsc-go {
