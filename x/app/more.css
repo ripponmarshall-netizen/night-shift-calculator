@@ -1,0 +1,105 @@
+/* The look laid over v6.5 (html[data-look]): "pick" and "full". With no
+   data-look the app is exactly v6.5. */
+
+/* ----- parts that only exist with a look ----- */
+html:not([data-look]) :is(.x-tabs, .x-add, .x-counts, .x-ago) { display: none; }
+html:not([data-look="full"]) .x-acts { display: none; }
+html[data-look] :is(.x-old, .x-drop) { display: none; }
+
+/* ----- the page: white, or black, edge to edge ----- */
+html[data-look][data-theme="light"], html[data-look] body[data-theme="light"] { --bg: #ffffff; --line-soft: rgba(60, 60, 67, 0.16); }
+html[data-look][data-theme="dark"], html[data-look] body[data-theme="dark"] { --bg: #000000; --line-soft: rgba(118, 118, 124, 0.42); }
+html[data-look][data-theme="dark"] .nsc-bar-group { background: #1c1c1e; }
+
+/* ----- the header: the parts of Home as tabs, in place of its title ----- */
+html[data-look] .has-x-tabs .nsc-header-title { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+html[data-look] .has-x-tabs { border-bottom: 1px solid var(--line-soft); }
+html[data-look] .has-x-tabs::after { display: none; }
+html[data-look] .has-x-tabs .nsc-header-row { --pad: 0px; gap: 12px; padding-top: max(var(--safe-top), 3px); }
+html[data-look] .has-x-tabs.is-small { margin-bottom: 0; }
+html[data-look] .has-x-tabs .nsc-bar-group { margin: 4px 0 6px auto; }
+.x-tabs { display: flex; align-self: stretch; gap: clamp(9px, 4.4vw, 22px); min-width: 0; margin-left: 2px; }
+.x-tabs button { position: relative; display: grid; align-items: center; min-height: 54px; padding: 0; border: 0; background: none; color: var(--ink-faint); font: inherit; font-size: clamp(14.5px, 4.35vw, 18px); font-weight: 600; letter-spacing: -0.022em; white-space: nowrap; cursor: pointer; transition: color 0.18s ease; }
+.x-tabs button[aria-current] { color: var(--ink); font-weight: 700; }
+.x-tabs button::after { content: ""; position: absolute; left: 50%; bottom: -1px; width: calc(100% - 4px); height: 4px; border-radius: 2px; background: var(--accent); transform: translateX(-50%) scaleX(0.3); opacity: 0; transition: transform var(--touch), opacity 0.15s ease; }
+.x-tabs button[aria-current]::after { transform: translateX(-50%); opacity: 1; }
+html[data-look] #pay-section, html[data-look] #calendar-section { scroll-margin-top: calc(max(var(--safe-top), 3px) + 62px) !important; }
+/* The other two screens keep their large title. */
+
+/* ----- + beside the tab bar ----- */
+.x-add { position: absolute; right: max(20px, calc(50% - 200px)); bottom: var(--dock-gap); display: grid; place-items: center; width: var(--dock-h); height: var(--dock-h); padding: 0; border: 0; border-radius: 50%; background: var(--accent); color: var(--accent-ink); box-shadow: var(--glass-drop); cursor: pointer; pointer-events: auto; transition: transform var(--touch), opacity 0.16s ease, visibility 0s; }
+.x-add > svg { stroke-width: 2; }
+.x-add.is-gone { transform: scale(0.5); opacity: 0; visibility: hidden; transition: transform 0.16s ease-in, opacity 0.16s ease, visibility 0s linear 0.16s; }
+html[data-look].x-has-add .nsc-tabbar:not(.is-tucked) > .nsc-dock { margin-right: calc(var(--dock-h) + 8px); }
+html[data-look].x-has-add .is-tucked > .total-chip-slot { padding-right: calc(var(--dock-h) + 8px); }
+:root:has(.nsc-backdrop) .x-add { z-index: -1; }
+html[data-look] .total-chip-slot { transition: transform var(--calm), padding var(--calm); }
+
+/* ----- a flat feed ----- */
+html[data-look] .nsc-up { margin: 0 0 20px; }
+html[data-look] .nsc-up-week { padding: 8px 0 8px; border-radius: 0; background: none; }
+html[data-look] .nsc-up-ink { top: 8px; left: 0; width: calc((100% - 30px) / 7); }
+html[data-look] .nsc-up-list { margin: 0; padding: 0; border-radius: 0; background: none; border-bottom: 1px solid var(--line-soft); overflow: visible; }
+html[data-look] .nsc-up-row::before { content: ""; position: absolute; z-index: 1; top: 0; left: 0; right: 0; height: 1px; background: var(--line-soft); }
+html[data-look] .nsc-up-card { gap: 6px 12px; padding: 12px 34px 12px 16px; }
+html[data-look] .nsc-up-card > .nsc-disc { width: 40px; height: 40px; border-radius: 50%; corner-shape: round; }
+html[data-look] .nsc-up-card > .nsc-disc > svg { width: 23px; height: 23px; stroke-width: 1.8; }
+html[data-look] .nsc-up-when { font-size: 16px; font-weight: 700; line-height: 21px; }
+.x-ago { margin-left: 6px; font-size: 15px; font-weight: 400; letter-spacing: -0.01em; color: var(--ink-faint); }
+html[data-look] .nsc-up-sub { font-size: 16px; line-height: 21px; color: var(--ink); }
+html[data-look] .is-away .nsc-up-sub { color: var(--ink-faint); }
+html[data-look] .nsc-up-left { display: none; }
+html[data-look] .nsc-up-foot { padding-left: 52px; }
+html[data-look] .nsc-up-tag { padding: 2px 9px; }
+html[data-look] .is-lead .nsc-row-go { top: 26px; }
+html[data-look] .nsc-up-open { gap: 12px; min-height: 60px; padding: 8px 16px; font-size: 16px; }
+html[data-look] .nsc-up-open > svg { box-sizing: border-box; width: 40px; height: 40px; padding: 9px; border: 1.5px dashed var(--line); border-radius: 50%; }
+
+/* Every plain card is a stretch of the page, with a line above it. */
+html[data-look] .nsc-page .nsc-card:not(.is-tone) { position: relative; margin-bottom: 0; padding: 22px 0 24px !important; border-radius: 0; background: none; overflow: visible !important; }
+html[data-look] .nsc-page .nsc-card:not(.is-tone)::before { content: ""; position: absolute; top: 0; left: 0; right: 0; height: 1px; background: var(--line-soft); }
+html[data-look] .nsc-page .nsc-card.is-tone { margin-bottom: 20px; }
+html[data-look] .nsc-page .nsc-card:not(.is-tone) { --bg-1: var(--bg); --disc: var(--fill); }
+html[data-look] #calendar-section { padding: 0 0 8px !important; }
+html[data-look] #calendar-section > .nsc-fold-btn { padding: 20px 0 14px !important; }
+html[data-look] #calendar-section .nsc-tools { padding: 0 0 12px !important; }
+html[data-look] .nsc-footer { border-top: 1px solid var(--line-soft); }
+
+@media (max-width: 743px) {
+  html[data-look] .nsc-up-list { margin-inline: -16px; }
+  html[data-look] .nsc-page .nsc-card:not(.is-tone)::before { left: -16px; right: -16px; }
+  /* The days take the width the card gives up. */
+  html[data-look] #calendar-section .nsc-cascade { padding-inline: 0 !important; margin-inline: -6px; }
+  html[data-look] #calendar-section .nsc-cal-week { margin-inline: -6px; }
+  html[data-look] .nsc-footer { margin-inline: -16px; }
+}
+
+/* Numbers in ink, their names in grey. */
+.x-counts { display: flex; flex-wrap: wrap; gap: 2px 14px; margin-top: 2px; font-size: 15px; letter-spacing: -0.012em; }
+.x-counts b { color: var(--ink); font-weight: 700; }
+.x-counts .is-extra b { color: var(--extra); }
+
+/* ----- all of it ----- */
+html[data-look="full"][data-theme="light"], html[data-look="full"] body[data-theme="light"] { --accent: #0f73e0; --accent-ink: #ffffff; }
+html[data-look="full"][data-theme="dark"], html[data-look="full"] body[data-theme="dark"] { --accent: #2f8df5; --accent-ink: #ffffff; }
+html[data-look="full"] .nsc-tab > span { display: none; }
+html[data-look="full"] .nsc-tab > svg, html[data-look="full"] .is-tucked .nsc-tab > svg { width: 28px; height: 28px; transform: none; }
+html[data-look="full"] .nsc-row-go, html[data-look="full"] .nsc-up-foot { display: none; }
+html[data-look="full"] .nsc-up-card { align-items: flex-start; padding: 12px 16px 10px; }
+.x-acts { display: grid; grid-template-columns: repeat(4, 1fr); align-items: center; margin-top: 9px; font-size: 13px; color: var(--ink-faint); }
+.x-acts > span { display: inline-flex; align-items: center; gap: 5px; }
+.x-acts > span:last-child { justify-self: end; }
+.x-acts svg { width: 18px; height: 18px; }
+html[data-look="full"] .nsc-card.is-tone { --bg-1: var(--bg); --fill: rgba(118, 118, 128, 0.14); --on-tone: var(--fill); --disc: var(--fill); --bg-2: var(--fill); --ink-faint: #68686d; --line-soft: rgba(60, 60, 67, 0.16); position: relative; margin-bottom: 0 !important; padding: 22px 0 24px !important; border-radius: 0; background: none; }
+html[data-look="full"][data-theme="dark"] .nsc-card.is-tone { --ink-faint: #a1a1a8; --line-soft: rgba(118, 118, 124, 0.42); }
+html[data-look="full"] .nsc-day { box-shadow: none; }
+
+/* ----- pictures of a phone, and the page it's shown on ----- */
+html.stand, html.stand body[data-theme] { --type: "Inter", system-ui, sans-serif; --round: "Nunito", system-ui, sans-serif; }
+html.in-phone, html.in-phone body[data-theme] { --safe-top: 52px; --safe-bottom: 30px; }
+.fake-bar { position: fixed; z-index: 2000; inset: 0 0 auto; height: 52px; display: flex; justify-content: space-between; align-items: center; padding: 6px 30px 0 46px; font: 600 17px/1 -apple-system, "Inter", system-ui, sans-serif; letter-spacing: -0.02em; color: var(--ink); pointer-events: none; }
+.fake-bar::after { content: ""; width: 27px; height: 13px; border-radius: 4px; background: currentColor; opacity: 0.9; }
+.fake-foot { position: fixed; z-index: 2000; left: 50%; bottom: 8px; width: 139px; height: 5px; margin-left: -69px; border-radius: 3px; background: var(--ink); pointer-events: none; }
+html.is-framed { scrollbar-width: none; }
+html.is-framed::-webkit-scrollbar { display: none; }
+html.is-framed:not(.in-phone), html.is-framed:not(.in-phone) body[data-theme] { --safe-top: 9px; }
