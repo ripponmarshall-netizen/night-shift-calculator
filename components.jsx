@@ -114,7 +114,9 @@ function SegToggle({ options, value, onChange, small, full, wrap, fit }) {
         const active = o.v === value;
         return (
           <button key={String(o.v)} data-seg role="radio" aria-checked={active} onClick={() => onChange(o.v)} style={{
-            padding: small ? (fit ? "9px 10px" : "8px 13px") : "10px 15px",
+            // Narrow enough for Settings' five tabs to share a 320px screen.
+            padding: fit ? "9px min(10px, 2.5vw - 3px)" : small ? "8px 13px" : "10px 15px",
+            minHeight: 40,
             // fit: options share each row; on a narrow phone they wrap into
             // even rows instead of running off the edge.
             flex: fit ? "1 1 auto" : undefined,

@@ -76,7 +76,7 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
                       <span style={{ fontSize: 15, flex: 1 }}>Keep days that already have shifts</span>
                       <input type="checkbox" className="nsc-switch" checked={preserve} onChange={(e) => setPreserve(e.target.checked)} />
                     </label>
-                    <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
+                    <div className="nsc-sheet-actions">
                       <button onClick={close} style={ghostBtn()}>Cancel</button>
                       <button onClick={() => { onApply(selectedTpl, { preserve }); showToast(`Applied ${selectedTpl.name}`); close(); }} style={{ ...accentBtn(), flex: 1 }}>
                         Apply to this period
@@ -98,7 +98,7 @@ function TemplatesModal({ templates, onSave, onDelete, onApply, currentEntries, 
               placeholder="e.g. Standard rotation"
               aria-label="Template name" className="nsc-field"
             />
-            <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
+            <div className="nsc-sheet-actions">
               <button onClick={close} style={ghostBtn()}>Cancel</button>
               <button onClick={saveCurrent} style={{ ...accentBtn(), flex: 1 }}>Save template</button>
             </div>

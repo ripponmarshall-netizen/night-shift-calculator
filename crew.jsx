@@ -573,7 +573,7 @@ function CrewFillModal({ period, anchor, onApply, onClose }) {
       <div style={{ fontSize: 13, color: "var(--ink-dim)", marginTop: 10, lineHeight: 1.45 }}>
         Replaces the watch's shifts for this period. Each person's own changes are kept.
       </div>
-      <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
+      <div className="nsc-sheet-actions">
         <button onClick={dismiss.close} style={ghostBtn()}>Cancel</button>
         <button onClick={() => { onApply(key); dismiss.close(); }} style={{ ...accentBtn(), flex: 1 }}>Fill rotation</button>
       </div>

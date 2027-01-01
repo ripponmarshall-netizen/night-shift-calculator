@@ -1556,8 +1556,9 @@ button:focus-visible {
 /* The handle, and the title under it, stay at the top while a sheet
    scrolls, so closing it (or pulling it down by them) is always in reach. */
 .nsc-grabber {
+  /* A sticky offset counts from inside the sheet's own padding. */
   position: sticky;
-  top: 8px;
+  top: -12px;
   z-index: 4;
   display: block;
   width: 36px;
@@ -1575,7 +1576,7 @@ button:focus-visible {
 }
 .nsc-sheet .nsc-modal-head {
   position: sticky;
-  top: 0;
+  top: -20px;
   z-index: 3;
   margin: -20px calc(-1 * var(--modal-pad)) 10px;
   padding: 24px var(--modal-pad) 8px;
@@ -1609,6 +1610,15 @@ button:focus-visible {
 }
 .nsc-modal.nsc-sheet.is-tall {
   height: min(var(--sheet-max), 780px);
+  display: flex;
+  flex-direction: column;
+}
+.is-tall > * {
+  flex-shrink: 0;
+}
+/* At the foot of the sheet even when there's little above them. */
+.is-tall > .nsc-sheet-actions {
+  margin-top: auto;
 }
 .nsc-modal.nsc-sheet.has-keyboard {
   --sheet-foot: var(--modal-pad);

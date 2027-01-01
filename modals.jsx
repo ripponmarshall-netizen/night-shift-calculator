@@ -995,7 +995,7 @@ function AutofillModal({ period, mode, defaultDist, rotationAnchor, existing, on
           {from && " Days before it stay as they are."}
         </div>
 
-        <div style={{ display: "flex", gap: 8, marginTop: 18 }}>
+        <div className="nsc-sheet-actions">
           <button onClick={close} style={ghostBtn()}>Cancel</button>
           <button onClick={() => {
             onApply(isRotation
