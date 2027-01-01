@@ -29,6 +29,7 @@ async function run(w,d,s){const i=s.indexOf("="),k=i<0?s:s.slice(0,i),v=i<0?"":s
  else if(k=="y"){w.scrollTo(0,+v);await wait(350)}
  else if(k=="to"){const e=[...d.querySelectorAll("h1,h2,h3,button,.label,div,span")].find(e=>e.children.length==0&&e.textContent.includes(v));if(!e)say("! no "+v);else{w.scrollTo(0,e.getBoundingClientRect().top+w.scrollY-90);await wait(350)}}
  else if(k=="sy"){const e=[...d.querySelectorAll("[role=dialog],[role=dialog] *")].find(e=>e.scrollHeight>e.clientHeight+4&&/auto|scroll/.test(w.getComputedStyle(e).overflowY));if(e)e.scrollTop=+v;await wait(300)}
+ else if(k=="reload"){const f=w.frameElement,t0=performance.now();w.location.reload();const o=[];let p="";for(let i=0;i<200;i++){await wait(15);try{const D=f.contentDocument,q=D.getElementById("nsc-splash"),c=D.documentElement.className+" splash:"+(q?q.className:"gone");if(c!==p){o.push(Math.round(performance.now()-t0)+": "+c);p=c}}catch(e){}}say(o.join(" / "))}
  else if(k=="wait")await wait(+v);
  else if(k=="sel"){const e=d.querySelector(v);if(e){e.click();await wait(600)}else say("! no sel "+v)}
  else if(k=="type"){const [sel,t]=v.split("~");const e=d.querySelector(sel);Object.getOwnPropertyDescriptor(w.HTMLInputElement.prototype,"value").set.call(e,t);e.dispatchEvent(new w.Event("input",{bubbles:true}));await wait(500)}
