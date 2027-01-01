@@ -42,7 +42,7 @@ function YTDDashboard({ snapshots }) {
   const latest = [...thisYear].sort((a, b) => String(b.at).localeCompare(String(a.at)))[0];
   const hrs = inMinutes(latest?.totals?.rates) ? fmtHM : hrs1;
   // Totals count up from zero when History opens.
-  const count = (v, format) => <AnimatedNumber value={v} format={format} from={0} durationMs={900} />;
+  const count = (v, format) => <AnimatedNumber value={v} format={format} />;
 
   const periods = `${thisYear.length} pay period${thisYear.length === 1 ? "" : "s"}`;
   const yearBtn = (off) => ({ ...iconBtn(), opacity: off ? 0.4 : 1, cursor: off ? "default" : "pointer" });
@@ -63,7 +63,7 @@ function YTDDashboard({ snapshots }) {
       </div>
 
       {/* The year's pay on its own line, then its hours two by two. */}
-      <div className="nsc-total is-wide" style={{ marginTop: 26 }}><AnimatedNumber value={stats.total} format={fmt} from={0} durationMs={900} cents /></div>
+      <div className="nsc-total is-wide" style={{ marginTop: 26 }}><AnimatedNumber value={stats.total} format={fmt} cents /></div>
       <div className="mono" style={{ fontSize: 14, color: "var(--ink-dim)", marginTop: 10 }}>
         {thisYear.length > 1 ? `${fmt(stats.total / thisYear.length)} a period on average` : "Before tax, from your saved period"}
       </div>

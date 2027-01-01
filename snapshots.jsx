@@ -56,7 +56,7 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
                 <div>
                   <div className="label">{trendAt == null ? "Latest" : latest.period}</div>
                   <div style={{ fontSize: 30, fontWeight: 350, letterSpacing: "-0.045em", lineHeight: 1.1, marginTop: 5 }}>
-                    <AnimatedNumber value={g(latest)} format={fmt} from={0} durationMs={trendAt == null ? 900 : 220} />
+                    <AnimatedNumber value={g(latest)} format={fmt} still={trendAt != null} />
                   </div>
                   {/* The counting number is too chatty to announce; read the settled value instead. */}
                   <span aria-live="polite" style={srOnly}>{trendAt == null ? "" : `${latest.period}: ${fmt(g(latest))}`}</span>
@@ -298,7 +298,7 @@ function SnapshotDetail({ snap, theme, onClose, onReconcile }) {
 
         <div className="nsc-card is-tone is-sage" style={{ marginBottom: 20 }}>
           <div className="label nsc-dot">{totalLabel(t)}</div>
-          <div className="nsc-total is-wide" style={{ margin: "14px 0 20px" }}><AnimatedNumber value={Number(t.grand) || 0} format={fmt} from={0} durationMs={700} cents /></div>
+          <div className="nsc-total is-wide" style={{ margin: "14px 0 20px" }}><AnimatedNumber value={Number(t.grand) || 0} format={fmt} cents /></div>
           <SplitBar totals={t} delay={0.2} />
         </div>
 

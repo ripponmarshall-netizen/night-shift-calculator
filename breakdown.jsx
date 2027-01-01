@@ -208,7 +208,7 @@ function BdTile({ label, mark, tone, count, value, note, hours, format, onClick,
         {mark && <span aria-hidden style={{ width: 9, height: 9, borderRadius: "50%", background: mark, flexShrink: 0 }} />}
       </span>
       <span className="nsc-tile-value mono" style={{ fontSize: "clamp(15px, 5vw, 21px)", fontWeight: 400 }}>
-        {hours > 0 ? <AnimatedNumber value={hours} format={format} from={0} durationMs={800} /> : value}
+        {hours > 0 ? <AnimatedNumber value={hours} format={format} /> : value}
       </span>
       <span className="nsc-tile-label" style={{ color: "var(--ink-faint)" }}>
         {count != null ? `${count} shift${count === 1 ? "" : "s"}` : note || " "}

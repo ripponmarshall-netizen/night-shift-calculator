@@ -95,6 +95,19 @@
           matchMedia("(prefers-reduced-motion: reduce)").matches;
         var root = document.documentElement;
         root.classList.add("nsc-booting", "nsc-intro");
+        // The opening plays in full the first time, and the first time after
+        // an update; any other time the app opens straight away (nsc-quick,
+        // styles.css). The version is APP_VERSION in helpers.jsx, which
+        // isn't loaded yet; calc.test.js checks the two match.
+        var VERSION = "5.3";
+        var quick = false;
+        try {
+          quick = localStorage.getItem("nsc:opened") === VERSION;
+          localStorage.setItem("nsc:opened", VERSION);
+        } catch (e) {
+          /* storage is off: the full opening, every time */
+        }
+        if (quick) root.classList.add("nsc-quick");
         var slow = setTimeout(function () {
           var sub = document.getElementById("nsc-splash-sub");
           if (sub) sub.textContent = "Still loading… check your connection";
@@ -104,7 +117,7 @@
           if (el) el.remove();
           // The intro entrance has played; later screens rise as usual.
           setTimeout(function () {
-            root.classList.remove("nsc-intro");
+            root.classList.remove("nsc-intro", "nsc-quick");
           }, 1400);
         };
         // A damped spring released from rest, as a function of t in [0, 1]:
@@ -172,8 +185,8 @@
           takeOver(el.querySelector(".nsc-float"), "none", 500, "ease-out");
         };
 
-        // The plain way out: reduced motion, or nothing to open a window
-        // with.
+        // The plain way out: an ordinary open, reduced motion, or nothing to
+        // open a window with.
         var fadeOut = function (el) {
           el.classList.add("is-leaving");
           el.setAttribute("aria-hidden", "true");
@@ -351,7 +364,7 @@
           clearTimeout(slow);
           var el = document.getElementById("nsc-splash");
           if (!el) return finish(null);
-          if (reduce || !el.animate) return fadeOut(el);
+          if (quick || reduce || !el.animate) return fadeOut(el);
           // On a fast load, let the icon float a moment before it settles.
           var wait = Math.max(0, 300 - (Date.now() - start));
           setTimeout(function () {
