@@ -113,6 +113,10 @@
   --switch-on: #6fa556;
   --shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.8);
   --shadow-float: 0 12px 32px -12px rgba(0, 0, 0, 0.7);
+  /* The header's buttons, which are the colour of a card. */
+  --shadow-bar:
+    inset 0 0 0 0.5px rgba(255, 255, 255, 0.16),
+    inset 0 1px 0 rgba(255, 255, 255, 0.1);
   /* Surfaces floating over the page (floating total, toasts, chart tips). */
   --float: #2f2f34;
   /* Corners: a card, a tile inside one, a field, a small mark. Buttons and
@@ -317,6 +321,8 @@
   --switch-on: #4f8a3c;
   --shadow: 0 24px 60px -24px rgba(40, 34, 28, 0.35);
   --shadow-float: 0 12px 32px -14px rgba(40, 34, 28, 0.32);
+  --shadow-bar:
+    0 0 0 0.5px rgba(0, 0, 0, 0.06), 0 6px 18px -8px rgba(0, 0, 0, 0.2);
   --float: #ffffff;
   --inset: #ffffff;
   --inset-fill: rgba(118, 118, 128, 0.12);
@@ -852,50 +858,6 @@ pre.mono {
 .nsc-up {
   margin-bottom: 20px;
 }
-.nsc-up-head {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 6px 0 14px 4px;
-}
-.nsc-up-title {
-  flex: 1;
-  min-width: 0;
-  margin: 0;
-  font-size: clamp(27px, 8.6vw, 34px);
-  font-weight: 700;
-  line-height: 1.2;
-  letter-spacing: -0.025em;
-}
-.nsc-up-month {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  height: 46px;
-  padding: 0 17px 0 14px;
-  border: none;
-  border-radius: 999px;
-  background: var(--bg-1);
-  color: var(--ink);
-  font-size: 14px;
-  font-weight: 500;
-  white-space: nowrap;
-  cursor: pointer;
-}
-.nsc-up-add {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  width: 46px;
-  height: 46px;
-  padding: 0;
-  border: none;
-  border-radius: 50%;
-  background: var(--accent);
-  color: var(--accent-ink);
-  cursor: pointer;
-}
 .nsc-up-week,
 .nsc-up-tiles {
   display: grid;
@@ -1155,18 +1117,8 @@ pre.mono {
   scale: 0.985;
 }
 
-/* A small phone (320px): the title and the month share one line, and a
-   shift's tags get a row of their own. */
+/* A small phone (320px): a shift's tags get a row of their own. */
 @media (max-width: 359px) {
-  .nsc-up-title {
-    font-size: 26px;
-  }
-  .nsc-up-month {
-    padding: 0 13px;
-  }
-  .nsc-up-month > svg {
-    display: none;
-  }
   .nsc-up-foot > .nsc-up-tags {
     flex-wrap: nowrap;
   }
@@ -1801,10 +1753,6 @@ button:focus-visible {
 .nsc-view > .nsc-split {
   animation: none;
 }
-/* On an iPad the title runs across both columns. */
-.nsc-split > .nsc-title {
-  grid-column: 1 / -1;
-}
 .nsc-split > * {
   animation: nscRise var(--calm) backwards;
 }
@@ -1827,14 +1775,26 @@ button:focus-visible {
   top: 0;
   z-index: 30;
   background: var(--bg);
-  border-bottom: 1px solid transparent;
   transition:
     background-color 0.18s ease,
-    border-color 0.2s ease,
     margin-bottom var(--calm);
 }
-.nsc-header.is-scrolled {
-  border-bottom-color: var(--line-soft);
+/* What scrolls under it fades out rather than meeting a line. */
+.nsc-header::after {
+  content: "";
+  position: absolute;
+  inset: 100% 0 auto;
+  height: 18px;
+  background: linear-gradient(
+    var(--bg),
+    color-mix(in srgb, var(--bg) 0%, transparent)
+  );
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease;
+}
+.nsc-header.is-scrolled::after {
+  opacity: 1;
 }
 /* Scrolled, it draws in by 10px. The margin gives the page back what the
    header gives up, so nothing under it moves. */
@@ -1854,49 +1814,83 @@ button:focus-visible {
 .is-small > .nsc-header-row {
   --pad: 3px;
 }
-.nsc-header-logo {
-  flex-shrink: 0;
-  margin-right: 2px;
-  border-radius: 50%;
-  transition: scale var(--calm);
-}
-.is-small .nsc-header-logo {
-  scale: 0.8;
-}
-/* The app's name, and the pay period that takes its place. */
+/* The screen's name, and the small one that takes its place. */
 .nsc-header-title {
   display: grid;
   flex: 1;
+  align-items: center;
   min-width: 0;
-  margin: 0;
-  overflow: hidden;
-  font-size: clamp(14px, 4.2vw, 17px);
-  font-weight: 500;
-  line-height: 1.4;
-  letter-spacing: -0.01em;
+  margin: 0 0 0 4px;
+  letter-spacing: -0.022em;
   white-space: nowrap;
 }
 .nsc-header-title > span {
   grid-area: 1 / 1;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  transform-origin: 0 50%;
   transition:
     transform var(--calm),
-    opacity 0.18s ease;
+    opacity 0.16s ease;
 }
-.nsc-header-title > :nth-child(2),
-.nsc-header-title.is-period > :first-child {
-  opacity: 0;
+.nsc-header-title > :first-child {
+  font-size: clamp(27px, 8.65vw, 34px);
+  font-weight: 700;
+  line-height: 41px;
 }
 .nsc-header-title > :nth-child(2) {
-  transform: translateY(70%);
+  overflow: hidden;
+  font-size: 17px;
+  font-weight: 600;
+  line-height: 22px;
+  text-overflow: ellipsis;
+  opacity: 0;
+  transform: translateY(60%);
 }
-.nsc-header-title.is-period > :first-child {
-  transform: translateY(-70%);
+.is-small .nsc-header-title > :first-child {
+  opacity: 0;
+  transform: scale(0.6) translateY(-20%);
 }
-.nsc-header-title.is-period > :nth-child(2) {
-  transform: none;
+.is-small .nsc-header-title > :nth-child(2) {
   opacity: 1;
+  transform: none;
+}
+/* Its buttons: round, and side by side in one capsule. The main one of a
+   screen (+ on Home) stands apart in ink. */
+.nsc-bar-group {
+  display: flex;
+  flex-shrink: 0;
+  border-radius: 22px;
+  background: var(--bg-1);
+  box-shadow: var(--shadow-bar);
+}
+.nsc-bar-btn {
+  position: relative;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: none;
+  border-radius: 22px;
+  background: none;
+  color: var(--ink);
+  cursor: pointer;
+}
+.nsc-bar-btn.is-main {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+/* Signed in, Home has a fourth button: the name gives it room. */
+.is-busy .nsc-header-title > :first-child {
+  font-size: clamp(20px, 7vw, 34px);
+}
+@media (max-width: 359px) {
+  .is-busy .nsc-bar-btn {
+    width: 40px;
+  }
+  .is-busy .nsc-bar-btn.is-main {
+    width: 44px;
+  }
 }
 /* A row that pulls left to delete (SwipeRow). */
 .nsc-swipe-row {
@@ -2209,8 +2203,7 @@ button[role="tab"]:active,
    periods). Each column is as wide as a phone, so nothing inside changes.
    A column can be pinned while the other scrolls, but only while all of it
    fits between the header and the tab bar (App sets .is-fit); otherwise its
-   last rows would be stuck under the tab bar. Header (12 + 44 + 12 + 1px
-   border) plus the 16px gap. */
+   last rows would be stuck under the tab bar. The header plus the gap. */
 @media (min-width: 744px) {
   .nsc-page.is-split {
     max-width: 1180px;

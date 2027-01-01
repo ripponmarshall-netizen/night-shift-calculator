@@ -88,7 +88,7 @@ Feel:
 - A day's window grows out of the day you tapped on the calendar and goes back into the day it's showing (`useSheet`, `day` on `ModalFrame`). Opened from anywhere else, pulled down, or with its day out of sight, it rises and drops like every other window.
 - Hold a day on the calendar to copy it: it sinks under the finger, then comes up off the calendar as it's copied (`DayButton`).
 - In History, swipe a saved period left to delete it, with Undo (`SwipeRow` in `components.jsx`); the result it opens has a Delete too, for a mouse, a keyboard or a screen reader. **Clear History** is in Settings, Backup.
-- Scrolled, the header draws in a little and says which pay period you're reading (Home and Watch). The floating total steps aside while you scroll down and comes back when you stop.
+- Scrolled, the header draws in a little and its large name gives way to a small one: the pay period you're reading on Home and Watch. The floating total steps aside while you scroll down and comes back when you stop.
 - A toast with a button can be swiped away, and waits while it's held.
 - A tap on an empty day on Home's calendar opens **Add a shift** (`QuickAddSheet` in `modals.jsx`): one more tap adds 7AM, 3PM, 10PM or Straight Day, marked extra where the rotation has the day off or another shift, with Undo. **More options** opens the full day editor.
 
@@ -101,6 +101,7 @@ Since iOS 26, Safari and Home Screen apps ignore `theme-color` and colour the st
 The rules the design follows, so new screens match (`styles.css` holds the tokens):
 
 - **Home opens on what's next** (`upcoming.jsx`): the next seven days as pills, the one picked in ink that slides between them (`useSlide` in `components.jsx`, which the tab bar and segmented controls use too), then the next four shifts as white cards beside their start times and a dashed line for a day off. It sits straight on the page, not in a card.
+- **The header is the screen's large name with its buttons beside it** (`Header` in `app.jsx`), solid, with what scrolls under it fading out. A screen sets what it shows while it's open with `useScreenHead` (`components.jsx`): Home's calendar and + buttons, or the way back from a page one level down. One button at most is in ink.
 - **A wash of lilac and rose** (`.nsc-wash`, `--wash-1`, `--wash-2`) lies behind the cards on every screen. It scrolls with the page and is gone by the header, whose colour the iPhone's status bar takes.
 - **Calendars are outlined:** the weekdays in a capsule, each day in a rounded square (`--cell-line`), today's in ink, with the months in bold and the year opposite on Home (`.nsc-month`). Every row is the same height, so adding a shift never moves the calendar; two shifts on a day share the room one has.
 - **Pastel panels on the iPhone's own page colours:** its light grey (`#f2f2f7`) with white cards, and true black with `#1c1c1e` cards. A screen has one lead panel in a pastel (`Card tone`: sage for pay, sky for the watch, lavender for the year to date, cream for anything to act on) and plain cards for the rest. The dark theme has its own deep versions of each. A tone sets its own tokens for what sits on it (`.nsc-card.is-tone`), so parts don't need to know which card they're in.

@@ -669,7 +669,8 @@ function App() {
     <div data-screen-label={view === "history" ? "History" : view === "about" ? "About" : view === "crew" ? "Watch" : "Home"}
          style={{ position: "relative", paddingBottom: "calc(var(--dock-h) + var(--dock-gap) + 68px)" }}>
       <div className="nsc-wash" aria-hidden />
-      <Header title={view === "home" || view === "crew" ? periodLabel(period) : null} onSettings={() => setSettingsOpen(true)} cloud={cloud} onCloud={openCloud} />
+      <Header title={view === "history" ? "History" : view === "about" ? "Help" : view === "crew" ? "Watch" : "Night Shift"} small={view === "home" || view === "crew" ? periodLabel(period) : null}
+        onSettings={() => setSettingsOpen(true)} cloud={cloud} onCloud={openCloud} />
 
       {view === "home" && (
         <HomeScreen
@@ -835,12 +836,18 @@ function App() {
 }
 
 /* ============ Header ============ */
-/* One quiet line: the app name and Settings. Once the page has scrolled it
-   draws in a little, under a hairline, and on Home and Watch (title) says
-   which pay period you're reading in place of the app's name. */
-function Header({ title, onSettings, cloud, onCloud }) {
+/* The screen's name, large, with its buttons beside it. Once the page has
+   scrolled it draws in a little and the name makes way for a small one: the
+   pay period on Home and Watch (small), else the same name. A screen can put
+   more here while it's open (useScreenHead in components.jsx): Home's
+   calendar and add buttons, or the way back from a page one level down, whose
+   own name stays on the page until it has scrolled away. */
+function Header({ title, small: smallTitle, onSettings, cloud, onCloud }) {
   const [scrolled, setScrolled] = useState(false);
   const [small, setSmall] = useState(false);
+  const [head, setHead] = useState(null);
+  // Before the screen's own effect, which comes later in the page.
+  useLayoutEffect(() => { screenHead.show = setHead; return () => { screenHead.show = null; }; }, []);
   useEffect(() => {
     const onScroll = () => {
       setScrolled(window.scrollY > 4);
@@ -851,18 +858,28 @@ function Header({ title, onSettings, cloud, onCloud }) {
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
+  const back = head?.back;
+  const busy = !!(head?.calendar && cloud.meta.user);
   return (
-    <header className={"nsc-header" + (scrolled ? " is-scrolled" : "") + (small ? " is-small" : "")}>
+    <header className={"nsc-header" + (scrolled ? " is-scrolled" : "") + (small ? " is-small" : "") + (busy ? " is-busy" : "")}>
       <div className="nsc-header-row">
-        <img src="icon-192.svg" alt="" width="38" height="38" className="nsc-header-logo" />
-        <h1 className={"nsc-header-title" + (small && title ? " is-period" : "")}>
-          <span>Night Shift Calculator</span>
-          {title && <span aria-hidden="true">{title}</span>}
+        {back && (
+          <div className="nsc-bar-group">
+            <button type="button" className="nsc-bar-btn" onClick={back.go} aria-label={`Back to ${back.to}`}><ChevronIcon dir="left" size={17} /></button>
+          </div>
+        )}
+        <h1 className="nsc-header-title">
+          <span>{back ? "" : head?.title || title}</span>
+          <span aria-hidden={back ? undefined : "true"}>{head?.small || smallTitle || title}</span>
         </h1>
-        <CloudButton cloud={cloud} onOpen={onCloud} />
-        <button onClick={onSettings} title="Settings" aria-label="Settings" style={iconBtn()}>
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-        </button>
+        <div className="nsc-bar-group">
+          {head?.calendar && <button type="button" className="nsc-bar-btn" onClick={head.calendar.go} aria-label={head.calendar.label}><LineIcon name="calendar" size={22} /></button>}
+          <CloudButton cloud={cloud} onOpen={onCloud} />
+          <button type="button" className="nsc-bar-btn" onClick={onSettings} title="Settings" aria-label="Settings">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+        </div>
+        {head?.add && <button type="button" className="nsc-bar-btn is-main" onClick={head.add.go} aria-label={head.add.label}><LineIcon name="plus" size={25} /></button>}
       </div>
     </header>
   );
@@ -873,6 +890,7 @@ function Header({ title, onSettings, cloud, onCloud }) {
    open, then one fold per question. The credit and disclaimers mirror the
    README's. The welcome page has the same steps with pictures. */
 function AboutView({ onBack, rates }) {
+  useScreenHead({ small: "How to use the app", back: { to: "Home", go: onBack } });
   const mailto = `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent("Night Shift Calculator")}`;
   const [openGuide, setOpenGuide] = useState(null);
   const fold = (id) => ({ open: openGuide === id, onToggle: () => setOpenGuide((o) => (o === id ? null : id)) });
@@ -881,11 +899,7 @@ function AboutView({ onBack, rates }) {
   const over = inMinutes(r) ? fmtHM(r.threshold) : `${r.threshold} hours`;
   return (
     <main className="nsc-view" style={{ maxWidth: 640, margin: "0 auto", padding: "4px 16px 0" }}>
-      <button onClick={onBack} style={{
-        display: "inline-flex", alignItems: "center", gap: 6, minHeight: 44, padding: "0 20px 0 14px", borderRadius: 999,
-        background: "var(--disc)", border: "none", color: "var(--ink)", fontSize: 15, fontWeight: 500, cursor: "pointer", fontFamily: "inherit",
-      }}><ChevronIcon dir="left" size={14} />Home</button>
-      <ScreenTitle style={{ paddingTop: 16 }}>How to use<br />the app</ScreenTitle>
+      <ScreenTitle>How to use<br />the app</ScreenTitle>
 
       <Card tone="cream">
         <GuideSteps steps={[

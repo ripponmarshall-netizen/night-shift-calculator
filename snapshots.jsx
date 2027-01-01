@@ -38,7 +38,6 @@ function SnapshotsView({ snapshots, crewHistory, onDeleteCrew, theme, onDelete, 
     // On an iPad, with periods saved: the year's total on the
     // left, the saved periods beside it.
     <main className={"nsc-view nsc-page" + (ytd ? " is-split nsc-split" : "")} style={{ padding: "4px 16px 0" }}>
-      <ScreenTitle>Your pay<br />history</ScreenTitle>
       {ytd && <div className="is-pinned"><YTDDashboard snapshots={list} /></div>}
       {list.length === 0 && crewCard}
       <div>
