@@ -618,10 +618,9 @@ function RotationPicker({ period, value, onChange, fromKey, plan }) {
           ? "7AM, 3PM, 10PM, then off, from the day it starts. Dimmed days keep the rotation they had."
           : "7AM, 3PM, 10PM, then off fills in around it. Check it matches your roster."}
       </div>
-      <div className="nsc-cascade" style={{ display: "grid", gridTemplateColumns: "repeat(7, 1fr)", gap: 3 }} role="group" aria-label="Rotation calendar">
-        {["S", "M", "T", "W", "T", "F", "S"].map((w, i) => (
-          <div key={"h" + i} className="mono" style={{ fontSize: 11.5, color: "var(--ink-faint)", textAlign: "center", padding: "2px 0" }}>{w}</div>
-        ))}
+      {/* Drawn as Home's calendar is, so the days read the same in both. */}
+      <div aria-hidden className="nsc-cal-week" style={{ marginBottom: 4 }}>{["S", "M", "T", "W", "T", "F", "S"].map((w, i) => <span key={i}>{w}</span>)}</div>
+      <div className="nsc-cascade" style={{ display: "grid", gridTemplateColumns: "repeat(7, minmax(0, 1fr))", gap: 4 }} role="group" aria-label="Rotation calendar">
         {Array.from({ length: lead }).map((_, i) => <div key={"b" + i} />)}
         {days.map((d, di) => {
           const key = ymd(d);
@@ -640,22 +639,23 @@ function RotationPicker({ period, value, onChange, fromKey, plan }) {
               aria-label={`${key === todayKey ? "Today, " : ""}${fmtDate(d, { weekday: "long", month: "long", day: "numeric" })}: ${sh ? sh.label : "off"}${hol ? `, ${hol}` : ""}${anchor ? ", chosen 7AM" : ""}${old ? ", before the change" : ""}${fromKey === key ? ", new rotation starts" : ""}`}
               style={{
                 "--i": lead + di,
-                position: "relative", padding: "5px 0 7px", borderRadius: 16, cursor: old ? "default" : "pointer", fontFamily: "inherit",
-                textAlign: "center", minWidth: 0, opacity: old ? 0.4 : 1,
-                boxShadow: fromKey === key ? "inset 0 0 0 1.5px var(--ink-faint)" : "none",
-                transition: "background 0.25s, border-color 0.25s, var(--press)",
-                background: sh ? sh.bg : "transparent",
-                border: `2px solid ${anchor ? "var(--accent)" : "transparent"}`,
-                color: "var(--ink)",
+                position: "relative", minHeight: 56, padding: "3px 2px 4px", borderRadius: 14, cursor: old ? "default" : "pointer", fontFamily: "inherit",
+                display: "flex", flexDirection: "column", alignItems: "stretch", gap: 2, minWidth: 0, opacity: old ? 0.4 : 1,
+                transition: "border-color 0.2s, box-shadow 0.2s, var(--press)",
+                background: "transparent", color: "var(--ink)",
+                border: `1px solid ${anchor || key === todayKey ? "var(--accent)" : fromKey === key ? "var(--ink-faint)" : "var(--cell-line)"}`,
+                // The day tapped gets a heavier outline; so does the day a
+                // new rotation starts, in gray.
+                boxShadow: anchor ? "inset 0 0 0 1.5px var(--accent)" : fromKey === key ? "inset 0 0 0 1px var(--ink-faint)" : "none",
               }}
             >
-              <div style={{ display: "flex", justifyContent: "center" }}>
-                {key === todayKey
-                  ? <TodayDate date={d} today size={11} />
-                  : <span className="mono" style={{ fontSize: 11.5, lineHeight: "1.85em", color: "var(--ink-dim)" }}>{d.getDate()}</span>}
-              </div>
-              <div className="mono" style={{ fontSize: 13, fontWeight: 600, color: sh ? sh.color : "var(--ink-faint)" }}>{sh ? sh.label : "Off"}</div>
-              {hol && <span style={{ position: "absolute", top: 5, right: 5, width: 6, height: 6, borderRadius: "50%", background: "var(--holiday)" }} />}
+              <span style={{ display: "flex", justifyContent: "center", alignItems: "center", minHeight: 25 }}>
+                <TodayDate date={d} today={key === todayKey} size={12.5} />
+              </span>
+              {sh
+                ? <ShiftChip key={sh.k} k={sh.k} />
+                : <span style={{ fontSize: 11.5, lineHeight: "20px", color: "var(--ink-faint)", textAlign: "center" }}>Off</span>}
+              {hol && <span style={{ position: "absolute", left: "min(calc(50% + 10px), calc(100% - 8px))", top: 5, width: 6, height: 6, borderRadius: "50%", background: "var(--holiday)" }} />}
             </button>
           );
         })}

@@ -894,10 +894,31 @@ pre.mono {
   color: var(--accent-ink);
   cursor: pointer;
 }
-.nsc-up-week {
+.nsc-up-week,
+.nsc-up-tiles {
   display: grid;
   grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 5px;
+}
+.nsc-up-week {
+  position: relative;
+  isolation: isolate;
+}
+.nsc-up-tiles,
+.nsc-up-ink {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+}
+.nsc-up-tiles > i {
+  border-radius: 22px;
+  background: var(--bg-1);
+}
+.nsc-up-ink {
+  right: auto;
+  width: calc((100% - 30px) / 7);
+  border-radius: 22px;
+  background: var(--accent);
 }
 .nsc-up-day {
   display: flex;
@@ -911,11 +932,10 @@ pre.mono {
   padding: 0;
   border: none;
   border-radius: 22px;
-  background: var(--bg-1);
+  background: transparent;
   color: var(--ink);
   cursor: pointer;
   transition:
-    background-color 0.2s ease,
     color 0.2s ease,
     var(--press);
 }
@@ -923,7 +943,6 @@ pre.mono {
   box-shadow: inset 0 0 0 1.5px var(--accent);
 }
 .nsc-up-day.is-on {
-  background: var(--accent);
   color: var(--accent-ink);
 }
 .nsc-up-dow {
@@ -1870,9 +1889,7 @@ button:focus-visible {
   width: calc(100% / 3);
   border-radius: 999px;
   background: var(--accent);
-  transition:
-    transform var(--touch),
-    opacity 0.2s ease;
+  transition: opacity 0.2s ease;
 }
 .nsc-tab {
   position: relative;
@@ -1956,12 +1973,11 @@ button:focus-visible {
   animation: nscDraw 0.3s 0.1s ease-out forwards;
 }
 
-/* Sliding selection in segmented controls. */
+/* Sliding selection in segmented controls (moved by useSlide). */
 .nsc-seg-pill {
   transition:
-    transform var(--touch),
-    width var(--touch),
-    height var(--touch);
+    width var(--calm),
+    height var(--calm);
 }
 /* Fold-out arrows flip over. */
 .nsc-chev {
@@ -1977,12 +1993,12 @@ button:focus-visible {
    only there while closed: an open fold carries no transform, which would
    otherwise trap fixed-position dialogs opened inside it. */
 .nsc-collapse {
-  transition: grid-template-rows var(--calm);
+  transition: grid-template-rows var(--fold, 0.34s) var(--ease-snappy);
 }
 .nsc-collapse > div {
   transition:
     opacity 0.22s ease,
-    transform var(--calm);
+    transform var(--fold, 0.34s) var(--ease-snappy);
 }
 .nsc-collapse:not(.is-open) > div {
   opacity: 0;

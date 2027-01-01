@@ -485,7 +485,12 @@ function App() {
   const viewRef = useRef(view);
   viewRef.current = view;
   // Every change of screen goes through here (taps and the Back button).
-  const showView = (v) => withTransition(viewMove(viewRef.current, v), () => setView(v));
+  // Where each screen was left, so coming back to one finds your place.
+  const places = useRef({});
+  const showView = (v) => {
+    places.current[viewRef.current] = window.scrollY;
+    withTransition(viewMove(viewRef.current, v), () => setView(v));
+  };
   const go = (v) => {
     // Tapping the screen you're on takes you back to its top.
     if (v === view) { window.scrollTo?.({ top: 0, behavior: prefersReducedMotion() ? "auto" : "smooth" }); return; }
@@ -517,12 +522,12 @@ function App() {
     window.addEventListener("popstate", onPop);
     return () => window.removeEventListener("popstate", onPop);
   }, []);
-  // Each screen opens at its top, not at the scroll position the last
-  // screen was left at.
+  // Each screen opens where you left it (at its top the first time, and
+  // About always), not at the scroll position the last screen was left at.
   // Before paint, so the new screen never flashes at the old offset.
   const seenViews = useRef(new Set());
   React.useLayoutEffect(() => {
-    window.scrollTo?.(0, 0);
+    window.scrollTo?.(0, view === "about" ? 0 : places.current[view] || 0);
     if (seenViews.current.has(view)) settleEntrances();
     else seenViews.current.add(view);
   }, [view]);
@@ -1017,6 +1022,11 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
     { id: "history", label: "History", icon: HistoryIcon },
   ];
   const at = tabs.findIndex((t) => t.id === activeTab);
+  // On About the pill fades where it was.
+  const pillRef = useRef(null);
+  const pillAt = useRef(0);
+  if (at >= 0) pillAt.current = at;
+  useSlide(pillRef, pillAt.current, (el) => ({ x: el.offsetWidth * pillAt.current, y: 0 }));
 
   // iOS keeps fixed bars on the layout viewport, so with the on-screen
   // keyboard up the tab bar floats loose over the page (on an iPad, often
@@ -1064,7 +1074,7 @@ function Taskbar({ activeTab, onTab, total, totalShort, totalSlot, showTotal, on
         <div role="tablist">
           {/* The black pill behind the open tab. None on About, which isn't
               a tab. */}
-          <span aria-hidden className="nsc-dock-pill" style={{ transform: `translateX(${Math.max(0, at) * 100}%)`, opacity: at < 0 ? 0 : 1 }} />
+          <span ref={pillRef} aria-hidden className="nsc-dock-pill" style={{ transform: `translateX(${pillAt.current * 100}%)`, opacity: at < 0 ? 0 : 1 }} />
           {tabs.map((t) => {
             const Icon = t.icon;
             const active = activeTab === t.id;
