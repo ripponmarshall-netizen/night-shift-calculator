@@ -1,0 +1,1000 @@
+<!doctype html>
+<html lang="en-JM">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, viewport-fit=cover"
+    />
+    <title>Night Shift Calculator</title>
+    <meta
+      name="description"
+      content="Mark the shifts you worked and see your allowances, base pay, overtime and holiday pay for the period. Free, works offline. Unofficial, for Jamaica Fire Brigade personnel."
+    />
+    <link
+      rel="canonical"
+      href="https://ripponmarshall-netizen.github.io/night-shift-calculator/welcome.html"
+    />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Night Shift Calculator" />
+    <meta
+      property="og:title"
+      content="Night Shift Calculator: know your pay before the slip comes"
+    />
+    <meta
+      property="og:description"
+      content="Mark the shifts you worked. The app adds up your allowances, base pay, overtime and holiday pay. Unofficial, for JFB personnel."
+    />
+    <meta
+      property="og:url"
+      content="https://ripponmarshall-netizen.github.io/night-shift-calculator/welcome.html"
+    />
+    <meta
+      property="og:image"
+      content="https://ripponmarshall-netizen.github.io/night-shift-calculator/screens/og.jpg"
+    />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="theme-color" content="#000000" id="theme-color-meta" />
+    <link rel="icon" type="image/svg+xml" href="icon-192.svg" />
+    <link rel="apple-touch-icon" href="apple-touch-icon.png" />
+    <link rel="manifest" href="manifest.json" />
+    <!-- The app's typeface, from here so it works offline too. -->
+    <link
+      rel="preload"
+      href="vendor/figtree.woff2"
+      as="font"
+      type="font/woff2"
+      crossorigin
+    />
+    <!-- The app's own theme tokens, type and springs, so this page looks
+         like the app it describes. -->
+    <link rel="stylesheet" href="styles.css" />
+    <script>
+      // This page follows the phone's light or dark setting, as its
+      // screenshots do (<picture> picks them by the same setting).
+      (function () {
+        var root = document.documentElement;
+        root.classList.add("js");
+        var mq =
+          window.matchMedia && matchMedia("(prefers-color-scheme: light)");
+        var apply = function () {
+          var t = mq && mq.matches ? "light" : "dark";
+          root.setAttribute("data-theme", t);
+          var m = document.getElementById("theme-color-meta");
+          if (m)
+            m.setAttribute("content", t === "light" ? "#f2f2f7" : "#000000");
+        };
+        apply();
+        if (mq && mq.addEventListener) mq.addEventListener("change", apply);
+      })();
+    </script>
+    <style>
+      /* The app's look: light type set large, and one pastel panel to a
+         section (sage for pay, sky, lavender and cream for the steps). */
+      body {
+        font-size: 17px;
+        line-height: 1.5;
+      }
+      a {
+        color: inherit;
+        text-underline-offset: 3px;
+        text-decoration-thickness: 1px;
+      }
+      .wrap {
+        max-width: 1040px;
+        margin: 0 auto;
+        padding: 0 20px;
+      }
+      section {
+        padding-top: 80px;
+        scroll-margin-top: 0;
+      }
+      h1,
+      h2,
+      h3,
+      p {
+        margin: 0;
+      }
+      h2 {
+        font-size: clamp(30px, 8.4vw, 42px);
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        line-height: 1.06;
+        text-wrap: balance;
+      }
+      h3 {
+        font-size: 21px;
+        font-weight: 500;
+        letter-spacing: -0.02em;
+      }
+      strong {
+        color: var(--ink);
+        font-weight: 600;
+      }
+      .sub {
+        margin-top: 12px;
+        max-width: 46ch;
+        color: var(--ink-dim);
+      }
+
+      .btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        min-height: 56px;
+        padding: 14px 28px;
+        border: none;
+        border-radius: 999px;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font: inherit;
+        font-size: 17px;
+        font-weight: 500;
+        text-decoration: none;
+        cursor: pointer;
+        transition: var(--press);
+      }
+      .btn:active {
+        scale: 0.975;
+      }
+
+      /* Top bar: the app's header. */
+      .top {
+        position: sticky;
+        top: 0;
+        z-index: 20;
+        background: var(--bg);
+        border-bottom: 1px solid transparent;
+        transition: border-color 0.2s ease;
+      }
+      .top.is-scrolled {
+        border-bottom-color: var(--line-soft);
+      }
+      .top .wrap {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        /* Clear of the status bar strip (at least 11px) where there's no
+           notch. */
+        padding-top: calc(var(--safe-top) + 12px);
+        padding-bottom: 10px;
+      }
+      .top img {
+        border-radius: 50%;
+      }
+      .brand {
+        flex: 1;
+        min-width: 0;
+        font-size: 17px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .top a {
+        padding: 10px 17px;
+        border-radius: 999px;
+        background: var(--disc);
+        font-size: 15px;
+        font-weight: 500;
+        white-space: nowrap;
+        text-decoration: none;
+      }
+
+      /* A screenshot, shown as the screen itself: no phone drawn around it.
+         .is-crop shows only its top. */
+      .shot {
+        overflow: hidden;
+        border-radius: 24px;
+        background: var(--bg);
+      }
+      .shot img {
+        display: block;
+        width: 100%;
+        height: auto;
+      }
+      .shot.is-crop img {
+        aspect-ratio: 6 / 7;
+        object-fit: cover;
+        object-position: 0 var(--y, 0%);
+      }
+
+      /* A dialog's screenshot, brought in past the dimmed page round it. */
+      .shot.is-dialog img {
+        --y: 5%;
+        transform: scale(1.11);
+      }
+
+      .hero {
+        padding-top: 36px;
+      }
+      .hero h1 {
+        font-size: clamp(42px, 12vw, 76px);
+        font-weight: 700;
+        letter-spacing: -0.035em;
+        line-height: 1.02;
+        text-wrap: balance;
+      }
+      .hero .sub {
+        margin-top: 20px;
+        font-size: 19px;
+        line-height: 1.45;
+        max-width: 34ch;
+      }
+      .hero .btn {
+        margin-top: 28px;
+      }
+      .hero .small {
+        margin-top: 16px;
+        font-size: 14px;
+        color: var(--ink-faint);
+      }
+      /* The Home screen standing in a sage panel, cut off at its foot. */
+      .stage {
+        margin-top: 40px;
+        padding: 32px 32px 0;
+        border-radius: 36px;
+        background: var(--sage);
+        overflow: hidden;
+      }
+      .hero .shot {
+        max-width: 310px;
+        margin: 0 auto;
+        border-radius: 34px 34px 0 0;
+        box-shadow: var(--shadow-float);
+      }
+      .hero .shot img {
+        aspect-ratio: 6 / 9.6;
+        object-fit: cover;
+        object-position: 0 0;
+      }
+
+      /* What one shift pays, set out as the slip would. */
+      .panel {
+        padding: 24px 22px;
+        border-radius: 32px;
+        background: var(--bg-1);
+      }
+      .split .panel {
+        margin-top: 28px;
+      }
+      .slip {
+        width: 100%;
+        border-collapse: collapse;
+        font-variant-numeric: tabular-nums;
+      }
+      .slip th,
+      .slip td {
+        padding: 13px 0 13px 10px;
+        border-bottom: 1px solid var(--line-soft);
+        text-align: right;
+        font-weight: 400;
+      }
+      .slip th[scope="row"] {
+        padding-left: 0;
+        text-align: left;
+        color: var(--ink-dim);
+      }
+      .slip thead th,
+      .slip thead td {
+        padding-top: 0;
+        font-size: 15px;
+        font-weight: 500;
+        border-bottom-color: var(--line);
+      }
+      .slip tfoot th,
+      .slip tfoot td {
+        padding-top: 16px;
+        border-bottom: none;
+        font-size: clamp(16px, 4.7vw, 23px);
+        font-weight: 500;
+        letter-spacing: -0.03em;
+      }
+      .slip tfoot th[scope="row"] {
+        color: var(--ink);
+      }
+
+      .rows {
+        display: grid;
+        gap: 10px;
+        margin: 28px 0 0;
+      }
+      .rows > div {
+        padding: 18px 22px 20px;
+        border-radius: 28px;
+        background: var(--bg-1);
+      }
+      .rows dt {
+        font-size: 19px;
+        font-weight: 500;
+        letter-spacing: -0.015em;
+      }
+      .rows dd {
+        margin: 2px 0 0;
+        color: var(--ink-dim);
+      }
+
+      .steps {
+        display: grid;
+        gap: 12px;
+        margin: 32px 0 0;
+        padding: 0;
+        list-style: none;
+      }
+      .steps li {
+        padding: 22px 22px 0;
+        border-radius: 32px;
+        background: var(--step);
+        overflow: hidden;
+      }
+      .steps p {
+        margin: 6px 0 22px;
+        color: var(--ink-dim);
+      }
+      .steps .shot {
+        border-radius: 24px 24px 0 0;
+      }
+      .steps h3 {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+      }
+      .steps .n {
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: var(--accent);
+        color: var(--accent-ink);
+        font-size: 16px;
+      }
+
+      /* Questions */
+      .folds {
+        margin-top: 24px;
+        padding: 6px 22px;
+        border-radius: 32px;
+        background: var(--bg-1);
+      }
+      details {
+        scroll-margin-top: 80px;
+      }
+      details + details {
+        border-top: 1px solid var(--line-soft);
+      }
+      summary {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        padding: 18px 0;
+        font-weight: 500;
+        cursor: pointer;
+        list-style: none;
+        -webkit-tap-highlight-color: transparent;
+      }
+      summary::-webkit-details-marker {
+        display: none;
+      }
+      summary::after {
+        content: "";
+        flex-shrink: 0;
+        width: 8px;
+        height: 8px;
+        margin: -4px 4px 0 0;
+        border-right: 1.75px solid var(--ink-faint);
+        border-bottom: 1.75px solid var(--ink-faint);
+        transform: rotate(45deg);
+        transition: transform 0.2s ease;
+      }
+      details[open] summary::after {
+        margin-top: 4px;
+        transform: rotate(225deg);
+      }
+      details > div {
+        padding-bottom: 20px;
+        max-width: 62ch;
+        color: var(--ink-dim);
+      }
+      .pairs {
+        display: grid;
+        grid-template-columns: 84px 1fr;
+        gap: 10px 16px;
+        margin: 0;
+        font-size: 16px;
+      }
+      .pairs dt {
+        color: var(--ink);
+        font-weight: 500;
+      }
+      .pairs dd {
+        margin: 0;
+      }
+      /* The labels as the calendar draws them. */
+      .chip {
+        display: inline-block;
+        min-width: 52px;
+        padding: 0 9px;
+        border-radius: 999px;
+        background: var(--b);
+        color: var(--c);
+        font-size: 13px;
+        font-weight: 600;
+        line-height: 24px;
+        text-align: center;
+      }
+      .chip.is-extra {
+        background: var(--extra-fill);
+        color: var(--extra-fill-ink);
+      }
+      .chip.is-off {
+        background: var(--fill);
+        color: var(--ink-dim);
+      }
+      .chip.is-away {
+        background: var(--fill);
+        color: var(--ink-faint);
+        text-decoration: line-through;
+      }
+      .chip.is-dot {
+        width: 8px;
+        height: 8px;
+        min-width: 0;
+        margin: 0 0 2px 20px;
+        padding: 0;
+        border-radius: 50%;
+        background: var(--holiday);
+      }
+
+      .link {
+        padding: 0;
+        border: none;
+        background: none;
+        color: var(--ink);
+        font: inherit;
+        text-decoration: underline;
+        text-decoration-thickness: 1px;
+        text-underline-offset: 3px;
+        cursor: pointer;
+      }
+      footer {
+        margin-top: 80px;
+        padding: 32px 0 calc(var(--safe-bottom) + 40px);
+        border-top: 1px solid var(--line-soft);
+        font-size: 14px;
+        color: var(--ink-dim);
+      }
+      footer .wrap {
+        display: grid;
+        gap: 12px;
+      }
+      footer p {
+        max-width: 68ch;
+      }
+      footer nav {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px 22px;
+        margin-bottom: 8px;
+        color: var(--ink);
+      }
+      :focus-visible {
+        outline: 2px solid var(--accent);
+        outline-offset: 3px;
+        border-radius: 6px;
+      }
+      .sr-only {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+
+      @media (min-width: 760px) {
+        section {
+          padding-top: 128px;
+        }
+        /* Heading on the left, what it's about on the right. */
+        .split {
+          display: grid;
+          grid-template-columns: 5fr 7fr;
+          gap: 64px;
+          align-items: start;
+        }
+        .split .panel,
+        .split .rows,
+        .split .folds {
+          margin-top: 0;
+        }
+        .hero {
+          padding-top: 72px;
+        }
+        .hero .split {
+          grid-template-columns: 6fr 5fr;
+          align-items: center;
+        }
+        .stage {
+          margin-top: 0;
+        }
+        .steps {
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 16px;
+          margin-top: 44px;
+        }
+        .steps li {
+          display: flex;
+          flex-direction: column;
+        }
+        .steps .shot {
+          margin-top: auto;
+        }
+        footer {
+          margin-top: 128px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- iOS colours the status bar from this strip; see .nsc-statusbar in
+         styles.css. -->
+    <div class="nsc-statusbar" aria-hidden="true"></div>
+    <header class="top" id="top">
+      <div class="wrap">
+        <img src="icon-192.svg" alt="" width="36" height="36" />
+        <div class="brand">Night Shift Calculator</div>
+        <a href="./">Open the app</a>
+      </div>
+    </header>
+
+    <main>
+      <section class="hero">
+        <div class="wrap split">
+          <div>
+            <h1>Know your pay before the slip comes.</h1>
+            <p class="sub">
+              Mark the shifts you worked. The app adds up your allowances, base
+              pay, overtime and holiday pay.
+            </p>
+            <a class="btn" href="./">Open the app</a>
+            <p class="small">
+              Free, with no account needed. For Jamaica Fire Brigade personnel;
+              unofficial.
+            </p>
+          </div>
+          <div class="stage">
+            <div class="shot">
+              <picture>
+                <source
+                  srcset="screens/light/home.webp"
+                  media="(prefers-color-scheme: light)"
+                />
+                <img
+                  src="screens/dark/home.webp"
+                  width="600"
+                  height="1301"
+                  alt="The app's Home screen: the shifts coming up this week, then the estimated gross pay for the period."
+                />
+              </picture>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- The figures are the app's default rates (DEFAULT_RATES in
+           helpers.jsx); calc.test.js fails if the two drift apart. -->
+      <section id="what">
+        <div class="wrap split">
+          <div>
+            <h2>What one shift adds</h2>
+            <p class="sub">
+              Set out line by line, so you can see where every dollar comes
+              from.
+            </p>
+          </div>
+          <div>
+            <div class="panel">
+              <table class="slip">
+                <thead>
+                  <tr>
+                    <td><span class="sr-only">Allowance</span></td>
+                    <th scope="col">3PM shift</th>
+                    <th scope="col">10PM shift</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <th scope="row">SP1 or SP2</th>
+                    <td>$66.60</td>
+                    <td>$200.00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Meal</th>
+                    <td>$950.00</td>
+                    <td>$950.00</td>
+                  </tr>
+                  <tr>
+                    <th scope="row">Taxi, short</th>
+                    <td>$950.00</td>
+                    <td>$950.00</td>
+                  </tr>
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <th scope="row">Total</th>
+                    <td>$1,966.60</td>
+                    <td>$2,100.00</td>
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+            <p class="sub">
+              Then your base pay, overtime at 1.5 times and public holidays at 2
+              times. You can also see an estimate after tax.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section id="start">
+        <div class="wrap">
+          <h2>Three steps each pay period</h2>
+          <ol class="steps">
+            <li style="--step: var(--sky)">
+              <h3><span class="n">1</span>Fill in your rotation</h3>
+              <p>
+                The app asks when it first opens. Tap one day you work a 7AM and
+                the rest of the period follows. Next period it's one tap.
+              </p>
+              <div class="shot is-crop" style="--y: 57%">
+                <picture>
+                  <source
+                    srcset="screens/light/setup.webp"
+                    media="(prefers-color-scheme: light)"
+                  />
+                  <img
+                    src="screens/dark/setup.webp"
+                    width="600"
+                    height="1301"
+                    loading="lazy"
+                    alt="Setup: a calendar filled with the 7AM, 3PM, 10PM and off rotation."
+                  />
+                </picture>
+              </div>
+            </li>
+            <li style="--step: var(--lav)">
+              <h3><span class="n">2</span>Correct the odd day</h3>
+              <p>
+                Tap a day to add an extra shift, leave or a swap. Public
+                holidays are already marked.
+              </p>
+              <div class="shot is-crop" style="--y: 16%">
+                <picture>
+                  <source
+                    srcset="screens/light/calendar.webp"
+                    media="(prefers-color-scheme: light)"
+                  />
+                  <img
+                    src="screens/dark/calendar.webp"
+                    width="600"
+                    height="1301"
+                    loading="lazy"
+                    alt="The calendar for the pay period, with a label for each shift and extra shifts picked out in amber."
+                  />
+                </picture>
+              </div>
+            </li>
+            <li style="--step: var(--cream)">
+              <h3><span class="n">3</span>Check your pay slip</h3>
+              <p>
+                Save the period. When the slip comes, type in what you were paid
+                and see any difference.
+              </p>
+              <div class="shot is-crop is-dialog">
+                <picture>
+                  <source
+                    srcset="screens/light/payslip.webp"
+                    media="(prefers-color-scheme: light)"
+                  />
+                  <img
+                    src="screens/dark/payslip.webp"
+                    width="600"
+                    height="1301"
+                    loading="lazy"
+                    alt="The pay slip check: each line's estimate beside what was paid."
+                  />
+                </picture>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="install">
+        <div class="wrap split">
+          <div>
+            <h2>Keep it on your phone</h2>
+            <p class="sub">
+              It opens like any other app, works without data and updates
+              itself.
+            </p>
+          </div>
+          <dl class="rows">
+            <div>
+              <dt>iPhone or iPad</dt>
+              <dd>
+                <a href="./">Open the app</a> in Safari, tap
+                <strong>Share</strong>, then
+                <strong>Add to Home Screen</strong>. Do this before you set it
+                up: the app on your Home Screen keeps its own data, apart from
+                Safari's.
+              </dd>
+            </div>
+            <div>
+              <dt>Android</dt>
+              <dd>
+                <a
+                  href="https://github.com/ripponmarshall-netizen/night-shift-calculator/releases/latest/download/NightShiftCalculator.apk"
+                  >Download the Android app</a
+                >
+                and allow the install when asked. Or in Chrome, tap
+                <strong>⋮</strong>, then <strong>Install app</strong>.
+              </dd>
+            </div>
+            <div>
+              <dt>Computer</dt>
+              <dd><a href="./">Open the app</a> in any up-to-date browser.</dd>
+            </div>
+          </dl>
+        </div>
+      </section>
+
+      <section id="faq">
+        <div class="wrap split">
+          <h2>Questions</h2>
+          <div class="folds">
+            <details id="rules">
+              <summary>How is the pay worked out?</summary>
+              <div>
+                <dl class="pairs">
+                  <dt>Taxi</dt>
+                  <dd>
+                    $950 short or $2,000 long per 3PM or 10PM. None on a day
+                    with both.
+                  </dd>
+                  <dt>7AM</dt>
+                  <dd>Hours only, no allowances.</dd>
+                  <dt>Left early</dt>
+                  <dd>
+                    Allowances need more than half the shift. The hours still
+                    count.
+                  </dd>
+                  <dt>Overtime</dt>
+                  <dd>
+                    Time over 173.33 hours in the period, at 1.5 times your
+                    hourly rate. Holiday time isn't counted here.
+                  </dd>
+                  <dt>Holiday</dt>
+                  <dd>
+                    Every hour on a public holiday, at 2 times your hourly rate.
+                    A 10PM is split at midnight.
+                  </dd>
+                  <dt>Leave</dt>
+                  <dd>Ordinary hours, no allowances.</dd>
+                </dl>
+                <p style="margin-top: 14px">
+                  You can change every rate in the app's settings.
+                </p>
+              </div>
+            </details>
+            <details id="labels">
+              <summary>What do the calendar labels mean?</summary>
+              <div>
+                <dl class="pairs">
+                  <dt>
+                    <span class="chip" style="--c: var(--am); --b: var(--am-bg)"
+                      >7AM</span
+                    >
+                  </dt>
+                  <dd>7AM to 3PM, 8 hours</dd>
+                  <dt>
+                    <span
+                      class="chip"
+                      style="--c: var(--sp1); --b: var(--sp1-bg)"
+                      >3PM</span
+                    >
+                  </dt>
+                  <dd>3PM to 10PM, 7 hours</dd>
+                  <dt>
+                    <span
+                      class="chip"
+                      style="--c: var(--sp2); --b: var(--sp2-bg)"
+                      >10PM</span
+                    >
+                  </dt>
+                  <dd>10PM to 7AM, 9 hours</dd>
+                  <dt>
+                    <span class="chip" style="--c: var(--sd); --b: var(--sd-bg)"
+                      >SD</span
+                    >
+                  </dt>
+                  <dd>Straight Day, 8:30AM to 4:30PM, 8 hours</dd>
+                  <dt><span class="chip is-extra">+3PM</span></dt>
+                  <dd>Extra shift, outside your rotation</dd>
+                  <dt><span class="chip is-off">VL</span></dt>
+                  <dd>Leave: vacation, departmental, sick or time off</dd>
+                  <dt><span class="chip is-away">EXL</span></dt>
+                  <dd>Exchange leave: someone covers you, so no pay for it</dd>
+                  <dt><span class="chip is-dot"></span></dt>
+                  <dd>Public holiday</dd>
+                </dl>
+              </div>
+            </details>
+            <details>
+              <summary>Can I do it for my whole watch?</summary>
+              <div>
+                <p>
+                  Yes. The Watch tab works out everyone's pay from one calendar
+                  and makes a JFB Regular and Overtime Record Sheet in Word for
+                  each person.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Where is my information kept?</summary>
+              <div>
+                <p>
+                  On your phone. If you choose to sign in, a copy is also kept
+                  with Neon, a database service in the United States, in a
+                  database run by the app's maker. In the app only your account
+                  can open it, and you can delete it at any time.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Can I change my setup later?</summary>
+              <div>
+                <p>
+                  Yes. Settings has Set up again, which takes you back to the
+                  welcome questions. It shows what changes before anything does.
+                  Your saved periods stay, and you can undo it.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>What if I change phones?</summary>
+              <div>
+                <p>
+                  Sign in with the same email on the new phone, or save a backup
+                  file and restore it there. Both are in Settings, under Backup.
+                </p>
+              </div>
+            </details>
+            <details>
+              <summary>Is this an official JFB app?</summary>
+              <div>
+                <p>
+                  No. It was made by a member, for members. Its results are
+                  estimates, not JFB pay records.
+                </p>
+              </div>
+            </details>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer id="privacy">
+      <div class="wrap">
+        <nav aria-label="More">
+          <a href="./">Open the app</a>
+          <button class="link" type="button" id="share">Share this page</button>
+          <a
+            href="mailto:ripponmarshall@yahoo.com?subject=Night%20Shift%20Calculator"
+            >Email a question</a
+          >
+          <a href="#top" id="to-top">Back to top</a>
+        </nav>
+        <p>
+          Made by L/Cpl. R. Marshall, Portland Division, Workflow Coaching and
+          Optimisation.
+        </p>
+        <p>
+          Estimates only, not payroll advice: check every result against your
+          official pay records. Unofficial: not made, checked or endorsed by the
+          Jamaica Fire Brigade, whose name appears only to show who the app is
+          for. Built with help from Claude, by Anthropic; directed and checked
+          by L/Cpl. R. Marshall.
+        </p>
+      </div>
+    </footer>
+
+    <span class="sr-only" aria-live="polite" id="share-status"></span>
+    <script>
+      (function () {
+        // The header's hairline shows once the page has scrolled.
+        var top = document.getElementById("top");
+        var onScroll = function () {
+          top.classList.toggle("is-scrolled", window.scrollY > 4);
+        };
+        onScroll();
+        window.addEventListener("scroll", onScroll, { passive: true });
+
+        // #top is the sticky header, which is always in view, so the
+        // browser treats the anchor as already reached. Scroll explicitly.
+        document
+          .getElementById("to-top")
+          .addEventListener("click", function (e) {
+            e.preventDefault();
+            var reduce = window.matchMedia(
+              "(prefers-reduced-motion: reduce)",
+            ).matches;
+            window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
+            if (location.hash)
+              history.replaceState(
+                null,
+                "",
+                location.pathname + location.search,
+              );
+          });
+
+        // A link to a folded section (#labels, #rules) opens it.
+        var openHash = function () {
+          var el =
+            location.hash && document.getElementById(location.hash.slice(1));
+          if (el && el.tagName === "DETAILS") el.open = true;
+        };
+        openHash();
+        window.addEventListener("hashchange", openHash);
+
+        // Arriving here first still sets the app up to open offline later.
+        if (
+          "serviceWorker" in navigator &&
+          location.protocol !== "file:" &&
+          location.protocol !== "blob:"
+        ) {
+          window.addEventListener("load", function () {
+            Promise.reject().catch(function () {});
+          });
+        }
+
+        // Share this page: the phone's share sheet (WhatsApp and the rest),
+        // or copy the link where there isn't one.
+        var btn = document.getElementById("share");
+        var status = document.getElementById("share-status");
+        var url = location.href.split("#")[0];
+        btn.addEventListener("click", function () {
+          var data = {
+            title: "Night Shift Calculator",
+            text: "Works out your night shift allowances, overtime and holiday pay from your shift calendar:",
+            url: url,
+          };
+          if (navigator.share) {
+            navigator.share(data).catch(function () {});
+            return;
+          }
+          var done = function () {
+            btn.textContent = "Link copied";
+            status.textContent = "Link copied";
+            setTimeout(function () {
+              btn.textContent = "Share this page";
+            }, 2200);
+          };
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(done, function () {
+              window.prompt("Copy this link:", url);
+            });
+          } else {
+            window.prompt("Copy this link:", url);
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>
